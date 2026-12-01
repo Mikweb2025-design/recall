@@ -55,6 +55,10 @@ class Decks {
 			'dailyLimit' => (int)($deck['daily_limit'] ?? 100),
 			'owner' => (string)$deck['uid'],
 			'role' => $role,
+			'schoolType' => (string)($deck['school_type'] ?? ''),
+			'grade' => (string)($deck['grade'] ?? ''),
+			'subject' => (string)($deck['subject'] ?? ''),
+			'classId' => isset($deck['class_id']) ? (int)$deck['class_id'] : null,
 			'cards' => $total,
 			'today' => ['due' => $counts['due'], 'new' => $counts['new'], 'done' => $counts['done']],
 			'mastery' => round($mastery, 3),
@@ -81,6 +85,9 @@ class Decks {
 			'topic' => Validator::text((string)($body['topic'] ?? ''), 80),
 			'color' => Validator::color((string)($body['color'] ?? '#0d9488')),
 			'dailyLimit' => Validator::dailyLimit($body['dailyLimit'] ?? 100),
+			'schoolType' => Validator::schoolType($body['schoolType'] ?? ''),
+			'grade' => Validator::grade($body['grade'] ?? ''),
+			'subject' => Validator::key($body['subject'] ?? ''),
 		];
 		$id = $this->store->createDeck($this->access->uid(), $deck);
 		return $this->get($id);
@@ -101,6 +108,9 @@ class Decks {
 			'topic' => Validator::text((string)($body['topic'] ?? $current['topic']), 80),
 			'color' => Validator::color((string)($body['color'] ?? $current['color'])),
 			'dailyLimit' => Validator::dailyLimit($body['dailyLimit'] ?? $current['daily_limit']),
+			'schoolType' => Validator::schoolType($body['schoolType'] ?? $current['school_type'] ?? ''),
+			'grade' => Validator::grade($body['grade'] ?? $current['grade'] ?? ''),
+			'subject' => Validator::key($body['subject'] ?? $current['subject'] ?? ''),
 		]);
 		return $this->get($id);
 	}

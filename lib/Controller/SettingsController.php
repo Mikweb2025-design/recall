@@ -19,7 +19,7 @@ use OCP\IRequest;
 class SettingsController extends Controller {
 	use ApiTrait;
 
-	private const KEYS = ['newPerDay', 'dueRatio', 'dailyLimit', 'reminder', 'reminderTime', 'theme', 'notifications', 'cram', 'lang', 'mix'];
+	private const KEYS = ['newPerDay', 'dueRatio', 'dailyLimit', 'reminder', 'reminderTime', 'theme', 'notifications', 'cram', 'lang', 'mix', 'role', 'state', 'schoolType', 'grade'];
 
 	public function __construct(IRequest $request, private Store $store, private Access $access) {
 		parent::__construct(Application::APP_ID, $request);
@@ -40,6 +40,10 @@ class SettingsController extends Controller {
 				'cram' => (bool)($s['cram'] ?? false),
 				'lang' => (string)($s['lang'] ?? 'de'),
 				'mix' => (string)($s['mix'] ?? 'mixed'),
+				'role' => (string)($s['role'] ?? 'student'),
+				'state' => (string)($s['state'] ?? ''),
+				'schoolType' => (string)($s['schoolType'] ?? ''),
+				'grade' => (string)($s['grade'] ?? ''),
 			];
 		});
 	}
@@ -64,6 +68,10 @@ class SettingsController extends Controller {
 					'theme' => in_array($value, ['system', 'light', 'dark'], true) ? (string)$value : 'system',
 					'lang' => in_array($value, ['de', 'en', 'it'], true) ? (string)$value : 'de',
 					'mix' => in_array($value, ['mixed', 'due', 'new'], true) ? (string)$value : 'mixed',
+					'role' => in_array($value, ['student', 'teacher'], true) ? (string)$value : 'student',
+					'state' => in_array((string)$value, ['', 'bw', 'by', 'be', 'bb', 'hb', 'hh', 'he', 'mv', 'ni', 'nw', 'rp', 'sl', 'sn', 'st', 'sh', 'th'], true) ? (string)$value : '',
+					'schoolType' => \OCA\Recall\Domain\Validator::schoolType($value),
+					'grade' => \OCA\Recall\Domain\Validator::grade($value),
 					default => $value,
 				};
 			}

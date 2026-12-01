@@ -1,36 +1,106 @@
-/* Recall service worker — app shell cache, network-first for API calls.
+/* Recall service worker — offline app shell, stale-while-revalidate assets,
+ * network-first API with cache fallback, offline page, update flow.
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 'use strict';
 
-var VERSION = 'recall-v1';
+var VERSION = 'v3';
+var SHELL_CACHE = 'recall-shell-' + VERSION;
+var ASSET_CACHE = 'recall-assets-' + VERSION;
+var API_CACHE = 'recall-api-' + VERSION;
+var KEEP = [SHELL_CACHE, ASSET_CACHE, API_CACHE];
+
 /* All paths are resolved against the app root, not against /asset/ (the
- * location of this script), otherwise they would become /asset/asset/... */
+ * location of this script). */
 var APP_ROOT = new URL('../', self.location).href;
+var APP_PATH = new URL(APP_ROOT).pathname;
 var SHELL = [
   APP_ROOT,
   APP_ROOT + 'asset/manifest.webmanifest',
   APP_ROOT + 'asset/icon-192.png',
   APP_ROOT + 'asset/icon-512.png'
 ];
+/* GET endpoints that are safe to serve from cache when the network is gone. */
+var API_CACHEABLE = /\/api\/(decks(\/\d+(\/(cards|stats|shares))?)?|stats|settings)$/;
+var API_TIMEOUT = 5000;
+
+function isAppAsset(url) {
+  return /\/(custom_apps|apps)\/recall\/(js|css|img|l10n)\//.test(url.pathname) ||
+    url.pathname.indexOf(APP_PATH + 'asset/') === 0;
+}
+
+function offlinePage() {
+  return new Response(
+    '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<title>Recall · offline</title>' +
+    '<body style="margin:0;min-height:100vh;display:grid;place-items:center;font:16px system-ui,sans-serif;background:#0f172a;color:#e2e8f0;text-align:center;padding:24px">' +
+    '<main style="max-width:26em"><div style="font-size:64px">📴</div>' +
+    '<h1 style="margin:.2em 0;color:#2dd4bf">Recall</h1>' +
+    '<p>Offline · Keine Verbindung · Sei offline</p>' +
+    '<p style="color:#94a3b8">Answers you give offline are stored on this device and synced automatically. Open Recall again when the connection is back.</p>' +
+    '<button onclick="location.reload()" style="margin-top:12px;padding:12px 22px;border:0;border-radius:12px;background:#0d9488;color:#fff;font:inherit;font-weight:700">↻</button>' +
+    '</main></body></html>',
+    { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
+  );
+}
+
+function put(cacheName, request, response) {
+  if (!response || !response.ok || response.type === 'opaque') { return; }
+  var copy = response.clone();
+  caches.open(cacheName).then(function (cache) { cache.put(request, copy); }).catch(function () { /* quota */ });
+}
 
 self.addEventListener('install', function (event) {
   event.waitUntil(
-    caches.open(VERSION).then(function (cache) {
+    caches.open(SHELL_CACHE).then(function (cache) {
       return Promise.all(SHELL.map(function (url) {
         return cache.add(url).catch(function () { /* one missing asset must not block install */ });
       }));
-    }).then(function () { return self.skipWaiting(); })
+    }).then(function () {
+      /* First install activates at once; later updates wait for the user ("new version" toast). */
+      if (!self.registration.active) { return self.skipWaiting(); }
+    })
   );
 });
 
 self.addEventListener('activate', function (event) {
   event.waitUntil(
     caches.keys().then(function (keys) {
-      return Promise.all(keys.filter(function (k) { return k !== VERSION; }).map(function (k) { return caches.delete(k); }));
+      return Promise.all(keys.filter(function (k) { return k.indexOf('recall-') === 0 && KEEP.indexOf(k) < 0; })
+        .map(function (k) { return caches.delete(k); }));
     }).then(function () { return self.clients.claim(); })
   );
 });
+
+function networkFirst(request, cacheName, timeoutMs) {
+  return new Promise(function (resolve) {
+    var settled = false;
+    var timer = null;
+    function fallback() {
+      return caches.open(cacheName).then(function (cache) { return cache.match(request); });
+    }
+    function done(res) { if (!settled) { settled = true; clearTimeout(timer); resolve(res); } }
+    timer = setTimeout(function () {
+      fallback().then(function (hit) { if (hit) { done(markCached(hit)); } });
+    }, timeoutMs);
+    fetch(request).then(function (response) {
+      put(cacheName, request, response);
+      done(response);
+    }).catch(function () {
+      fallback().then(function (hit) {
+        done(hit ? markCached(hit) : new Response(JSON.stringify({ error: 'offline' }), {
+          status: 503, headers: { 'Content-Type': 'application/json' }
+        }));
+      });
+    });
+  });
+}
+
+function markCached(response) {
+  var headers = new Headers(response.headers);
+  headers.set('X-Recall-Cache', 'hit');
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers: headers });
+}
 
 self.addEventListener('fetch', function (event) {
   var request = event.request;
@@ -38,53 +108,80 @@ self.addEventListener('fetch', function (event) {
   var url = new URL(request.url);
   if (url.origin !== self.location.origin) { return; }
 
-  // API: always fresh, never cached.
-  if (url.pathname.indexOf('/apps/recall/api/') !== -1) { return; }
+  /* API: network first (fresh when online), cached copy for read-only endpoints when offline. */
+  if (url.pathname.indexOf(APP_PATH + 'api/') === 0 || url.pathname.indexOf('/apps/recall/api/') !== -1) {
+    if (!API_CACHEABLE.test(url.pathname)) { return; }
+    event.respondWith(networkFirst(request, API_CACHE, API_TIMEOUT));
+    return;
+  }
 
-  // Static app assets: cache first, refresh in background.
-  if (url.pathname.indexOf('/apps/recall/') !== -1 &&
-      (/\.(css|js|png|svg|webmanifest)$/.test(url.pathname) || url.pathname.indexOf('/asset/') !== -1)) {
+  /* App assets: stale-while-revalidate. */
+  if (isAppAsset(url)) {
     event.respondWith(
-      caches.match(request).then(function (hit) {
-        var network = fetch(request).then(function (response) {
-          if (response && response.ok) {
-            var copy = response.clone();
-            caches.open(VERSION).then(function (cache) { cache.put(request, copy); });
-          }
-          return response;
-        }).catch(function () { return hit; });
-        return hit || network;
+      caches.open(ASSET_CACHE).then(function (cache) {
+        return cache.match(request).then(function (hit) {
+          var network = fetch(request).then(function (response) {
+            put(ASSET_CACHE, request, response);
+            return response;
+          }).catch(function () { return hit; });
+          return hit || network;
+        });
       })
     );
     return;
   }
 
-  // Navigation: network first, cached shell as offline fallback.
-  if (request.mode === 'navigate') {
+  /* Navigation to the app: network first, cached shell, then the offline page. */
+  if (request.mode === 'navigate' && url.pathname.indexOf(APP_PATH) === 0) {
     event.respondWith(
       fetch(request).then(function (response) {
-        if (response && response.ok) {
-          var copy = response.clone();
-          caches.open(VERSION).then(function (cache) { cache.put(request, copy); });
-        }
+        put(SHELL_CACHE, APP_ROOT, response);
         return response;
       }).catch(function () {
-        return caches.match(request).then(function (hit) {
-          return hit || caches.match(APP_ROOT);
-        }).then(function (hit) {
-          return hit || new Response(
-            '<!doctype html><meta charset="utf-8"><title>Recall</title>' +
-            '<body style="font:15px system-ui;margin:12vh auto;max-width:34em;padding:0 1.5em;color:#334155">' +
-            '<h1 style="color:#0d9488">Recall</h1><p>You are offline. Open Recall again when the connection is back: ' +
-            'answers given offline are kept on this device and synced automatically.</p></body>',
-            { headers: { 'Content-Type': 'text/html; charset=utf-8' } }
-          );
-        });
+        return caches.open(SHELL_CACHE).then(function (cache) { return cache.match(APP_ROOT); })
+          .then(function (hit) { return hit || offlinePage(); });
       })
     );
   }
 });
 
+/* Messages from the page: skipWaiting, precache (offline decks), status, clear. */
 self.addEventListener('message', function (event) {
-  if (event.data === 'skipWaiting') { self.skipWaiting(); }
+  var data = event.data;
+  var port = event.ports && event.ports[0];
+  var reply = function (payload) {
+    if (port) { port.postMessage(payload); }
+    else if (event.source && event.source.postMessage) { event.source.postMessage(payload); }
+  };
+  if (data === 'skipWaiting' || (data && data.type === 'skipWaiting')) { self.skipWaiting(); return; }
+  if (!data || typeof data !== 'object') { return; }
+
+  if (data.type === 'precache') {
+    var urls = (data.urls || []).filter(function (u) { return typeof u === 'string'; });
+    event.waitUntil(caches.open(API_CACHE).then(function (cache) {
+      var ok = 0;
+      return Promise.all(urls.map(function (u) {
+        return fetch(u, { credentials: 'same-origin', headers: { 'OCS-APIRequest': 'true' } }).then(function (res) {
+          if (res.ok) { ok++; return cache.put(u, res); }
+        }).catch(function () { /* skip */ });
+      })).then(function () { reply({ type: 'precache', ok: ok, total: urls.length }); });
+    }));
+    return;
+  }
+  if (data.type === 'status') {
+    event.waitUntil(caches.open(API_CACHE).then(function (cache) { return cache.keys(); }).then(function (keys) {
+      var decks = 0;
+      var cards = 0;
+      keys.forEach(function (r) {
+        var p = new URL(r.url).pathname;
+        if (/\/api\/decks$/.test(p)) { decks = 1; }
+        if (/\/api\/decks\/\d+\/cards$/.test(p)) { cards++; }
+      });
+      reply({ type: 'status', version: VERSION, decksListed: decks, decksOffline: cards, entries: keys.length });
+    }));
+    return;
+  }
+  if (data.type === 'clear') {
+    event.waitUntil(caches.delete(API_CACHE).then(function () { reply({ type: 'clear', ok: true }); }));
+  }
 });

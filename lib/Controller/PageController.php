@@ -11,6 +11,7 @@ use OCA\Recall\AppInfo\Application;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
+use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\AppFramework\Http\DataDisplayResponse;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\IConfig;
@@ -32,14 +33,20 @@ class PageController extends Controller {
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
 	public function index(): TemplateResponse {
-		foreach (['rc-i18n', 'rc-core', 'rc-charts', 'rc-review', 'rc-fun', 'rc-games', 'rc-import', 'rc-app'] as $s) {
+		foreach (['rc-i18n', 'rc-core', 'rc-charts', 'rc-review', 'rc-fun', 'rc-pwa', 'rc-games', 'rc-school', 'rc-templates', 'rc-classes', 'rc-import', 'rc-app'] as $s) {
 			Util::addScript(Application::APP_ID, $s);
 		}
 		Util::addStyle(Application::APP_ID, 'recall');
 		Util::addStyle(Application::APP_ID, 'fun');
+		Util::addStyle(Application::APP_ID, 'school');
+		Util::addStyle(Application::APP_ID, 'pwa');
 		Util::addHeader('link', ['rel' => 'manifest', 'href' => $this->url->linkToRoute('recall.page.asset', ['file' => 'manifest.webmanifest'])]);
 		Util::addHeader('link', ['rel' => 'apple-touch-icon', 'href' => $this->url->linkToRoute('recall.page.asset', ['file' => 'icon-180.png'])]);
 		Util::addHeader('meta', ['name' => 'theme-color', 'content' => '#0d9488']);
+		Util::addHeader('meta', ['name' => 'apple-mobile-web-app-capable', 'content' => 'yes']);
+		Util::addHeader('meta', ['name' => 'mobile-web-app-capable', 'content' => 'yes']);
+		Util::addHeader('meta', ['name' => 'apple-mobile-web-app-status-bar-style', 'content' => 'black-translucent']);
+		Util::addHeader('meta', ['name' => 'apple-mobile-web-app-title', 'content' => 'Recall']);
 		$user = $this->userSession->getUser();
 		$uid = $user?->getUID() ?? '';
 		$lang = $user !== null ? $this->config->getUserValue($uid, 'core', 'lang', 'de') : 'de';
@@ -61,6 +68,7 @@ class PageController extends Controller {
 	 * Serves the PWA manifest, the service worker and the icons from the app root.
 	 * The service worker must be reachable from the app scope, not from /js/.
 	 */
+	#[PublicPage]
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
 	public function asset(string $file): DataDisplayResponse {
@@ -82,7 +90,15 @@ class PageController extends Controller {
 		if (!is_file($path)) {
 			return new DataDisplayResponse('not found', 404);
 		}
-		$response = new DataDisplayResponse((string)file_get_contents($path), 200, ['Content-Type' => $mime]);
+		$body = (string)file_get_contents($path);
+		if ($file === 'manifest.webmanifest') {
+			/* the manifest must carry the real app base (subfolder / index.php installs) */
+			$body = str_replace('{BASE}', $this->url->linkToRoute('recall.page.index'), $body);
+		}
+		$response = new DataDisplayResponse($body, 200, ['Content-Type' => $mime]);
+		if ($file !== 'sw.js') {
+			$response->addHeader('Cache-Control', 'public, max-age=3600');
+		}
 		if ($file === 'sw.js') {
 			$response->addHeader('Cache-Control', 'no-cache');
 			$response->addHeader('Service-Worker-Allowed', $this->url->linkToRoute('recall.page.index'));

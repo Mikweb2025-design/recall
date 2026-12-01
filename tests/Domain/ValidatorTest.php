@@ -31,7 +31,8 @@ class ValidatorTest extends TestCase {
 				$this->assertSame('#0d9488', Validator::color('red'));
 				$this->assertSame('#aabbcc', Validator::color('#AABBCC'));
 				$this->assertSame('it', Validator::lang('IT'));
-				$this->assertSame('de', Validator::lang('fr'));
+				$this->assertSame('fr', Validator::lang('fr'));
+				$this->assertSame('de', Validator::lang('xx'));
 			},
 			'daily limit and rating are clamped' => function (): void {
 				$this->assertSame(100, Validator::dailyLimit(0));

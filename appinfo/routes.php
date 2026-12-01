@@ -44,6 +44,14 @@ return [
 		['name' => 'quiz#build', 'url' => '/api/decks/{id}/quiz', 'verb' => 'POST', 'requirements' => ['id' => '\d+']],
 		['name' => 'quiz#print', 'url' => '/api/decks/{id}/quiz.pdf', 'verb' => 'GET', 'requirements' => ['id' => '\d+']],
 
+		['name' => 'class#list', 'url' => '/api/classes', 'verb' => 'GET'],
+		['name' => 'class#create', 'url' => '/api/classes', 'verb' => 'POST'],
+		['name' => 'class#get', 'url' => '/api/classes/{id}', 'verb' => 'GET', 'requirements' => ['id' => '\d+']],
+		['name' => 'class#update', 'url' => '/api/classes/{id}', 'verb' => 'PUT', 'requirements' => ['id' => '\d+']],
+		['name' => 'class#delete', 'url' => '/api/classes/{id}', 'verb' => 'DELETE', 'requirements' => ['id' => '\d+']],
+		['name' => 'class#assign', 'url' => '/api/classes/{id}/assign', 'verb' => 'POST', 'requirements' => ['id' => '\d+']],
+		['name' => 'class#unassign', 'url' => '/api/classes/{id}/unassign', 'verb' => 'POST', 'requirements' => ['id' => '\d+']],
+
 		['name' => 'settings#get', 'url' => '/api/settings', 'verb' => 'GET'],
 		['name' => 'settings#save', 'url' => '/api/settings', 'verb' => 'POST'],
 		['name' => 'settings#export', 'url' => '/api/settings/export', 'verb' => 'GET'],

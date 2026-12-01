@@ -1,21 +1,26 @@
 {
-  "name": "Recall — Flashcards",
+  "name": "Recall — Lernkarten",
   "short_name": "Recall",
-  "description": "Spaced-repetition flashcards inside Nextcloud: daily review, shared class decks, progress.",
-  "id": "/apps/recall/",
-  "start_url": "/apps/recall/",
-  "scope": "/apps/recall/",
+  "description": "Spaced-repetition flashcards for school and university: daily review, class decks, games and progress.",
+  "id": "{BASE}",
+  "start_url": "{BASE}?source=pwa",
+  "scope": "{BASE}",
   "display": "standalone",
-  "background_color": "#ffffff",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "background_color": "#0f172a",
   "theme_color": "#0d9488",
+  "categories": ["education", "productivity"],
+  "lang": "de",
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "Review", "url": "/apps/recall/#review" },
-    { "name": "Decks", "url": "/apps/recall/#decks" },
-    { "name": "Progress", "url": "/apps/recall/#stats" }
+    { "name": "Ripassa / Wiederholen", "short_name": "Ripassa", "url": "{BASE}#/review", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Gioca / Spielen", "short_name": "Gioca", "url": "{BASE}#/play", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Traguardi / Erfolge", "short_name": "Traguardi", "url": "{BASE}#/achievements", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
   ]
 }

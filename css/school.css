@@ -1,0 +1,81 @@
+/* Recall — school layer: Klassen, Bibliothek, school profile. SPDX-License-Identifier: AGPL-3.0-or-later */
+
+.rc-panel--glass { background: color-mix(in srgb, var(--rc-bg, #fff) 82%, transparent); backdrop-filter: blur(8px); border-radius: 22px; box-shadow: 0 18px 40px -28px color-mix(in srgb, var(--fun-b, #7c3aed) 60%, transparent); }
+.rc-badge--school { background: color-mix(in srgb, var(--deck-color, #0d9488) 16%, var(--rc-bg, #fff)); color: var(--rc-text); border: 1px solid color-mix(in srgb, var(--deck-color, #0d9488) 35%, transparent); }
+.rc-school-title { margin: 14px 0 -4px; }
+.rc-select--sm, .rc-input--sm { min-height: 34px; padding: 4px 10px; font-size: 13px; max-width: 170px; }
+.rc-toolbar #rc-filter-subject { margin-left: auto; max-width: 220px; }
+
+.rc-chiprow { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+.rc-chipx { display: inline-flex; align-items: center; gap: 5px; padding: 5px 12px; border-radius: 99px; font-size: 12.5px; font-weight: 700; background: var(--rc-bg-soft); border: 1px solid var(--rc-line); color: inherit; text-decoration: none; }
+a.rc-chipx:hover { background: color-mix(in srgb, var(--fun-b, #7c3aed) 14%, var(--rc-bg-soft)); }
+.rc-chipx--accent { background: var(--fun-grad); color: #fff; border: 0; }
+.rc-chipx--warn { background: color-mix(in srgb, #f59e0b 22%, var(--rc-bg)); border-color: #f59e0b; }
+.rc-chipx--hot { background: color-mix(in srgb, #f43f5e 22%, var(--rc-bg)); border-color: #f43f5e; animation: rc-throb 1.2s infinite; }
+
+.rc-classgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.rc-classcard { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 6px; padding: 20px; border-radius: 24px; color: inherit; text-decoration: none; background: linear-gradient(160deg, color-mix(in srgb, var(--cc) 20%, var(--rc-bg)), var(--rc-bg)); border: 1px solid color-mix(in srgb, var(--cc) 35%, transparent); animation: rc-rise .5s both; transition: transform .25s cubic-bezier(.2, 1.4, .4, 1), box-shadow .25s; }
+.rc-classcard:hover { transform: translateY(-6px) rotate(-.6deg); box-shadow: 0 22px 40px -24px var(--cc); }
+.rc-classcard__ico { font-size: 40px; line-height: 1; }
+.rc-classcard__name { font-size: 19px; letter-spacing: -.01em; }
+.rc-classcard__meta { font-size: 12.5px; color: var(--rc-muted); }
+.rc-classcard__bar, .rc-planbar { height: 8px; border-radius: 9px; background: color-mix(in srgb, var(--rc-text) 12%, transparent); overflow: hidden; margin: 6px 0; }
+.rc-classcard__bar i, .rc-planbar i { display: block; height: 100%; background: linear-gradient(90deg, var(--cc, var(--fun-a)), var(--fun-b, #7c3aed)); border-radius: 9px; transition: width .6s; }
+.rc-planbar i { background: var(--fun-grad); }
+.rc-classcard__foot { display: flex; gap: 14px; font-size: 12.5px; font-weight: 700; }
+.rc-bigempty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 40px 16px; max-width: 520px; margin: 0 auto; }
+.rc-bigempty h2 { margin: 6px 0 0; font-size: 24px; }
+.rc-bigempty p { margin: 0 0 10px; color: var(--rc-muted); }
+
+.rc-classlayout { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 960px) { .rc-classlayout { grid-template-columns: 1fr; } .rc-classlayout__side { order: -1; } }
+.rc-classlayout__main { display: grid; gap: 18px; }
+.rc-count { font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 99px; background: var(--rc-bg-soft); color: var(--rc-muted); }
+.rc-panel__head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+.rc-topics { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: 8px; }
+.rc-topic { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: start; padding: 10px 12px; border-radius: 16px; background: var(--rc-bg-soft); border: 1px solid var(--rc-line); transition: transform .2s, opacity .2s; }
+.rc-topic.is-done { opacity: .6; }
+.rc-topic.is-done .rc-topic__title { text-decoration: line-through; }
+.rc-topic__check { position: relative; width: 26px; height: 26px; margin-top: 3px; cursor: pointer; }
+.rc-topic__check input { position: absolute; inset: 0; opacity: 0; cursor: pointer; margin: 0; }
+.rc-topic__check span { position: absolute; inset: 0; border-radius: 9px; border: 2px solid var(--rc-muted); transition: all .2s; display: grid; place-items: center; }
+.rc-topic__check input:checked + span { background: var(--fun-grad); border-color: transparent; }
+.rc-topic__check input:checked + span::after { content: "✓"; color: #fff; font-weight: 900; font-size: 15px; }
+.rc-topic__title { width: 100%; border: 0; background: transparent; font: inherit; font-weight: 700; font-size: 15px; color: inherit; padding: 4px 0; }
+.rc-topic__title:focus { outline: 2px solid var(--rc-accent-soft); border-radius: 6px; }
+.rc-topic__row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.rc-topic__tools { display: flex; gap: 4px; }
+.rc-iconbtn { width: 30px; height: 30px; border-radius: 9px; border: 1px solid var(--rc-line); background: var(--rc-bg); color: inherit; cursor: pointer; font-weight: 800; }
+.rc-iconbtn:hover { background: color-mix(in srgb, var(--fun-b, #7c3aed) 14%, var(--rc-bg)); }
+.rc-addtopic { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+.rc-addtopic .rc-input { flex: 1; min-width: 200px; }
+.rc-suggs { display: flex; flex-wrap: wrap; gap: 7px; }
+.rc-sugg { padding: 6px 12px; border-radius: 99px; border: 1px dashed color-mix(in srgb, var(--fun-b, #7c3aed) 50%, transparent); background: transparent; color: inherit; font: inherit; font-size: 12.5px; cursor: pointer; transition: transform .15s, background .15s; }
+.rc-sugg:hover { background: color-mix(in srgb, var(--fun-b, #7c3aed) 14%, transparent); transform: translateY(-2px); }
+
+.rc-cdecklist { display: grid; gap: 10px; margin: 12px 0; }
+.rc-cdeck { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 12px 14px; border-radius: 16px; background: var(--rc-bg-soft); border-left: 5px solid var(--cc); }
+.rc-cdeck__main { flex: 1; min-width: 180px; display: grid; gap: 2px; }
+.rc-cdeck__title { font-weight: 800; color: inherit; text-decoration: none; }
+.rc-cdeck__meta { font-size: 12px; color: var(--rc-muted); }
+.rc-adddeck { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 10px; }
+
+.rc-libfilter { margin-bottom: 16px; }
+.rc-libgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
+.rc-tpl { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 6px; padding: 20px; border-radius: 24px; background: linear-gradient(165deg, color-mix(in srgb, var(--cc) 18%, var(--rc-bg)), var(--rc-bg)); border: 1px solid color-mix(in srgb, var(--cc) 35%, transparent); animation: rc-rise .45s both; transition: transform .25s cubic-bezier(.2, 1.4, .4, 1); }
+.rc-tpl:hover { transform: translateY(-5px) rotate(-.5deg); }
+.rc-tpl__ico { font-size: 38px; line-height: 1; }
+.rc-tpl h3 { margin: 4px 0 0; font-size: 17px; }
+.rc-tpl p { margin: 0; font-size: 13px; color: var(--rc-muted); flex: 1; }
+.rc-tpl__meta { font-size: 11.5px; font-weight: 700; color: var(--rc-muted); }
+
+.rc-forclass { margin: 0 0 26px; }
+.rc-forclass__head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+.rc-forclass__head .rc-h2 { margin: 0; }
+.rc-forclass__links { display: flex; gap: 8px; flex-wrap: wrap; }
+.rc-forclass__row { display: flex; gap: 12px; overflow-x: auto; padding: 12px 2px 6px; scroll-snap-type: x proximity; }
+.rc-minitpl { flex: none; scroll-snap-align: start; display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 18px; text-decoration: none; color: inherit; background: linear-gradient(135deg, color-mix(in srgb, var(--cc) 20%, var(--rc-bg)), var(--rc-bg)); border: 1px solid color-mix(in srgb, var(--cc) 40%, transparent); transition: transform .2s; }
+.rc-minitpl:hover { transform: translateY(-3px); }
+.rc-minitpl span { font-size: 26px; }
+.rc-minitpl strong { font-size: 13.5px; max-width: 18ch; }

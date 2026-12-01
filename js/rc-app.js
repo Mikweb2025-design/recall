@@ -82,10 +82,13 @@
 			navbarLink('decks', '#/', 'layers', 'nav.decks') +
 			navbarLink('review', '#/review', 'cards', 'nav.review') +
 			navbarLink('play', '#/play', 'spark', 'nav.play') +
+			navbarLink('library', '#/library', 'book', 'nav.library') +
+			navbarLink('classes', '#/classes', 'group', 'nav.classes') +
 			navbarLink('stats', '#/stats', 'stats', 'nav.stats') +
 			navbarLink('settings', '#/settings', 'settings', 'nav.settings') +
 			'</nav>' +
 			'<nav class="rc-nav rc-nav--secondary" aria-label="' + esc(t('nav.secondary')) + '">' +
+			navbarLink('app', '#/app', 'offline', 'nav.app') +
 			navbarLink('import', '#/import', 'upload', 'nav.import') +
 			'</nav>' +
 			'<div class="rc-sidebar__foot">' +
@@ -123,6 +126,7 @@
 		refs.main = root.querySelector('#rc-main');
 		refs.net = root.querySelector('#rc-net');
 		if (RC.fun) { RC.fun.mountSidebar(); }
+		if (RC.pwa) { RC.pwa.mountBanner(); }
 		var skip = root.querySelector('[data-skip]');
 		if (skip) {
 			skip.addEventListener('click', function (ev) {
@@ -194,7 +198,11 @@
 	function viewDecksFun(main, route, params, ctx) {
 		var res = viewDecks(main, route, params, ctx);
 		if (RC.fun) {
-			Promise.resolve(res).then(function () { if (ctx.alive()) { RC.fun.decorateHome(main); } });
+			Promise.resolve(res).then(function () {
+				if (ctx.alive()) {
+					RC.fun.decorateHome(main).then(function () { if (ctx.alive() && RC.classes) { RC.classes.decorateHome(main); } });
+				}
+			});
 		}
 		return res;
 	}
@@ -211,6 +219,10 @@
 		{ re: /^\/deck\/(\d+)\/class$/, view: viewClass, nav: 'decks', title: 'titles.class' },
 		{ re: /^\/deck\/(\d+)\/quiz$/, view: viewQuiz, nav: 'decks', title: 'titles.quiz' },
 		{ re: /^\/review(\/(\d+|all))?(\/done)?$/, view: viewReview, nav: 'review', title: 'titles.review' },
+		{ re: /^\/library$/, view: function (m, r, p, c) { return RC.classes ? RC.classes.library(m, r, p, c) : viewNotFound(m, r, p, c); }, nav: 'library', title: 'titles.library' },
+		{ re: /^\/classes$/, view: function (m, r, p, c) { return RC.classes ? RC.classes.list(m, r, p, c) : viewNotFound(m, r, p, c); }, nav: 'classes', title: 'titles.classes' },
+		{ re: /^\/classes\/(new|\d+)$/, view: function (m, r, p, c) { return RC.classes ? RC.classes.page(m, r, p, c) : viewNotFound(m, r, p, c); }, nav: 'classes', title: 'titles.classes' },
+		{ re: /^\/app$/, view: function (m, r, p, c) { return RC.pwa ? RC.pwa.view(m, r, p, c) : viewNotFound(m, r, p, c); }, nav: 'app', title: 'titles.app' },
 		{ re: /^\/stats$/, view: viewStats, nav: 'stats', title: 'titles.stats' },
 		{ re: /^\/import$/, view: viewImport, nav: 'import', title: 'titles.import' },
 		{ re: /^\/settings$/, view: viewSettings, nav: 'settings', title: 'titles.settings' }
@@ -359,8 +371,11 @@
 		if (role !== 'owner') {
 			meta.push('<span class="rc-badge rc-badge--accent">' + esc(t('decks.sharedBadge')) + '</span>');
 		}
+		if (RC.school) {
+			RC.school.deckMeta(deck).forEach(function (bit) { meta.push('<span class="rc-badge rc-badge--school">' + esc(bit) + '</span>'); });
+		}
 		return (
-			'<article class="rc-deck" style="--rc-deck-color:' + esc(color) + '">' +
+			'<article class="rc-deck" style="--rc-deck-color:' + esc(color) + ';--deck-color:' + esc(color) + '">' +
 			'<a class="rc-deck__hit" href="#/deck/' + Number(deck.id) + '">' +
 			'<span class="rc-deck__spine" aria-hidden="true"></span>' +
 			'<span class="rc-deck__main">' +
@@ -381,6 +396,9 @@
 
 	function filteredDecks() {
 		var all = state.decks || [];
+		if (state.subject) {
+			all = all.filter(function (deck) { return deck.subject === state.subject; });
+		}
 		if (state.filter === 'mine') {
 			return all.filter(function (deck) { return (deck.role || '') === 'owner'; });
 		}
@@ -488,6 +506,7 @@
 			segButton('mine', t('decks.filter.mine')) +
 			segButton('shared', t('decks.filter.shared')) +
 			'</div>' +
+			'<select class="rc-select rc-select--sm" id="rc-filter-subject" aria-label="' + esc(RC.school ? RC.school.st('subject') : '') + '" hidden></select>' +
 			'<p class="rc-toolbar__meta" id="rc-decks-meta"></p>' +
 			'</div>' +
 			'<div id="rc-decks-body"></div>');
@@ -499,6 +518,21 @@
 			});
 		});
 		await loadDecks(main, false);
+		var subSel = main.querySelector('#rc-filter-subject');
+		if (subSel && RC.school && state.decks) {
+			var used = {};
+			state.decks.forEach(function (d) { if (d.subject) { used[d.subject] = 1; } });
+			var keys = Object.keys(used);
+			if (keys.length > 1) {
+				subSel.innerHTML = '<option value="">' + esc(RC.school.st('subject')) + ': ' + esc(RC.school.st('any')) + '</option>' + keys.map(function (k) { return '<option value="' + k + '"' + (state.subject === k ? ' selected' : '') + '>' + esc(RC.school.subjectEmoji(k) + ' ' + RC.school.subjectName(k)) + '</option>'; }).join('');
+				subSel.hidden = false;
+				subSel.addEventListener('change', function () {
+					state.subject = subSel.value;
+					var body = main.querySelector('#rc-decks-body');
+					if (body) { RC.app.route(); }
+				});
+			}
+		}
 	}
 
 	function segButton(value, label) {
@@ -826,10 +860,11 @@
 	}
 
 	function langSelect(current, id) {
+		var codes = (id === 'rc-set-lang' || !RC.school) ? ['de', 'en', 'it'] : RC.school.LANGS.map(function (l) { return l[0]; });
 		return '<select class="rc-select" id="' + id + '" name="lang">' +
-			['de', 'en', 'it'].map(function (code) {
+			codes.map(function (code) {
 				return '<option value="' + code + '"' + (code === current ? ' selected' : '') + '>' +
-					esc(t('lang.' + code)) + '</option>';
+					esc(RC.school && id !== 'rc-set-lang' ? RC.school.langName(code) : t('lang.' + code)) + '</option>';
 			}).join('') + '</select>';
 	}
 
@@ -904,6 +939,7 @@
 				'<input class="rc-input" id="rc-deck-limit" name="dailyLimit" type="number" min="10" max="500" step="10" value="' +
 				(Number(deck.dailyLimit) || 100) + '">', t('form.dailyLimitHint')) +
 			'</div>' +
+			'<div id="rc-school-fields"></div>' +
 			'<fieldset class="rc-field rc-field--fieldset">' +
 			'<legend class="rc-field__label">' + esc(t('form.color')) + '</legend>' +
 			'<div class="rc-swatches" role="radiogroup" aria-label="' + esc(t('form.color')) + '">' + swatches + '</div>' +
@@ -928,6 +964,16 @@
 
 		var form = main.querySelector('.rc-form');
 		var errorEl = main.querySelector('#rc-deck-error');
+		if (RC.school) {
+			var schoolHost = main.querySelector('#rc-school-fields');
+			var casc = RC.school.cascade(deck, 'rc-dk');
+			schoolHost.innerHTML = '<p class="rc-field__label rc-school-title">🏫 ' + esc(RC.school.st('type') + ' · ' + RC.school.st('grade') + ' · ' + RC.school.st('subject')) + '</p>' + casc.html;
+			casc.bind(schoolHost, function () {
+				var sub = form.elements.subject && form.elements.subject.value;
+				if (sub && !id) { var sw = form.querySelector('input[name="color"][value="' + RC.school.subjectColor(sub).toLowerCase() + '"]'); if (sw) { sw.checked = true; } }
+			});
+			RC.school.bindTopicList(form, form.elements.topic);
+		}
 		form.addEventListener('submit', function (ev) {
 			ev.preventDefault();
 			var title = form.elements.title.value.trim();
@@ -943,6 +989,9 @@
 				description: form.elements.description.value,
 				topic: form.elements.topic.value,
 				lang: form.elements.lang.value,
+				schoolType: form.elements.schoolType ? form.elements.schoolType.value : '',
+				grade: form.elements.grade ? form.elements.grade.value : '',
+				subject: form.elements.subject ? form.elements.subject.value : '',
 				dailyLimit: Number(form.elements.dailyLimit.value) || 100,
 				color: chosen ? chosen.value : '#0d9488'
 			};
@@ -1777,6 +1826,7 @@
 			return;
 		}
 		setDocTitle(t('settings.title'));
+		var schoolSec = RC.classes ? RC.classes.settingsSection(settings) : null;
 		main.innerHTML = pageHead({
 			eyebrow: t('app.name'),
 			title: t('settings.title'),
@@ -1817,6 +1867,7 @@
 				}).join('') + '</select>') +
 			fieldBlock(t('settings.language'), 'rc-set-lang', langSelect(settings.lang || RC.i18n.lang() || 'de', 'rc-set-lang'), t('settings.languageHint')) +
 			'</div></section>' +
+			(schoolSec ? schoolSec.html : '') +
 			'<div class="rc-form__actions">' +
 			'<button type="submit" class="rc-btn rc-btn--primary">' + icon('check', 18) +
 			'<span>' + esc(t('settings.save')) + '</span></button>' +
@@ -1841,6 +1892,7 @@
 
 		var form = main.querySelector('.rc-settingsform');
 		var errorEl = form.querySelector('.rc-form__error');
+		if (schoolSec) { schoolSec.bind(form); }
 		form.addEventListener('submit', function (ev) {
 			ev.preventDefault();
 			var submit = form.querySelector('button[type="submit"]');
@@ -1854,6 +1906,7 @@
 				theme: form.elements.theme.value,
 				lang: form.elements.lang.value
 			};
+			if (RC.classes) { Object.assign(payload, RC.classes.collect(form)); }
 			submit.disabled = true;
 			errorEl.hidden = true;
 			RC.api.post('/api/settings', payload).then(function (res) {

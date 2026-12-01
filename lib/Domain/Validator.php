@@ -64,7 +64,34 @@ class Validator {
 
 	public static function lang(string $raw): string {
 		$l = strtolower(substr($raw, 0, 2));
-		return in_array($l, ['de', 'en', 'it'], true) ? $l : 'de';
+		return in_array($l, self::LANGS, true) ? $l : 'de';
+	}
+
+	/** Languages usually taught in German schools and universities (plus the UI languages). */
+	public const LANGS = ['de', 'en', 'it', 'fr', 'es', 'la', 'tr', 'ru', 'pl', 'pt', 'ar', 'uk', 'nl', 'el'];
+
+	public const SCHOOL_TYPES = ['grundschule', 'foerderschule', 'hauptschule', 'realschule', 'gymnasium', 'gesamtschule', 'berufsschule', 'oberstufe_beruf', 'uni', 'weiterbildung'];
+
+	/** Lowercase key such as a subject id; empty if invalid. */
+	public static function key(mixed $raw, int $max = 32): string {
+		$s = strtolower(trim((string)$raw));
+		return preg_match('/^[a-z0-9_]{1,' . $max . '}$/', $s) ? $s : '';
+	}
+
+	public static function schoolType(mixed $raw): string {
+		$s = self::key($raw, 24);
+		return in_array($s, self::SCHOOL_TYPES, true) ? $s : '';
+	}
+
+	/** Grade: 1-13, L1-L3 (Lehrjahr), S1-S14 (Semester), M (Master). */
+	public static function grade(mixed $raw): string {
+		$s = strtoupper(trim((string)$raw));
+		return preg_match('/^(1[0-3]|[1-9]|L[1-4]|S([1-9]|1[0-4])|M|)$/', $s) ? $s : '';
+	}
+
+	public static function date(mixed $raw): string {
+		$s = trim((string)$raw);
+		return preg_match('/^\d{4}-\d{2}-\d{2}$/', $s) && strtotime($s) !== false ? $s : '';
 	}
 
 	public static function dailyLimit(mixed $raw): int {

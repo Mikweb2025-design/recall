@@ -31,6 +31,9 @@ class Store {
 			->setValue('topic', $q->createNamedParameter((string)($d['topic'] ?? '')))
 			->setValue('color', $q->createNamedParameter((string)($d['color'] ?? '#0d9488')))
 			->setValue('daily_limit', $q->createNamedParameter((int)($d['dailyLimit'] ?? 100), IQueryBuilder::PARAM_INT))
+			->setValue('school_type', $q->createNamedParameter((string)($d['schoolType'] ?? '')))
+			->setValue('grade', $q->createNamedParameter((string)($d['grade'] ?? '')))
+			->setValue('subject', $q->createNamedParameter((string)($d['subject'] ?? '')))
 			->setValue('created_at', $q->createNamedParameter($now, IQueryBuilder::PARAM_INT))
 			->setValue('updated_at', $q->createNamedParameter($now, IQueryBuilder::PARAM_INT));
 		$q->executeStatement();
@@ -46,8 +49,96 @@ class Store {
 			->set('topic', $q->createNamedParameter((string)($d['topic'] ?? '')))
 			->set('color', $q->createNamedParameter((string)($d['color'] ?? '#0d9488')))
 			->set('daily_limit', $q->createNamedParameter((int)($d['dailyLimit'] ?? 100), IQueryBuilder::PARAM_INT))
+			->set('school_type', $q->createNamedParameter((string)($d['schoolType'] ?? '')))
+			->set('grade', $q->createNamedParameter((string)($d['grade'] ?? '')))
+			->set('subject', $q->createNamedParameter((string)($d['subject'] ?? '')))
 			->set('updated_at', $q->createNamedParameter(time(), IQueryBuilder::PARAM_INT))
 			->where($q->expr()->eq('id', $q->createNamedParameter($id, IQueryBuilder::PARAM_INT)));
+		$q->executeStatement();
+	}
+
+	/* ---------------------------------------------------------------- classes */
+
+	public function classesOf(string $uid): array {
+		$q = $this->db->getQueryBuilder();
+		$q->select('*')->from('recall_classes')
+			->where($q->expr()->eq('uid', $q->createNamedParameter($uid)))
+			->andWhere($q->expr()->isNull('deleted_at'))
+			->orderBy('name', 'ASC');
+		$res = $q->executeQuery();
+		$out = $res->fetchAll();
+		$res->closeCursor();
+		return $out;
+	}
+
+	public function classRow(int $id): ?array {
+		$q = $this->db->getQueryBuilder();
+		$q->select('*')->from('recall_classes')
+			->where($q->expr()->eq('id', $q->createNamedParameter($id, IQueryBuilder::PARAM_INT)))
+			->andWhere($q->expr()->isNull('deleted_at'));
+		$r = $q->executeQuery()->fetch();
+		return $r === false ? null : $r;
+	}
+
+	public function saveClass(?int $id, string $uid, array $c): int {
+		$q = $this->db->getQueryBuilder();
+		$now = time();
+		$vals = [
+			'name' => (string)$c['name'], 'school_type' => (string)$c['schoolType'], 'grade' => (string)$c['grade'],
+			'subject' => (string)$c['subject'], 'group_id' => (string)$c['groupId'], 'exam_at' => (string)$c['examAt'],
+			'settings' => json_encode($c['settings'], JSON_UNESCAPED_UNICODE), 'topics' => json_encode($c['topics'], JSON_UNESCAPED_UNICODE),
+		];
+		if ($id === null) {
+			$q->insert('recall_classes')->setValue('uid', $q->createNamedParameter($uid))
+				->setValue('created_at', $q->createNamedParameter($now, IQueryBuilder::PARAM_INT))
+				->setValue('updated_at', $q->createNamedParameter($now, IQueryBuilder::PARAM_INT));
+			foreach ($vals as $k => $v) {
+				$q->setValue($k, $q->createNamedParameter($v));
+			}
+			$q->executeStatement();
+			return (int)$q->getLastInsertId();
+		}
+		$q->update('recall_classes')->set('updated_at', $q->createNamedParameter($now, IQueryBuilder::PARAM_INT));
+		foreach ($vals as $k => $v) {
+			$q->set($k, $q->createNamedParameter($v));
+		}
+		$q->where($q->expr()->eq('id', $q->createNamedParameter($id, IQueryBuilder::PARAM_INT)));
+		$q->executeStatement();
+		return $id;
+	}
+
+	public function deleteClass(int $id): void {
+		$q = $this->db->getQueryBuilder();
+		$q->update('recall_classes')->set('deleted_at', $q->createNamedParameter(time(), IQueryBuilder::PARAM_INT))
+			->where($q->expr()->eq('id', $q->createNamedParameter($id, IQueryBuilder::PARAM_INT)));
+		$q->executeStatement();
+		$u = $this->db->getQueryBuilder();
+		$u->update('recall_decks')->set('class_id', $u->createNamedParameter(null, IQueryBuilder::PARAM_NULL))
+			->where($u->expr()->eq('class_id', $u->createNamedParameter($id, IQueryBuilder::PARAM_INT)));
+		$u->executeStatement();
+	}
+
+	/** @return array[] decks assigned to a class */
+	public function decksOfClass(int $classId): array {
+		$q = $this->db->getQueryBuilder();
+		$q->select('*')->from('recall_decks')
+			->where($q->expr()->eq('class_id', $q->createNamedParameter($classId, IQueryBuilder::PARAM_INT)))
+			->andWhere($q->expr()->isNull('deleted_at'))
+			->orderBy('title', 'ASC');
+		$res = $q->executeQuery();
+		$out = $res->fetchAll();
+		$res->closeCursor();
+		return $out;
+	}
+
+	public function setDeckClass(int $deckId, ?int $classId, ?int $dailyLimit = null): void {
+		$q = $this->db->getQueryBuilder();
+		$q->update('recall_decks')
+			->set('class_id', $q->createNamedParameter($classId, $classId === null ? IQueryBuilder::PARAM_NULL : IQueryBuilder::PARAM_INT))
+			->where($q->expr()->eq('id', $q->createNamedParameter($deckId, IQueryBuilder::PARAM_INT)));
+		if ($dailyLimit !== null) {
+			$q->set('daily_limit', $q->createNamedParameter($dailyLimit, IQueryBuilder::PARAM_INT));
+		}
 		$q->executeStatement();
 	}
 
@@ -834,7 +925,7 @@ class Store {
 			$delShares->executeStatement();
 		}
 
-		foreach (['recall_states', 'recall_reviews', 'recall_settings', 'recall_daily', 'recall_imports'] as $t) {
+		foreach (['recall_states', 'recall_reviews', 'recall_settings', 'recall_daily', 'recall_imports', 'recall_classes'] as $t) {
 			$q = $this->db->getQueryBuilder();
 			$q->delete($t)->where($q->expr()->eq('uid', $q->createNamedParameter($uid)));
 			$q->executeStatement();

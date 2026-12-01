@@ -4,6 +4,17 @@ All notable changes to this project will be documented in this file.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0]
+
+### Added
+- PWA section "Auf dem Handy": install guide (iOS/Android), install banner, offline decks, update notice, hardened service worker, manifest with shortcuts.
+- Review on phones: swipe gestures, read-aloud (speech synthesis), type-your-answer mode.
+- German school catalogue: 16 Bundesländer, Schulformen from Grundschule to Universität, Klassenstufen/Semester, 28 Fächer, curriculum topic suggestions.
+- Deck metadata (Schulform, Klasse, Fach) with filters and badges; more card languages (fr, es, la, tr, ru, pl, ...).
+- Klassen for teachers: study plan (topics with due dates and linked decks), pace and goals per class, student group sharing, exam countdown.
+- Template library (Bibliothek) with 15 ready-made decks, one-click copy into a class.
+- School profile in the settings (student/teacher, Bundesland, Schulform, Klasse); "For your class" suggestions on the home screen.
+
 ## [0.2.0]
 
 ### Added

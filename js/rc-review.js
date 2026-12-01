@@ -425,6 +425,225 @@
 		return /[?&]cram=1/.test(hash);
 	}
 
+	/* ------------------------------------------------------------------ */
+	/* Extras: read aloud, swipe gestures, type-the-answer                 */
+	/* ------------------------------------------------------------------ */
+
+	var XT = {
+		'read': ['Read aloud', 'Vorlesen', 'Leggi ad alta voce'],
+		'auto': ['Auto-read cards', 'Karten automatisch vorlesen', 'Lettura automatica'],
+		'type': ['Type the answer', 'Antwort eintippen', 'Scrivi la risposta'],
+		'placeholder': ['Type your answer…', 'Deine Antwort …', 'Scrivi la risposta…'],
+		'check': ['Check', 'Prüfen', 'Controlla'],
+		'right': ['Correct!', 'Richtig!', 'Giusto!'],
+		'close': ['Almost there', 'Fast richtig', 'Quasi!'],
+		'wrong': ['Not quite', 'Leider falsch', 'Non proprio'],
+		'swipe': ['Swipe: → good · ← again · ↑ easy · ↓ hard', 'Wischen: → gut · ← nochmal · ↑ leicht · ↓ schwer', 'Scorri: → bene · ← ancora · ↑ facile · ↓ difficile']
+	};
+	function xt(key) {
+		var l = String((RC.i18n && RC.i18n.lang && RC.i18n.lang()) || 'en');
+		var row = XT[key];
+		return row ? (row[l === 'de' ? 1 : l === 'it' ? 2 : 0] || row[0]) : key;
+	}
+	function lsGet(key) { try { return root.localStorage.getItem(key); } catch (e) { return null; } }
+	function lsSet(key, val) { try { root.localStorage.setItem(key, val); } catch (e) { /* ignore */ } }
+
+	function normAnswer(s) {
+		s = plain(s).toLowerCase();
+		try { s = s.normalize('NFD').replace(/[̀-ͯ]/g, ''); } catch (e) { /* ignore */ }
+		return s.replace(/ß/g, 'ss').replace(/[^a-z0-9À-￿\s]/g, ' ').replace(/\s+/g, ' ').trim();
+	}
+	function levenshtein(a, b) {
+		var m = a.length, n = b.length, i, j, prev, cur, tmp;
+		if (!m) { return n; }
+		if (!n) { return m; }
+		prev = []; for (j = 0; j <= n; j++) { prev[j] = j; }
+		for (i = 1; i <= m; i++) {
+			cur = [i];
+			for (j = 1; j <= n; j++) {
+				cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1));
+			}
+			tmp = prev; prev = cur; cur = tmp;
+		}
+		return prev[n];
+	}
+	/** 3 = right, 2 = almost (<= 15% edits), 1 = wrong. Accepts alternatives split by ; or / . */
+	function gradeTyped(input, expected) {
+		var given = normAnswer(input);
+		if (!given) { return 1; }
+		var alts = String(expected || '').split(/\s*[;\/]\s*|\n/).concat([expected]);
+		var best = 1;
+		alts.forEach(function (alt) {
+			var want = normAnswer(alt);
+			if (!want) { return; }
+			if (want === given) { best = 3; return; }
+			var d = levenshtein(given, want);
+			if (d <= Math.max(1, Math.floor(Math.max(given.length, want.length) * 0.15)) && Math.max(given.length, want.length) >= 4) { best = Math.max(best, 2); }
+		});
+		return best;
+	}
+	function speechLang(code) {
+		var c = String(code || '').toLowerCase().split(/[-_]/)[0];
+		var map = { de: 'de-DE', en: 'en-GB', it: 'it-IT', fr: 'fr-FR', es: 'es-ES', la: 'it-IT', pt: 'pt-PT', nl: 'nl-NL', pl: 'pl-PL', tr: 'tr-TR', ru: 'ru-RU' };
+		return map[c] || (code ? String(code) : lang());
+	}
+
+	function setupExtras(container, S, refs, api) {
+		var R = refs.root;
+		var stage = R.querySelector('.rc-stage');
+		var canSpeak = !!(root.speechSynthesis && root.SpeechSynthesisUtterance);
+		var X = { auto: lsGet('rc.rev.auto') === '1', type: lsGet('rc.rev.type') === '1', suggested: 0 };
+		var reduce = false;
+		try { reduce = root.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { /* ignore */ }
+
+		var bar = doc.createElement('div');
+		bar.className = 'rc-extras';
+		bar.innerHTML =
+			(canSpeak ? '<button type="button" class="rc-xbtn" data-x-read title="' + esc(xt('read')) + ' (R)" aria-label="' + esc(xt('read')) + '">🔊</button>' +
+				'<button type="button" class="rc-xbtn" data-x-auto aria-pressed="false" title="' + esc(xt('auto')) + '" aria-label="' + esc(xt('auto')) + '">🔁</button>' : '') +
+			'<button type="button" class="rc-xbtn" data-x-type aria-pressed="false" title="' + esc(xt('type')) + '" aria-label="' + esc(xt('type')) + '">⌨️</button>';
+		stage.parentNode.insertBefore(bar, stage);
+		var typeBox = doc.createElement('form');
+		typeBox.className = 'rc-typebox';
+		typeBox.hidden = true;
+		typeBox.innerHTML = '<input class="rc-typebox__in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="' + esc(xt('placeholder')) + '" aria-label="' + esc(xt('type')) + '">' +
+			'<button type="submit" class="rc-btn rc-btn--primary">' + esc(xt('check')) + '</button>' +
+			'<p class="rc-typebox__verdict" role="status" hidden></p>';
+		stage.parentNode.insertBefore(typeBox, refs.ratings);
+		var input = typeBox.querySelector('input');
+		var verdict = typeBox.querySelector('.rc-typebox__verdict');
+		var btnRead = bar.querySelector('[data-x-read]');
+		var btnAuto = bar.querySelector('[data-x-auto]');
+		var btnType = bar.querySelector('[data-x-type]');
+
+		function sync() {
+			if (btnAuto) { btnAuto.setAttribute('aria-pressed', X.auto ? 'true' : 'false'); btnAuto.classList.toggle('is-on', X.auto); }
+			btnType.setAttribute('aria-pressed', X.type ? 'true' : 'false');
+			btnType.classList.toggle('is-on', X.type);
+		}
+		function clearSuggest() {
+			refs.rateButtons.forEach(function (b) { b.classList.remove('is-suggested'); });
+			X.suggested = 0;
+		}
+		function speak(text) {
+			if (!canSpeak || !text) { return; }
+			try {
+				root.speechSynthesis.cancel();
+				var u = new root.SpeechSynthesisUtterance(String(text).slice(0, 600));
+				u.lang = speechLang(S.deckLang);
+				u.rate = 0.95;
+				root.speechSynthesis.speak(u);
+			} catch (e) { /* ignore */ }
+		}
+		function speakCurrent() {
+			if (!S.current) { return; }
+			speak(plain(S.flipped ? S.current.back : S.current.front));
+		}
+		function showType() {
+			var on = X.type && !!S.current && !S.flipped && !S.finished;
+			typeBox.hidden = !on;
+			verdict.hidden = true;
+			typeBox.classList.remove('is-right', 'is-close', 'is-wrong');
+			input.disabled = false;
+			if (on) {
+				input.value = '';
+				try { input.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+			}
+		}
+
+		if (btnRead) { btnRead.addEventListener('click', speakCurrent); }
+		if (btnAuto) {
+			btnAuto.addEventListener('click', function () { X.auto = !X.auto; lsSet('rc.rev.auto', X.auto ? '1' : '0'); sync(); if (X.auto) { speakCurrent(); } });
+		}
+		btnType.addEventListener('click', function () { X.type = !X.type; lsSet('rc.rev.type', X.type ? '1' : '0'); sync(); showType(); });
+		typeBox.addEventListener('submit', function (event) {
+			event.preventDefault();
+			if (!S.current || S.flipped) { return; }
+			var grade = gradeTyped(input.value, S.current.back);
+			verdict.textContent = (grade === 3 ? '✅ ' : grade === 2 ? '🟡 ' : '❌ ') + xt(grade === 3 ? 'right' : grade === 2 ? 'close' : 'wrong');
+			verdict.hidden = false;
+			typeBox.classList.add(grade === 3 ? 'is-right' : grade === 2 ? 'is-close' : 'is-wrong');
+			input.disabled = true;
+			api.flip(true);
+			X.suggested = grade;
+			refs.rateButtons.forEach(function (b) { b.classList.toggle('is-suggested', parseInt(b.getAttribute('data-rating'), 10) === grade); });
+		});
+		function onKey(event) {
+			if (S.destroyed || S.paused) { return; }
+			var tag = String((event.target || {}).tagName || '').toLowerCase();
+			if (tag === 'input' || tag === 'textarea' || tag === 'select') { return; }
+			if ((event.key === 'r' || event.key === 'R') && !event.metaKey && !event.ctrlKey && !event.altKey) { event.preventDefault(); speakCurrent(); }
+		}
+		doc.addEventListener('keydown', onKey);
+
+		/* ---- swipe ---- */
+		var card = refs.card;
+		var hint = null;
+		var drag = null;
+		var swallow = false;
+		function ensureHint() {
+			if (!hint) { hint = doc.createElement('span'); hint.className = 'rc-swipehint'; hint.setAttribute('aria-hidden', 'true'); card.appendChild(hint); }
+			return hint;
+		}
+		function dirOf(dx, dy) {
+			if (Math.abs(dx) >= Math.abs(dy)) { return dx > 0 ? 3 : 1; }
+			return dy < 0 ? 4 : 2;
+		}
+		var NAMES = { 1: 'again', 2: 'hard', 3: 'good', 4: 'easy' };
+		var EMOJI = { 1: '↺', 2: '☁️', 3: '👍', 4: '🚀' };
+		function resetCard() {
+			card.style.transform = '';
+			card.classList.remove('is-swiping', 'is-swipe-again', 'is-swipe-hard', 'is-swipe-good', 'is-swipe-easy');
+			if (hint) { hint.textContent = ''; }
+		}
+		card.addEventListener('pointerdown', function (e) {
+			if (e.pointerType === 'mouse' || !S.flipped || S.sending || S.paused || S.finished) { return; }
+			drag = { x: e.clientX, y: e.clientY, id: e.pointerId, on: false };
+		});
+		card.addEventListener('pointermove', function (e) {
+			if (!drag || e.pointerId !== drag.id) { return; }
+			var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+			if (!drag.on && Math.hypot(dx, dy) < 12) { return; }
+			if (!drag.on) { drag.on = true; try { card.setPointerCapture(e.pointerId); } catch (er) { /* ignore */ } card.classList.add('is-swiping'); }
+			var r = dirOf(dx, dy);
+			if (!reduce) { card.style.transform = 'translate(' + dx * 0.6 + 'px,' + dy * 0.6 + 'px) rotate(' + Math.max(-14, Math.min(14, dx / 12)) + 'deg)'; }
+			card.classList.remove('is-swipe-again', 'is-swipe-hard', 'is-swipe-good', 'is-swipe-easy');
+			if (Math.hypot(dx, dy) > 40) { card.classList.add('is-swipe-' + NAMES[r]); ensureHint().textContent = EMOJI[r] + ' ' + rateLabel(r); }
+		});
+		function end(e) {
+			if (!drag || (e && e.pointerId !== drag.id)) { return; }
+			var d = drag; drag = null;
+			if (!d.on) { return; }
+			swallow = true;
+			root.setTimeout(function () { swallow = false; }, 350);
+			var dx = (e ? e.clientX : d.x) - d.x, dy = (e ? e.clientY : d.y) - d.y;
+			var far = Math.hypot(dx, dy) > 90 && e && e.type === 'pointerup';
+			resetCard();
+			if (far && S.flipped && !S.sending) { api.rate(dirOf(dx, dy)); }
+		}
+		card.addEventListener('pointerup', end);
+		card.addEventListener('pointercancel', end);
+		card.addEventListener('click', function (e) { if (swallow) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+
+		sync();
+		showType();
+		return {
+			onPresent: function () {
+				clearSuggest(); resetCard(); showType();
+				if (X.auto) { speak(plain(S.current.front)); }
+			},
+			onFlip: function (next) {
+				if (next && X.auto && !X.suggested) { speak(plain(S.current.back)); }
+				if (next && 'ontouchstart' in root) { refs.hint.textContent = xt('swipe'); }
+				if (!next) { clearSuggest(); }
+			},
+			destroy: function () {
+				doc.removeEventListener('keydown', onKey);
+				try { if (canSpeak) { root.speechSynthesis.cancel(); } } catch (e) { /* ignore */ }
+			}
+		};
+	}
+
 	function mountReview(container, params) {
 		params = params || {};
 		var deckId = params.deckId || params.deck || params.id || deckIdFromHash();
@@ -673,6 +892,7 @@
 			}));
 			try { refs.card.focus({ preventScroll: true }); }
 			catch (e) { try { refs.card.focus(); } catch (e2) { /* ignore */ } }
+			if (S.extras) { S.extras.onPresent(); }
 		}
 
 		function toggleFlip(force) {
@@ -697,6 +917,7 @@
 				live(t('review.live.answer', 'Answer: {back}', { back: plain(S.current.back).slice(0, 240) }));
 			}
 			if (!next) { refs.card.focus({ preventScroll: true }); }
+			if (S.extras) { S.extras.onFlip(next); }
 		}
 
 		function bumpCounts(rating) {
@@ -844,6 +1065,7 @@
 				if (S.destroyed) { return; }
 				deck = deck || {};
 				if (deck.title) { S.deckTitle = String(deck.title); }
+				if (deck.lang) { S.deckLang = String(deck.lang); }
 				S.deckCards = Number(deck.cards) || S.deckCards;
 				updateTitle();
 				updateProgress();
@@ -1166,8 +1388,11 @@
 		root.addEventListener('online', onOnline);
 		root.addEventListener('offline', onOffline);
 
+		S.extras = setupExtras(container, S, refs, { flip: toggleFlip, rate: rate });
+
 		S.destroy = function () {
 			S.destroyed = true;
+			if (S.extras) { S.extras.destroy(); }
 			doc.removeEventListener('keydown', onKeyDown);
 			doc.removeEventListener('keydown', onPauseKey);
 			doc.removeEventListener('visibilitychange', onVisibility);
