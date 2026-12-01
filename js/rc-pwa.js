@@ -43,6 +43,8 @@
 		'and.3': ['Choose “Install app”', 'Wähle „App installieren“', 'Scegli «Installa app»'],
 		'share': ['Share with classmates', 'Mit Mitschülern teilen', 'Condividi con i compagni'],
 		'share.copy': ['Copy link', 'Link kopieren', 'Copia link'],
+		'qr.title': ['QR code for the board', 'QR-Code für die Tafel', 'Codice QR per la lavagna'],
+		'qr.sub': ['Students scan it with the phone camera and Recall opens.', 'Schüler scannen ihn mit der Handykamera und Recall öffnet sich.', 'Gli studenti lo inquadrano col telefono e Recall si apre.'],
 		'share.send': ['Share…', 'Teilen …', 'Condividi…'],
 		'copied': ['Link copied!', 'Link kopiert!', 'Link copiato!'],
 		'off.title': ['Offline decks', 'Offline-Decks', 'Mazzi offline'],
@@ -209,6 +211,8 @@
 			'<div class="rc-pwa-row"><button type="button" class="rc-btn rc-btn--lg" id="rc-pwa-copy">🔗 ' + esc(pt('share.copy')) + '</button>' +
 			(canShare ? '<button type="button" class="rc-btn rc-btn--lg" id="rc-pwa-share">📤 ' + esc(pt('share.send')) + '</button>' : '') + '</div></article>' +
 
+			'<article class="rc-pwa-card rc-pwa-card--qr"><h2>📷 ' + esc(pt('qr.title')) + '</h2><div id="rc-pwa-qr"></div></article>' +
+
 			'<article class="rc-pwa-card"><h2>🔔 ' + esc(pt('notif')) + '</h2><p class="rc-muted">' + esc(pt('notif.sub')) + '</p>' +
 			'<a class="rc-btn rc-btn--lg" href="#/settings">' + esc(pt('notif.btn')) + '</a></article>' +
 			'</div></section>';
@@ -267,6 +271,14 @@
 				dl.disabled = false; dl.textContent = '⬇️ ' + pt('off.btn'); bar.hidden = true; paintOffline();
 			});
 		});
+
+		/* QR code of the app link (offline generator, needs rc-qr.js) */
+		var qrHost = main.querySelector('#rc-pwa-qr');
+		if (qrHost && RC.qr) {
+			qrHost.appendChild(RC.qr.card(appUrl(), { title: 'Recall', subtitle: pt('qr.sub'), filename: 'recall-app-qr.png' }));
+		} else if (qrHost) {
+			qrHost.closest('.rc-pwa-card').hidden = true;
+		}
 
 		/* share */
 		var url = main.querySelector('#rc-pwa-url');

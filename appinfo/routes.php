@@ -49,6 +49,9 @@ return [
 		['name' => 'class#get', 'url' => '/api/classes/{id}', 'verb' => 'GET', 'requirements' => ['id' => '\d+']],
 		['name' => 'class#update', 'url' => '/api/classes/{id}', 'verb' => 'PUT', 'requirements' => ['id' => '\d+']],
 		['name' => 'class#delete', 'url' => '/api/classes/{id}', 'verb' => 'DELETE', 'requirements' => ['id' => '\d+']],
+		['name' => 'class#myClasses', 'url' => '/api/my-classes', 'verb' => 'GET'],
+		['name' => 'class#board', 'url' => '/api/classes/{id}/board', 'verb' => 'GET', 'requirements' => ['id' => '\d+']],
+		['name' => 'class#member', 'url' => '/api/classes/{id}/member', 'verb' => 'GET', 'requirements' => ['id' => '\d+']],
 		['name' => 'class#assign', 'url' => '/api/classes/{id}/assign', 'verb' => 'POST', 'requirements' => ['id' => '\d+']],
 		['name' => 'class#unassign', 'url' => '/api/classes/{id}/unassign', 'verb' => 'POST', 'requirements' => ['id' => '\d+']],
 
@@ -56,5 +59,12 @@ return [
 		['name' => 'settings#save', 'url' => '/api/settings', 'verb' => 'POST'],
 		['name' => 'settings#export', 'url' => '/api/settings/export', 'verb' => 'GET'],
 		['name' => 'settings#purge', 'url' => '/api/settings/purge', 'verb' => 'POST'],
+
+		['name' => 'live#create', 'url' => '/api/live', 'verb' => 'POST'],
+		['name' => 'live#get', 'url' => '/api/live/{code}', 'verb' => 'GET', 'requirements' => ['code' => '\d{6}']],
+		['name' => 'live#join', 'url' => '/api/live/{code}/join', 'verb' => 'POST', 'requirements' => ['code' => '\d{6}']],
+		['name' => 'live#answer', 'url' => '/api/live/{code}/answer', 'verb' => 'POST', 'requirements' => ['code' => '\d{6}']],
+		['name' => 'live#next', 'url' => '/api/live/{code}/next', 'verb' => 'POST', 'requirements' => ['code' => '\d{6}']],
+		['name' => 'live#end', 'url' => '/api/live/{code}/end', 'verb' => 'POST', 'requirements' => ['code' => '\d{6}']],
 	],
 ];

@@ -71,6 +71,45 @@ class Store {
 		return $out;
 	}
 
+	/** @param string[] $gids @return array[] classes whose student group is one of $gids */
+	public function classesByGroups(array $gids): array {
+		$gids = array_values(array_filter($gids, static fn ($g) => $g !== ''));
+		if ($gids === []) {
+			return [];
+		}
+		$q = $this->db->getQueryBuilder();
+		$q->select('*')->from('recall_classes')
+			->where($q->expr()->in('group_id', $q->createNamedParameter($gids, IQueryBuilder::PARAM_STR_ARRAY)))
+			->andWhere($q->expr()->isNull('deleted_at'))
+			->orderBy('name', 'ASC');
+		$res = $q->executeQuery();
+		$out = $res->fetchAll();
+		$res->closeCursor();
+		return $out;
+	}
+
+	/** @param int[] $deckIds @return array<string,array{reviews:int,correct:int}> per learner since $since */
+	public function weeklyByUser(array $deckIds, int $since): array {
+		if ($deckIds === []) {
+			return [];
+		}
+		$q = $this->db->getQueryBuilder();
+		$q->select('uid')
+			->selectAlias($q->createFunction('COUNT(*)'), 'n')
+			->selectAlias($q->createFunction('SUM(CASE WHEN rating >= 2 THEN 1 ELSE 0 END)'), 'ok')
+			->from('recall_reviews')
+			->where($q->expr()->in('deck_id', $q->createNamedParameter($deckIds, IQueryBuilder::PARAM_INT_ARRAY)))
+			->andWhere($q->expr()->gte('reviewed_at', $q->createNamedParameter($since, IQueryBuilder::PARAM_INT)))
+			->groupBy('uid');
+		$res = $q->executeQuery();
+		$out = [];
+		while ($r = $res->fetch()) {
+			$out[(string)$r['uid']] = ['reviews' => (int)$r['n'], 'correct' => (int)$r['ok']];
+		}
+		$res->closeCursor();
+		return $out;
+	}
+
 	public function classRow(int $id): ?array {
 		$q = $this->db->getQueryBuilder();
 		$q->select('*')->from('recall_classes')

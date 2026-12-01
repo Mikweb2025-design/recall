@@ -1,0 +1,29 @@
+/* Recall — QR card and print layer. SPDX-License-Identifier: AGPL-3.0-or-later */
+
+.rc-qrcard { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+.rc-qrcard__frame {
+	position: relative; padding: 14px; border-radius: 26px;
+	background: linear-gradient(135deg, var(--fun-a, #14b8a6), var(--fun-b, #7c3aed));
+	box-shadow: 0 22px 44px -26px color-mix(in srgb, var(--fun-b, #7c3aed) 80%, transparent);
+	transition: transform .3s cubic-bezier(.2, 1.4, .4, 1);
+}
+.rc-qrcard__frame:hover { transform: rotate(-1.5deg) scale(1.03); }
+.rc-qrcard__code { background: #fff; border-radius: 16px; overflow: hidden; line-height: 0; }
+.rc-qrcard__code svg { display: block; width: min(240px, 62vw); height: auto; }
+.rc-qrcard__title { margin: 4px 0 0; font-size: 18px; font-weight: 800; letter-spacing: -.01em; }
+.rc-qrcard__sub { margin: 0; font-size: 13px; color: var(--rc-muted, #64748b); max-width: 28ch; }
+.rc-qrcard__btns { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 4px; }
+.rc-qrcard__btns .rc-btn { min-height: 44px; }
+
+/* print layer: only the QR sheet is printed */
+.rc-qrprint { display: none; }
+@media print {
+	body.rc-printing-qr > *:not(.rc-qrprint) { display: none !important; }
+	body.rc-printing-qr { background: #fff !important; }
+	body.rc-printing-qr .rc-qrprint { display: block !important; position: static; }
+	.rc-qrprint__sheet { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 18mm 12mm; color: #000; font-family: system-ui, sans-serif; text-align: center; }
+	.rc-qrprint__sheet h1 { margin: 0; font-size: 34pt; line-height: 1.1; }
+	.rc-qrprint__sheet svg { width: 150mm; height: 150mm; }
+	.rc-qrprint__scan { margin: 0; font-size: 18pt; font-weight: 700; }
+	.rc-qrprint__url { margin: 0; font-size: 11pt; word-break: break-all; color: #333; }
+}

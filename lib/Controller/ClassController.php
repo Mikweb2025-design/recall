@@ -17,6 +17,7 @@ use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IGroupManager;
 use OCP\IRequest;
+use OCP\IUserManager;
 
 /**
  * Klassen: a teacher's class (school type, grade, subject, Nextcloud group of students),
@@ -31,6 +32,7 @@ class ClassController extends Controller {
 		private Access $access,
 		private Decks $decks,
 		private IGroupManager $groups,
+		private IUserManager $users,
 	) {
 		parent::__construct(Application::APP_ID, $request);
 	}
@@ -81,6 +83,146 @@ class ClassController extends Controller {
 			$this->store->deleteClass($id);
 			return ['ok' => true];
 		});
+	}
+
+	/** Classes the current user attends (member of the class group). */
+	#[NoAdminRequired]
+	public function myClasses(): JSONResponse {
+		return $this->respond(function (): array {
+			$uid = $this->access->uid();
+			$out = [];
+			foreach ($this->store->classesByGroups($this->access->groupsOf($uid)) as $row) {
+				if ((string)$row['uid'] === $uid) {
+					continue;
+				}
+				$sum = $this->summary($row);
+				$sum['settings'] = $this->settings($row);
+				$out[] = $sum;
+			}
+			return ['classes' => $out];
+		});
+	}
+
+	/** Study plan as the students see it. */
+	#[NoAdminRequired]
+	public function member(int $id): JSONResponse {
+		return $this->respond(function () use ($id): array {
+			$row = $this->visible($id);
+			$out = $this->summary($row);
+			$out['settings'] = $this->settings($row);
+			$out['topics'] = $this->topics($row);
+			$out['deckList'] = [];
+			foreach ($this->store->decksOfClass($id) as $d) {
+				if ($this->access->canRead((int)$d['id'])) {
+					$out['deckList'][] = $this->decks->shape($d);
+				}
+			}
+			return $out;
+		});
+	}
+
+	/** Weekly class board: goal progress and ranking (nicknames / animal aliases unless the teacher shows names). */
+	#[NoAdminRequired]
+	public function board(int $id): JSONResponse {
+		return $this->respond(function () use ($id): array {
+			$row = $this->visible($id);
+			$me = $this->access->uid();
+			$isTeacher = (string)$row['uid'] === $me;
+			$s = $this->settings($row);
+			$deckIds = array_map(static fn ($d) => (int)$d['id'], $this->store->decksOfClass($id));
+			$since = (int)strtotime('monday this week 00:00:00');
+			$by = $this->store->weeklyByUser($deckIds, $since);
+			$gid = (string)($row['group_id'] ?? '');
+			$uids = [];
+			if ($gid !== '' && $this->groups->groupExists($gid)) {
+				foreach (array_slice($this->groups->get($gid)->getUsers(), 0, 300) as $u) {
+					$uids[] = $u->getUID();
+				}
+			}
+			foreach (array_keys($by) as $u) {
+				if ($u !== (string)$row['uid'] && !in_array($u, $uids, true)) {
+					$uids[] = $u;
+				}
+			}
+			$uids = array_values(array_filter($uids, static fn ($u) => $u !== (string)$row['uid']));
+			$rows = [];
+			$totals = ['reviews' => 0, 'correct' => 0, 'xp' => 0, 'active' => 0];
+			foreach ($uids as $u) {
+				$r = $by[$u] ?? ['reviews' => 0, 'correct' => 0];
+				$xp = $r['reviews'] * 8 + $r['correct'] * 2;
+				$totals['reviews'] += $r['reviews'];
+				$totals['correct'] += $r['correct'];
+				$totals['xp'] += $xp;
+				if ($r['reviews'] > 0) {
+					$totals['active']++;
+				}
+				$rows[] = ['uid' => $u, 'xp' => $xp, 'reviews' => $r['reviews'], 'correct' => $r['correct']];
+			}
+			usort($rows, static fn ($a, $b) => [$b['xp'], $a['uid']] <=> [$a['xp'], $b['uid']]);
+			$out = [];
+			$mine = null;
+			foreach ($rows as $i => $r) {
+				$entry = [
+					'rank' => $i + 1,
+					'name' => $this->alias($r['uid'], $id, $s['anonymous'] && !$isTeacher, $isTeacher),
+					'xp' => $r['xp'],
+					'reviews' => $r['reviews'],
+					'me' => $r['uid'] === $me,
+				];
+				if ($entry['me']) {
+					$mine = $entry;
+				}
+				if ($i < 15) {
+					$out[] = $entry;
+				}
+			}
+			$goal = $s['weeklyGoal'] > 0 ? $s['weeklyGoal'] : max(50, count($uids) * 30);
+			return [
+				'weekStart' => gmdate('Y-m-d', $since),
+				'teacher' => $isTeacher,
+				'showBoard' => $s['board'] || $isTeacher,
+				'goal' => $goal,
+				'members' => count($uids),
+				'totals' => $totals,
+				'rows' => ($s['board'] || $isTeacher) ? $out : [],
+				'me' => $mine,
+			];
+		});
+	}
+
+	private function visible(int $id): array {
+		$row = $this->store->classRow($id);
+		if ($row === null) {
+			throw new \RuntimeException('not_found');
+		}
+		$uid = $this->access->uid();
+		if ((string)$row['uid'] === $uid) {
+			return $row;
+		}
+		$gid = (string)($row['group_id'] ?? '');
+		if ($gid === '' || !in_array($gid, $this->access->groupsOf($uid), true)) {
+			throw new \RuntimeException('not_found');
+		}
+		return $row;
+	}
+
+	private const ANIMALS = ['Fuchs', 'Eule', 'Otter', 'Panda', 'Luchs', 'Igel', 'Delfin', 'Falke', 'Koala', 'Pinguin', 'Tiger', 'Hase', 'Wal', 'Biber', 'Adler', 'Gecko'];
+
+	/** Nickname if the student set one, a stable animal alias if the board is anonymous, otherwise the display name. */
+	private function alias(string $uid, int $classId, bool $anonymous, bool $teacher): string {
+		$nick = (string)($this->store->settings($uid)['nick'] ?? '');
+		if ($teacher) {
+			$real = $this->users->get($uid)?->getDisplayName() ?? $uid;
+			return $nick !== '' ? $real . ' (' . $nick . ')' : $real;
+		}
+		if ($nick !== '') {
+			return $nick;
+		}
+		if ($anonymous) {
+			$h = crc32($uid . ':' . $classId);
+			return self::ANIMALS[$h % count(self::ANIMALS)] . ' ' . (10 + ($h >> 8) % 90);
+		}
+		return $this->users->get($uid)?->getDisplayName() ?? $uid;
 	}
 
 	/** Puts one of the teacher's decks into the class and, if asked, shares it with the class group. */
@@ -136,6 +278,9 @@ class ClassController extends Controller {
 			'newPerDay' => max(0, min(100, (int)($s['newPerDay'] ?? 10))),
 			'goal' => in_array($s['goal'] ?? 'steady', ['steady', 'exam', 'light'], true) ? (string)$s['goal'] : 'steady',
 			'notes' => Validator::text((string)($s['notes'] ?? ''), 500),
+			'weeklyGoal' => max(0, min(20000, (int)($s['weeklyGoal'] ?? 0))),
+			'anonymous' => (bool)($s['anonymous'] ?? true),
+			'board' => (bool)($s['board'] ?? true),
 		];
 	}
 
@@ -224,6 +369,9 @@ class ClassController extends Controller {
 				'newPerDay' => max(0, min(100, (int)($in['newPerDay'] ?? 10))),
 				'goal' => in_array($in['goal'] ?? 'steady', ['steady', 'exam', 'light'], true) ? (string)$in['goal'] : 'steady',
 				'notes' => Validator::text((string)($in['notes'] ?? ''), 500),
+				'weeklyGoal' => max(0, min(20000, (int)($in['weeklyGoal'] ?? 0))),
+				'anonymous' => array_key_exists('anonymous', $in) ? (bool)$in['anonymous'] : true,
+				'board' => array_key_exists('board', $in) ? (bool)$in['board'] : true,
 			],
 			'topics' => $topics,
 		];

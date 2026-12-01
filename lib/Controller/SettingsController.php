@@ -19,7 +19,7 @@ use OCP\IRequest;
 class SettingsController extends Controller {
 	use ApiTrait;
 
-	private const KEYS = ['newPerDay', 'dueRatio', 'dailyLimit', 'reminder', 'reminderTime', 'theme', 'notifications', 'cram', 'lang', 'mix', 'role', 'state', 'schoolType', 'grade'];
+	private const KEYS = ['newPerDay', 'dueRatio', 'dailyLimit', 'reminder', 'reminderTime', 'theme', 'notifications', 'cram', 'lang', 'mix', 'role', 'state', 'schoolType', 'grade', 'nick', 'world'];
 
 	public function __construct(IRequest $request, private Store $store, private Access $access) {
 		parent::__construct(Application::APP_ID, $request);
@@ -44,6 +44,8 @@ class SettingsController extends Controller {
 				'state' => (string)($s['state'] ?? ''),
 				'schoolType' => (string)($s['schoolType'] ?? ''),
 				'grade' => (string)($s['grade'] ?? ''),
+				'nick' => (string)($s['nick'] ?? ''),
+				'world' => (string)($s['world'] ?? 'auto'),
 			];
 		});
 	}
@@ -72,6 +74,8 @@ class SettingsController extends Controller {
 					'state' => in_array((string)$value, ['', 'bw', 'by', 'be', 'bb', 'hb', 'hh', 'he', 'mv', 'ni', 'nw', 'rp', 'sl', 'sn', 'st', 'sh', 'th'], true) ? (string)$value : '',
 					'schoolType' => \OCA\Recall\Domain\Validator::schoolType($value),
 					'grade' => \OCA\Recall\Domain\Validator::grade($value),
+					'nick' => mb_substr(trim(preg_replace('/[^\p{L}\p{N} _.-]/u', '', (string)$value) ?? ''), 0, 20),
+					'world' => in_array($value, ['auto', 'kids', 'teen', 'pro'], true) ? (string)$value : 'auto',
 					default => $value,
 				};
 			}

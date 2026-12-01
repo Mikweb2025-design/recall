@@ -278,3 +278,55 @@
 .rc-root { width: 100%; min-width: 0; flex: 1 1 100%; box-sizing: border-box; }
 .rc-shell { width: 100%; }
 .rc-main > .rc-game, .rc-main > .rc-profile { width: 100%; }
+
+/* ============================================================ worlds ===
+ * kids (Grundschule): warm, big, bouncy.   teen (Sek I): the arena.   pro (Oberstufe/Beruf/Uni): calm focus. */
+
+html[data-rc-world="kids"] .rc-root, html[data-rc-world="kids"] .rc-overlay, html[data-rc-world="kids"] .rc-pop, html[data-rc-world="kids"] .rc-combo {
+	--fun-a: #fb923c; --fun-b: #ec4899; --fun-c: #facc15; --fun-d: #8b5cf6;
+}
+html[data-rc-world="kids"] .rc-root { font-size: 17px; }
+html[data-rc-world="kids"] .rc-hero { border-radius: 36px; padding: 30px 32px; }
+html[data-rc-world="kids"] .rc-hero__title { font-size: clamp(24px, 3.4vw, 34px); }
+html[data-rc-world="kids"] .rc-btn { border-radius: 18px; min-height: 48px; }
+html[data-rc-world="kids"] .rc-rate { min-height: 64px; font-size: 17px; border-radius: 22px; }
+html[data-rc-world="kids"] .rc-card-face { border-radius: 34px; font-size: 1.15em; }
+html[data-rc-world="kids"] .rc-deck, html[data-rc-world="kids"] .rc-gamecard, html[data-rc-world="kids"] .rc-classcard { border-radius: 30px; }
+html[data-rc-world="kids"] .rc-main::before { background: radial-gradient(700px 420px at 90% -5%, rgba(250, 204, 21, .22), transparent 60%), radial-gradient(700px 420px at -5% 105%, rgba(236, 72, 153, .16), transparent 60%); }
+html[data-rc-world="kids"] .rc-mascot { filter: drop-shadow(0 10px 14px rgba(236, 72, 153, .35)); }
+html[data-rc-world="kids"] .rc-hero__mascot .rc-mascot { width: 140px; height: 140px; }
+
+html[data-rc-world="pro"] .rc-root, html[data-rc-world="pro"] .rc-overlay, html[data-rc-world="pro"] .rc-pop, html[data-rc-world="pro"] .rc-combo {
+	--fun-a: #6366f1; --fun-b: #0ea5e9; --fun-c: #94a3b8; --fun-d: #f43f5e;
+}
+html[data-rc-world="pro"] .rc-hero { border-radius: 18px; padding: 18px 22px; }
+html[data-rc-world="pro"] .rc-hero__blob { display: none; }
+html[data-rc-world="pro"] .rc-hero__mascot { animation: none; }
+html[data-rc-world="pro"] .rc-hero__mascot .rc-mascot { width: 78px; height: 78px; }
+html[data-rc-world="pro"] .rc-btn--glow { animation: none; }
+html[data-rc-world="pro"] .rc-deck:hover, html[data-rc-world="pro"] .rc-gamecard:hover, html[data-rc-world="pro"] .rc-classcard:hover { transform: translateY(-2px); }
+html[data-rc-world="pro"] .rc-card-face { border-radius: 16px; }
+html[data-rc-world="pro"] .rc-gamecard--memory { background: linear-gradient(140deg, #0ea5e9, #6366f1); }
+html[data-rc-world="pro"] .rc-gamecard--lightning { background: linear-gradient(140deg, #64748b, #334155); }
+html[data-rc-world="pro"] .rc-gamecard--boss { background: linear-gradient(140deg, #6366f1, #7c3aed); }
+html[data-rc-world="pro"] .rc-pop.is-big { background: linear-gradient(135deg, #6366f1, #0ea5e9); box-shadow: none; }
+
+/* chest, stickers, focus */
+.rc-btn--chest { background: linear-gradient(135deg, #f59e0b, #f43f5e); color: #fff; border: 0; animation: rc-wobble 2.4s ease-in-out infinite; }
+@keyframes rc-wobble { 0%, 85%, 100% { transform: rotate(0); } 88% { transform: rotate(-5deg); } 92% { transform: rotate(5deg); } 96% { transform: rotate(-3deg); } }
+.rc-chest { min-width: min(420px, 86vw); }
+.rc-chest__box { font-size: 120px; line-height: 1.1; filter: drop-shadow(0 18px 18px rgba(0, 0, 0, .3)); }
+.rc-chest__box.is-shaking { animation: rc-chestshake .5s linear infinite; }
+.rc-chest__box.is-open { animation: rc-chestpop .7s cubic-bezier(.2, 1.8, .4, 1); }
+@keyframes rc-chestshake { 0%, 100% { transform: rotate(-9deg) scale(1.05); } 50% { transform: rotate(9deg) scale(1.08); } }
+@keyframes rc-chestpop { from { transform: scale(.3) rotate(-60deg); } }
+.rc-chest__title { margin: 4px 0 14px; font-size: 22px; font-weight: 800; }
+.rc-album { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 10px; margin: 10px 0 8px; }
+.rc-sticker { position: relative; display: grid; place-items: center; aspect-ratio: 1; font-size: 34px; border-radius: 18px; background: var(--rc-bg-soft); border: 2px dashed var(--rc-line); filter: grayscale(1); opacity: .6; }
+.rc-sticker.is-got { filter: none; opacity: 1; border: 2px solid color-mix(in srgb, var(--fun-c) 60%, transparent); background: linear-gradient(145deg, color-mix(in srgb, var(--fun-c) 22%, var(--rc-bg)), var(--rc-bg)); transform: rotate(-3deg); box-shadow: 0 8px 16px -10px var(--fun-c); }
+.rc-sticker.is-got:nth-child(even) { transform: rotate(3deg); }
+.rc-sticker i { position: absolute; right: 4px; bottom: 2px; font-size: 11px; font-style: normal; font-weight: 800; }
+.rc-focus { position: fixed; left: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 9991; display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 99px; background: var(--rc-bg); color: var(--rc-text); border: 2px solid var(--fun-a); box-shadow: 0 14px 30px -14px rgba(0, 0, 0, .5); font-variant-numeric: tabular-nums; }
+.rc-focus b { font-size: 20px; }
+.rc-focus button { border: 0; background: var(--rc-bg-soft); color: inherit; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; }
+@media (max-width: 860px) { .rc-focus { bottom: calc(76px + env(safe-area-inset-bottom)); } }

@@ -14,6 +14,8 @@
 
 - v0.3.0: sezione PWA, extra mobile (swipe, voce, digita risposta), catalogo scuole tedesche, Klassen insegnanti con piano di studio, Bibliothek con 15 modelli, profilo scuola nelle impostazioni. Testato su NC 35 locale (migrazione 0002 inclusa).
 
+- v0.4.0: Live-Quiz di classe (codice a 6 cifre, podio), QR code offline (app e classe), mondi per livello (Grundschule/Sek I/Pro), Tageskiste + figurine, Fokus-Timer, obiettivo settimanale e classifica di classe, Lernpfad per studenti. Migrazione 0003.
+
 ## Da fare
 - Smoke test su live da loggato (stesso test già superato su NC 35 locale: pagina, mazzi, carte, review con idempotenza, cram, stats, quiz, condivisioni, impostazioni).
 - Screenshot, pubblicazione App Store Nextcloud, release GitHub.

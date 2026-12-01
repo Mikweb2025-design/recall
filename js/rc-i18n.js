@@ -26,6 +26,7 @@
 		'nav.classes': ['Classes', 'Klassen', 'Classi'],
 		'titles.library': ['Library', 'Bibliothek', 'Biblioteca'],
 		'titles.classes': ['Classes', 'Klassen', 'Classi'],
+		'titles.live': ['Live quiz', 'Live-Quiz', 'Quiz dal vivo'],
 		'nav.play': ['Play', 'Spielen', 'Gioca'],
 		'titles.play': ['Play', 'Spielen', 'Gioca'],
 		'titles.achievements': ['Achievements', 'Erfolge', 'Traguardi'],

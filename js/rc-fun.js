@@ -56,6 +56,36 @@
 		'stat.accuracy': ['Accuracy', 'Trefferquote', 'Precisione'],
 		'stat.games': ['Games played', 'Spiele gespielt', 'Partite giocate'],
 		'bests': ['Personal bests', 'Persönliche Rekorde', 'Record personali'],
+		'chest': ['Daily chest', 'Tageskiste', 'Scrigno del giorno'],
+		'chest.open': ['Open it!', 'Aufmachen!', 'Aprilo!'],
+		'chest.got': ['You found: {s} and {n} XP!', 'Du hast gefunden: {s} und {n} XP!', 'Hai trovato: {s} e {n} XP!'],
+		'chest.come': ['Come back tomorrow for a new chest.', 'Komm morgen für eine neue Kiste wieder.', 'Torna domani per un nuovo scrigno.'],
+		'stickers': ['Sticker album', 'Stickeralbum', 'Album delle figurine'],
+		'stickers.sub': ['Open the daily chest to collect all of them.', 'Öffne die Tageskiste und sammle alle.', 'Apri lo scrigno ogni giorno e collezionale tutte.'],
+		'world': ['Play world', 'Spielwelt', 'Mondo di gioco'],
+		'world.auto': ['Automatic (by school type)', 'Automatisch (nach Schulform)', 'Automatico (in base alla scuola)'],
+		'world.kids': ['Adventure (primary school)', 'Abenteuer (Grundschule)', 'Avventura (primaria)'],
+		'world.teen': ['Arena (secondary school)', 'Arena (weiterführende Schule)', 'Arena (scuola secondaria)'],
+		'world.pro': ['Focus (upper secondary, vocational, university)', 'Fokus (Oberstufe, Beruf, Uni)', 'Focus (superiori, professionale, università)'],
+		'focus': ['Focus timer', 'Fokus-Timer', 'Timer di concentrazione'],
+		'focus.start': ['Focus 25 min', 'Fokus 25 Min.', 'Focus 25 min'],
+		'focus.break': ['Break! Stand up, drink water.', 'Pause! Aufstehen, Wasser trinken.', 'Pausa! Alzati, bevi acqua.'],
+		'focus.done': ['Focus session complete: +15 XP', 'Fokus-Runde geschafft: +15 XP', 'Sessione di focus completata: +15 XP'],
+		'focus.stop': ['Stop', 'Stopp', 'Stop'],
+		'cheer.10': ['Ten cards! 🎉', 'Zehn Karten! 🎉', 'Dieci carte! 🎉'],
+		'cheer.25': ['25 cards – you are flying! 🚀', '25 Karten – du fliegst! 🚀', '25 carte – voli! 🚀'],
+		'cheer.50': ['50 cards! Legend! 👑', '50 Karten! Legende! 👑', '50 carte! Leggenda! 👑'],
+		'cheer.100': ['100 cards in one go! 🏆', '100 Karten am Stück! 🏆', '100 carte di fila! 🏆'],
+		'titles.kids': [
+			'Explorer|Scout|Treasure hunter|Little genius|Star kid|Wizard|Dragon rider|Hero|Champion|Legend',
+			'Entdecker|Spürnase|Schatzsucher|Kleines Genie|Sternenkind|Zauberer|Drachenreiter|Held|Champion|Legende',
+			'Esploratore|Segugio|Cercatore di tesori|Piccolo genio|Stellina|Mago|Cavalcadraghi|Eroe|Campione|Leggenda'
+		],
+		'titles.pro': [
+			'Newcomer|First-year|Junior|Associate|Specialist|Senior|Expert|Master|Principal|Professor',
+			'Einsteiger|Erstsemester|Junior|Fachkraft|Spezialist|Senior|Experte|Meister|Principal|Professor',
+			'Principiante|Matricola|Junior|Addetto|Specialista|Senior|Esperto|Maestro|Principal|Professore'
+		],
 		'titles': [
 			'Rookie|Apprentice|Student|Scholar|Brainiac|Sage|Mastermind|Genius|Legend|Memory God',
 			'Neuling|Lehrling|Schüler|Gelehrter|Schlauberger|Weiser|Meisterhirn|Genie|Legende|Gedächtnisgott',
@@ -113,6 +143,30 @@
 		}
 	}
 
+	var profile = { schoolType: '', grade: '', world: 'auto', nick: '' };
+	var WORLDS = ['kids', 'teen', 'pro'];
+	function worldOf() {
+		var w = profile.world && profile.world !== 'auto' ? profile.world : '';
+		if (w) { return w; }
+		var t = profile.schoolType, g = Number(profile.grade) || 0;
+		if (!t) { return 'teen'; }
+		if (t === 'grundschule' || (t === 'foerderschule' && g <= 4)) { return 'kids'; }
+		if (t === 'oberstufe_beruf' || t === 'berufsschule' || t === 'uni' || t === 'weiterbildung' || g >= 11) { return 'pro'; }
+		return 'teen';
+	}
+	function applyWorld() {
+		var w = worldOf();
+		document.documentElement.setAttribute('data-rc-world', w);
+		return w;
+	}
+	function loadProfile() {
+		return RC.api.get('/api/settings', { silent: true }).then(function (s) {
+			profile = { schoolType: s.schoolType || '', grade: s.grade || '', world: s.world || 'auto', nick: s.nick || '' };
+			applyWorld();
+			return profile;
+		}).catch(function () { return profile; });
+	}
+
 	var stats = { reviews: 0, correct: 0, streak: 0, longest: 0, loaded: false };
 	var session = { xp: 0, combo: 0, best: 0 };
 
@@ -137,7 +191,9 @@
 	function floorXp(l) { return 25 * l * (l - 1); }
 	function levelOf(xp) { return Math.max(1, Math.floor(0.5 + Math.sqrt(0.25 + xp / 25))); }
 	function titleOf(l) {
-		var arr = TT.titles[li()].split('|');
+		var w = worldOf();
+		var key = w === 'kids' ? 'titles.kids' : w === 'pro' ? 'titles.pro' : 'titles';
+		var arr = TT[key][li()].split('|');
 		return arr[Math.min(arr.length - 1, Math.floor((l - 1) / 2))];
 	}
 	function levelInfo() {
@@ -195,7 +251,8 @@
 	var COLORS = ['#f43f5e', '#f59e0b', '#10b981', '#3b82f6', '#8b5cf6', '#ec4899', '#14b8a6', '#facc15'];
 	function confetti(opts) {
 		opts = opts || {};
-		var n = reduced ? 0 : (opts.count || 120);
+		var w = document.documentElement.getAttribute('data-rc-world');
+		var n = reduced ? 0 : Math.round((opts.count || 120) * (w === 'pro' ? 0.45 : w === 'kids' ? 1.3 : 1));
 		if (!n) { return; }
 		var cv = document.createElement('canvas');
 		cv.className = 'rc-confetti';
@@ -372,6 +429,10 @@
 		haptic(rating === 1 ? 30 : 10);
 		var gain = m[1];
 		session.xp += gain;
+		session.count = (session.count || 0) + 1;
+		if ({ 10: 1, 25: 1, 50: 1, 100: 1 }[session.count]) {
+			window.setTimeout(function () { pop(ft('cheer.' + session.count), undefined, window.innerHeight * 0.3, 'is-big'); confetti({ count: 40 + session.count, power: 8 }); sound('combo'); }, 350);
+		}
 		P.quest.reviews++;
 		if (rating >= 3) { session.combo++; } else if (rating === 1) { session.combo = 0; }
 		session.best = Math.max(session.best, session.combo);
@@ -394,7 +455,7 @@
 		questCheck(); checkBadges();
 	}
 	function flipped() { sound('flip'); }
-	function sessionEnd() { hideCombo(); session.combo = 0; refresh().then(function () { session.xp = 0; }); }
+	function sessionEnd() { hideCombo(); session.combo = 0; session.count = 0; refresh().then(function () { session.xp = 0; }); }
 
 	/** Mini-games report here: gameId, xp earned, extra (stars/best). */
 	function gameDone(id, xp, extra) {
@@ -411,6 +472,73 @@
 		var l = levelOf(xpTotal());
 		if (l > (P.level || 1)) { window.setTimeout(function () { levelUp(l); }, 900); }
 		questCheck(); checkBadges();
+	}
+
+	/* ------------------------------------------------- daily chest & stickers */
+
+	var STICKERS = {
+		kids: ['🦊', '🐼', '🐯', '🦉', '🐸', '🦄', '🐙', '🦋', '🐢', '🦖', '🐬', '🦁', '🐰', '🐧', '🦒', '🐝', '🦔', '🐳', '🌈', '⭐', '🚀', '🎈', '🍀', '🏆'],
+		teen: ['🎮', '🛹', '🎸', '⚡', '🔥', '💎', '🚀', '🧠', '🏆', '🎯', '🦾', '🌟', '🎧', '🕹️', '🛸', '🧩', '🦅', '🐉', '🌈', '🍕', '⚽', '🎬', '🪐', '👾'],
+		pro: ['📚', '🔬', '💡', '🧭', '📐', '🔭', '🧪', '🎓', '📈', '🧠', '⚙️', '🏛️', '🖋️', '🗝️', '🌍', '🔖', '📎', '💎', '🏆', '🕰️', '🧬', '🔑', '📖', '🧮']
+	};
+	function stickerPool() { return STICKERS[worldOf()] || STICKERS.teen; }
+	function chestReady() { P.chestDay = P.chestDay || ''; return P.chestDay !== today(); }
+	function openChest() {
+		if (!chestReady()) { return; }
+		var pool = stickerPool();
+		var st = pool[(Math.random() * pool.length) | 0];
+		var xp = 15 + ((Math.random() * 26) | 0);
+		var wrap = document.createElement('div');
+		wrap.className = 'rc-overlay';
+		wrap.innerHTML = '<div class="rc-overlay__card rc-chest" role="dialog" aria-modal="true"><div class="rc-chest__box" id="rc-chestbox">🎁</div>' +
+			'<p class="rc-overlay__eyebrow">' + esc(ft('chest')) + '</p><h2 class="rc-chest__title" id="rc-chestt">…</h2><button type="button" class="rc-btn rc-btn--primary rc-btn--lg" disabled>' + esc(ft('levelup.cta')) + '</button></div>';
+		document.body.appendChild(wrap);
+		var box = wrap.querySelector('#rc-chestbox'), title = wrap.querySelector('#rc-chestt'), btn = wrap.querySelector('button');
+		sound('flip'); box.classList.add('is-shaking');
+		window.setTimeout(function () {
+			box.classList.remove('is-shaking'); box.textContent = st; box.classList.add('is-open');
+			P.chestDay = today(); P.bonus += xp;
+			P.stickers = P.stickers || {}; P.stickers[st] = (P.stickers[st] || 0) + 1;
+			save(); sound('win'); confetti({ count: 150 });
+			title.textContent = ft('chest.got', { s: st, n: xp });
+			btn.disabled = false; btn.focus();
+			var l = levelOf(xpTotal()); if (l > (P.level || 1)) { window.setTimeout(function () { levelUp(l); }, 500); }
+			refreshSidebar();
+		}, 1100);
+		btn.addEventListener('click', function () { wrap.classList.add('is-out'); window.setTimeout(function () { if (wrap.parentNode) { wrap.parentNode.removeChild(wrap); } if (RC.app) { RC.app.route(); } }, 250); });
+	}
+	function stickerAlbum() {
+		var pool = stickerPool();
+		var got = P.stickers || {};
+		var n = pool.filter(function (x) { return got[x]; }).length;
+		return '<h2 class="rc-h2">🎟️ ' + esc(ft('stickers')) + ' <span class="rc-count">' + n + '/' + pool.length + '</span></h2><p class="rc-sub">' + esc(ft('stickers.sub')) + '</p>' +
+			'<div class="rc-album">' + pool.map(function (x) { return '<span class="rc-sticker' + (got[x] ? ' is-got' : '') + '">' + (got[x] ? x : '❔') + (got[x] > 1 ? '<i>×' + got[x] + '</i>' : '') + '</span>'; }).join('') + '</div>';
+	}
+
+	/* ------------------------------------------------------------ focus timer */
+
+	var focus = { t: null, left: 0, mode: 'idle', el: null };
+	function focusRender() {
+		if (!focus.el) { focus.el = document.createElement('div'); focus.el.className = 'rc-focus'; document.body.appendChild(focus.el); }
+		if (focus.mode === 'idle') { focus.el.remove(); focus.el = null; return; }
+		var m = Math.floor(focus.left / 60), sec = ('0' + (focus.left % 60)).slice(-2);
+		focus.el.innerHTML = '<span class="rc-focus__ico">' + (focus.mode === 'work' ? '🎯' : '☕') + '</span><b>' + m + ':' + sec + '</b><button type="button" aria-label="' + esc(ft('focus.stop')) + '">✕</button>';
+		focus.el.querySelector('button').addEventListener('click', focusStop);
+	}
+	function focusStop() { window.clearInterval(focus.t); focus.mode = 'idle'; focusRender(); }
+	function focusStart() {
+		if (focus.mode !== 'idle') { return; }
+		focus.mode = 'work'; focus.left = 25 * 60; focusRender(); sound('pop');
+		focus.t = window.setInterval(function () {
+			focus.left--;
+			if (focus.left <= 0) {
+				if (focus.mode === 'work') {
+					P.bonus += 15; save(); sound('win'); confetti({ count: 80, power: 9 }); RC.toast(ft('focus.done'), 'success');
+					focus.mode = 'break'; focus.left = 5 * 60; refreshSidebar();
+				} else { focusStop(); return; }
+			}
+			focusRender();
+		}, 1000);
 	}
 
 	var celebrated = {};
@@ -485,6 +613,8 @@
 			'<div class="rc-xpbar" title="' + esc(num(li_.xp) + ' XP') + '"><i style="width:' + Math.round(li_.pct * 100) + '%"></i></div>' +
 			'<p class="rc-xpbar__txt">' + esc(num(li_.xp) + ' XP · ' + ft('toNext', { n: num(li_.next), l: li_.level + 1 })) + '</p>' +
 			'<div class="rc-hero__cta">' +
+			(chestReady() ? '<button type="button" class="rc-btn rc-btn--lg rc-btn--chest" data-chest>🎁 ' + esc(ft('chest')) + '</button>' : '') +
+			(worldOf() === 'pro' ? '<button type="button" class="rc-btn rc-btn--lg" data-focus>🎯 ' + esc(ft('focus.start')) + '</button>' : '') +
 			(dueTotal > 0 ? '<a class="rc-btn rc-btn--primary rc-btn--lg rc-btn--glow" href="#/review">' + esc(ft('hero.review')) + '</a>' : '') +
 			'<a class="rc-btn rc-btn--lg rc-btn--fun" href="#/play">🎮 ' + esc(ft('hero.play')) + '</a></div>' +
 			'</div>' +
@@ -492,7 +622,7 @@
 			'</section>';
 	}
 	function decorateHome(main) {
-		return refresh().then(function () {
+		return Promise.all([refresh(), loadProfile()]).then(function () {
 			if (!main || !main.isConnected) { return; }
 			var decks = (RC.app && RC.app.state && RC.app.state.decks) || [];
 			var due = decks.reduce(function (s, d) { var t = d.today || {}; return s + (Number(t.due) || 0) + (Number(t.new) || 0); }, 0);
@@ -501,6 +631,8 @@
 			var host = document.createElement('div');
 			host.innerHTML = heroHtml(due);
 			main.insertBefore(host.firstChild, main.firstChild);
+			var chestBtn = main.querySelector('[data-chest]'); if (chestBtn) { chestBtn.addEventListener('click', openChest); }
+			var focusBtn = main.querySelector('[data-focus]'); if (focusBtn) { focusBtn.addEventListener('click', focusStart); }
 			questCheck(); checkBadges();
 			refreshSidebar();
 		});
@@ -509,7 +641,7 @@
 	function viewAchievements(main) {
 		main.removeAttribute('aria-busy');
 		main.innerHTML = '<div class="rc-skeleton-hero"></div>';
-		return refresh().then(function () {
+		return Promise.all([refresh(), loadProfile()]).then(function () {
 			var l = levelInfo();
 			var c = badgeCtx();
 			var got = B.filter(function (b) { return b[4](c) || P.badges.indexOf(b[0]) >= 0; }).length;
@@ -533,6 +665,7 @@
 					return '<div class="rc-badge-card' + (ok ? ' is-got' : '') + '" title="' + esc(b[3][li()]) + '"><span class="rc-badge-card__ico">' + (ok ? b[1] : '🔒') + '</span>' +
 						'<strong>' + esc(b[2][li()]) + '</strong><small>' + esc(b[3][li()]) + '</small></div>';
 				}).join('') + '</div>' +
+				stickerAlbum() +
 				'<h2 class="rc-h2">' + esc(ft('bests')) + '</h2>' +
 				'<div class="rc-tiles rc-tiles--fun">' + tile('🧩', P.games.memory.stars ? '★'.repeat(P.games.memory.stars) : '–', 'Memory') +
 				tile('⚡', num(P.games.lightning.best), 'Lampo / Blitz') + tile('🐉', num(P.games.boss.wins || 0), 'Boss') + '</div>' +
@@ -563,10 +696,11 @@
 		refresh().then(refreshSidebar);
 	}
 
+	loadProfile();
 	RC.fun = {
 		t: ft, state: P, stats: stats, session: session, mascot: mascot, confetti: confetti, pop: pop, sound: sound, haptic: haptic,
 		answered: answered, flipped: flipped, sessionEnd: sessionEnd, gameDone: gameDone, refresh: refresh, levelInfo: levelInfo,
 		decorateHome: decorateHome, decorateSummary: decorateSummary, viewAchievements: viewAchievements, mountSidebar: mountSidebar, toggleSound: toggleSound, titleOf: titleOf,
-		xpTotal: xpTotal, hideCombo: hideCombo, ring: ring
+		xpTotal: xpTotal, loadProfile: loadProfile, applyWorld: applyWorld, worldOf: worldOf, openChest: openChest, focusStart: focusStart, TT: TT, hideCombo: hideCombo, ring: ring
 	};
 })();

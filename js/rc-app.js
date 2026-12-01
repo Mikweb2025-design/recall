@@ -220,6 +220,10 @@
 		{ re: /^\/deck\/(\d+)\/quiz$/, view: viewQuiz, nav: 'decks', title: 'titles.quiz' },
 		{ re: /^\/review(\/(\d+|all))?(\/done)?$/, view: viewReview, nav: 'review', title: 'titles.review' },
 		{ re: /^\/library$/, view: function (m, r, p, c) { return RC.classes ? RC.classes.library(m, r, p, c) : viewNotFound(m, r, p, c); }, nav: 'library', title: 'titles.library' },
+		{ re: /^\/myclass\/(\d+)$/, view: function (m, r, p, c) { return RC.classes ? RC.classes.myclass(m, r, p, c) : viewNotFound(m, r, p, c); }, nav: 'decks', title: 'titles.classes' },
+		{ re: /^\/live$/, view: function (m, r, p, c) { return RC.live ? RC.live.joinView(m, r, p, c) : viewNotFound(m, r, p, c); }, nav: 'play', title: 'titles.live' },
+		{ re: /^\/live\/(\d{6})$/, view: function (m, r, p, c) { return RC.live ? RC.live.joinView(m, r, p, c) : viewNotFound(m, r, p, c); }, nav: 'play', title: 'titles.live' },
+		{ re: /^\/live\/host\/(\d{6})$/, view: function (m, r, p, c) { return RC.live ? RC.live.hostView(m, r, p, c) : viewNotFound(m, r, p, c); }, nav: 'play', title: 'titles.live' },
 		{ re: /^\/classes$/, view: function (m, r, p, c) { return RC.classes ? RC.classes.list(m, r, p, c) : viewNotFound(m, r, p, c); }, nav: 'classes', title: 'titles.classes' },
 		{ re: /^\/classes\/(new|\d+)$/, view: function (m, r, p, c) { return RC.classes ? RC.classes.page(m, r, p, c) : viewNotFound(m, r, p, c); }, nav: 'classes', title: 'titles.classes' },
 		{ re: /^\/app$/, view: function (m, r, p, c) { return RC.pwa ? RC.pwa.view(m, r, p, c) : viewNotFound(m, r, p, c); }, nav: 'app', title: 'titles.app' },
@@ -1916,6 +1920,7 @@
 				if (res && res.settings) {
 					state.settings = res.settings;
 				}
+				if (RC.fun) { RC.fun.loadProfile(); }
 				if (payload.lang !== (RC.i18n.lang() || '')) {
 					try { window.localStorage.setItem('rc.lang', payload.lang); } catch (e) { /* ignore */ }
 					if (RC.i18n.setLang) { RC.i18n.setLang(payload.lang); }

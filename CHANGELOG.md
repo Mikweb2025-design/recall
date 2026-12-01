@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0]
+
+### Added
+- Live quiz for classes: the teacher starts a timed multiple-choice quiz, students join with a 6-digit code or link, live ranking and podium.
+- QR codes (offline generator): app link on the phone page, class link for the whiteboard, download and print.
+- Play worlds by school level: Adventure (Grundschule), Arena (Sek I), Focus (Oberstufe, Beruf, Uni) with their own colours, titles and tone; override in the settings.
+- Daily chest with a collectible sticker album, focus timer (pro world), cheers during reviews (10/25/50/100 cards).
+- Class weekly goal with milestone rewards, class ranking with animal aliases or names (teacher decides), nicknames.
+- Student class page with a learning path (Lernpfad) and "My classes" on the home screen.
+
 ## [0.3.0]
 
 ### Added

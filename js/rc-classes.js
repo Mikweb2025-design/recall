@@ -80,6 +80,26 @@
 		'school.role': ['I am a …', 'Ich bin …', 'Sono …'],
 		'school.role.student': ['Student', 'Schüler:in / Studierende:r', 'Studente'],
 		'school.role.teacher': ['Teacher / lecturer', 'Lehrkraft / Dozent:in', 'Insegnante / docente'],
+		'mc': ['My classes', 'Meine Klassen', 'Le mie classi'],
+		'mc.goal': ['Class goal this week', 'Klassenziel diese Woche', 'Obiettivo di classe questa settimana'],
+		'mc.goal.of': ['{a} of {b} cards', '{a} von {b} Karten', '{a} di {b} carte'],
+		'mc.goal.done': ['Goal reached! The whole class did it! 🎉', 'Ziel erreicht! Die ganze Klasse hat es geschafft! 🎉', 'Obiettivo raggiunto! Ce l’ha fatta tutta la classe! 🎉'],
+		'mc.path': ['Learning path', 'Lernpfad', 'Percorso di studio'],
+		'mc.practice': ['Practise', 'Üben', 'Esercitati'],
+		'mc.board': ['Class ranking', 'Klassen-Rangliste', 'Classifica di classe'],
+		'mc.board.hint': ['Weekly XP – resets every Monday. Names are aliases unless your teacher shows them.', 'Wochen-XP – startet jeden Montag neu. Namen sind Tiernamen, außer deine Lehrkraft zeigt sie an.', 'XP settimanali – ripartono ogni lunedì. I nomi sono alias, salvo diversa scelta dell’insegnante.'],
+		'mc.rank': ['You are #{n}', 'Du bist Platz {n}', 'Sei al posto {n}'],
+		'mc.you': ['You', 'Du', 'Tu'],
+		'mc.active': ['{a} of {b} active this week', '{a} von {b} aktiv diese Woche', '{a} su {b} attivi questa settimana'],
+		'mc.live': ['Live quiz', 'Live-Quiz', 'Quiz dal vivo'],
+		'mc.noplan': ['Your teacher has not added topics yet.', 'Deine Lehrkraft hat noch keine Themen eingetragen.', 'L’insegnante non ha ancora aggiunto argomenti.'],
+		'c.weekly': ['Weekly class goal (cards)', 'Wochenziel der Klasse (Karten)', 'Obiettivo settimanale (carte)'],
+		'c.weekly.hint': ['0 = automatic (30 cards per student)', '0 = automatisch (30 Karten pro Schüler)', '0 = automatico (30 carte per studente)'],
+		'c.anon': ['Show animal aliases instead of names', 'Tiernamen statt echter Namen zeigen', 'Mostra alias di animali invece dei nomi'],
+		'c.showboard': ['Students can see the class ranking', 'Schüler sehen die Klassen-Rangliste', 'Gli studenti vedono la classifica'],
+		'c.boardpanel': ['This week in class', 'Diese Woche in der Klasse', 'Questa settimana in classe'],
+		'school.nick': ['Nickname for class rankings', 'Spitzname für Klassen-Ranglisten', 'Soprannome per le classifiche'],
+		'school.nick.hint': ['Optional. Without it you appear as an animal alias.', 'Optional. Ohne Spitzname erscheinst du als Tiername.', 'Facoltativo. Senza compari come alias di animale.'],
 		'back': ['Back', 'Zurück', 'Indietro'],
 		'open': ['Open', 'Öffnen', 'Apri'],
 		'weeks': ['Done', 'Erledigt', 'Fatto']
@@ -194,12 +214,15 @@
 			field(ct('c.new'), 'rc-cl-new', '<input class="rc-input" type="number" id="rc-cl-new" name="newPerDay" min="0" max="100" value="' + (s.newPerDay === undefined ? 10 : s.newPerDay) + '">') +
 			field(ct('c.goal'), 'rc-cl-goal', '<select class="rc-select" id="rc-cl-goal" name="goal">' + ['steady', 'exam', 'light'].map(function (g) { return '<option value="' + g + '"' + (s.goal === g ? ' selected' : '') + '>' + esc(ct('c.goal.' + g)) + '</option>'; }).join('') + '</select>') +
 			'</div>' +
+			'<div class="rc-form__grid">' + field(ct('c.weekly'), 'rc-cl-weekly', '<input class="rc-input" type="number" id="rc-cl-weekly" name="weeklyGoal" min="0" max="20000" step="10" value="' + (s.weeklyGoal || 0) + '">', ct('c.weekly.hint')) + '</div>' +
+			'<label class="rc-check"><input type="checkbox" name="anonymous"' + (s.anonymous === false ? '' : ' checked') + '><span>' + esc(ct('c.anon')) + '</span></label>' +
+			'<label class="rc-check"><input type="checkbox" name="board"' + (s.board === false ? '' : ' checked') + '><span>' + esc(ct('c.showboard')) + '</span></label>' +
 			field(ct('c.notes'), 'rc-cl-notes', '<textarea class="rc-textarea" id="rc-cl-notes" name="notes" rows="3" maxlength="500">' + esc(s.notes || '') + '</textarea>') +
 			'<div class="rc-form__actions"><button type="submit" class="rc-btn rc-btn--primary">' + icon('check', 18) + '<span>' + esc(ct('c.save')) + '</span></button>' +
 			(isNew ? '' : '<button type="button" class="rc-btn rc-btn--danger" data-act="del">' + icon('trash', 18) + '<span>' + esc(ct('c.delete')) + '</span></button>') + '</div>' +
 			'<p class="rc-form__error" role="alert" hidden></p></form></section>';
 
-		var planHtml = isNew ? '' : '<section class="rc-panel rc-panel--glass" id="rc-plan"></section><section class="rc-panel rc-panel--glass" id="rc-cdecks"></section>';
+		var planHtml = isNew ? '' : '<section class="rc-panel rc-panel--glass" id="rc-plan"></section><section class="rc-panel rc-panel--glass" id="rc-cdecks"></section><section class="rc-panel rc-panel--glass" id="rc-cboard"></section><section class="rc-panel rc-panel--glass" id="rc-cextra"></section>';
 		m.innerHTML = head(title, isNew ? ct('classes.sub') : '', '#/classes', '', '🏫 ' + esc(ct('classes'))) + chips +
 			(isNew ? settingsHtml : '<div class="rc-classlayout"><div class="rc-classlayout__main">' + planHtml + '</div><aside class="rc-classlayout__side">' + settingsHtml + '</aside></div>');
 
@@ -213,7 +236,7 @@
 			if (!name) { errEl.textContent = ct('c.name'); errEl.hidden = false; return; }
 			var payload = {
 				name: name, schoolType: f.schoolType.value, grade: f.grade.value, subject: f.subject ? f.subject.value : '', groupId: f.groupId.value, examAt: f.examAt.value,
-				settings: { dailyLimit: Number(f.dailyLimit.value) || 50, newPerDay: Number(f.newPerDay.value) || 0, goal: f.goal.value, notes: f.notes.value }
+				settings: { dailyLimit: Number(f.dailyLimit.value) || 50, newPerDay: Number(f.newPerDay.value) || 0, goal: f.goal.value, notes: f.notes.value, weeklyGoal: Number(f.weeklyGoal.value) || 0, anonymous: f.anonymous.checked, board: f.board.checked }
 			};
 			if (isNew) { payload.topics = []; }
 			var req = isNew ? RC.api.post('/api/classes', payload) : RC.api.put('/api/classes/' + id, payload);
@@ -230,7 +253,22 @@
 				});
 			});
 		}
-		if (!isNew) { renderPlan(m, cls); renderDecks(m, cls, allDecks); }
+		if (!isNew) {
+			renderPlan(m, cls); renderDecks(m, cls, allDecks);
+			var bh = m.querySelector('#rc-cboard');
+			if (bh) { bh.innerHTML = '<div class="rc-panel__head"><h2 class="rc-panel__title">🏆 ' + esc(ct('c.boardpanel')) + '</h2></div><div id="rc-cboard-in"></div>'; loadBoard(cls.id, bh.querySelector('#rc-cboard-in')); }
+			var ex = m.querySelector('#rc-cextra');
+			if (ex) {
+				if (RC.live && RC.live.classPanel) { RC.live.classPanel(ex, cls); } else { ex.remove(); }
+				if (RC.qr && RC.qr.card) {
+					var qrHost = document.createElement('section'); qrHost.className = 'rc-panel rc-panel--glass';
+					var url = window.location.origin + window.location.pathname.replace(/\/$/, '') + '/#/myclass/' + cls.id;
+					var card = RC.qr.card(url, { title: cls.name, subtitle: meta(cls) });
+					if (typeof card === 'string') { qrHost.innerHTML = card; } else if (card) { qrHost.appendChild(card); }
+					m.querySelector('#rc-cboard').parentNode.appendChild(qrHost);
+				}
+			}
+		}
 	}
 
 	function saveTopics(cls) {
@@ -373,6 +411,98 @@
 		});
 	}
 
+	/* ------------------------------------------------- board (shared) */
+
+	function ring(pct, size) {
+		var r = 44, c = 2 * Math.PI * r;
+		return '<div class="rc-lvring" style="width:' + size + 'px;height:' + size + 'px"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="' + r + '" class="rc-lvring__bg"/><circle cx="50" cy="50" r="' + r + '" class="rc-lvring__fg" stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + (c * (1 - Math.min(1, pct))).toFixed(1) + '"/></svg><span class="rc-lvring__n rc-lvring__n--sm">' + Math.round(pct * 100) + '%</span></div>';
+	}
+	function boardHtml(b, opts) {
+		opts = opts || {};
+		var tot = (b.totals || {}).reviews || 0;
+		var pct = b.goal ? tot / b.goal : 0;
+		var medals = ['🥇', '🥈', '🥉'];
+		var rows = b.rows || [];
+		var podium = rows.slice(0, 3);
+		var ms = [0.25, 0.5, 0.75, 1].map(function (x) { return '<i class="' + (pct >= x ? 'is-on' : '') + '" style="left:' + (x * 100) + '%">' + (x === 1 ? '🏆' : '🎁') + '</i>'; }).join('');
+		return '<div class="rc-goal"><div class="rc-goal__ring">' + ring(pct, opts.small ? 84 : 120) + '</div><div class="rc-goal__txt"><strong>' + esc(ct('mc.goal')) + '</strong>' +
+			'<span>' + esc(ct('mc.goal.of', { a: tot, b: b.goal })) + '</span><div class="rc-goal__bar"><b style="width:' + Math.min(100, Math.round(pct * 100)) + '%"></b>' + ms + '</div>' +
+			'<small>' + esc(ct('mc.active', { a: (b.totals || {}).active || 0, b: b.members || 0 })) + '</small>' +
+			(pct >= 1 ? '<em>' + esc(ct('mc.goal.done')) + '</em>' : '') + '</div></div>' +
+			(rows.length ? '<div class="rc-podium">' + [1, 0, 2].map(function (i) { var r = podium[i]; return r ? '<div class="rc-podium__s rc-podium__s--' + (i + 1) + (r.me ? ' is-me' : '') + '"><span class="rc-podium__m">' + medals[i] + '</span><b>' + esc(r.name) + '</b><small>' + r.xp + ' XP</small><i></i></div>' : '<div></div>'; }).join('') + '</div>' +
+				'<ol class="rc-ranks" start="4">' + rows.slice(3).map(function (r) { return '<li class="' + (r.me ? 'is-me' : '') + '"><span class="rc-ranks__n">' + r.rank + '</span><span class="rc-ranks__name">' + esc(r.name) + (r.me ? ' · ' + esc(ct('mc.you')) : '') + '</span><span class="rc-ranks__xp">' + r.xp + ' XP</span></li>'; }).join('') + '</ol>' +
+				(b.me && b.me.rank > 15 ? '<p class="rc-note">' + esc(ct('mc.rank', { n: b.me.rank })) + '</p>' : '') +
+				'<p class="rc-muted rc-small">' + esc(ct('mc.board.hint')) + '</p>' : '');
+	}
+	function loadBoard(id, host, after) {
+		RC.api.get('/api/classes/' + id + '/board', { silent: true }).then(function (b) {
+			host.innerHTML = boardHtml(b);
+			if (after) { after(b); }
+		}).catch(function () { host.innerHTML = ''; });
+	}
+
+	/* --------------------------------------------- student: class page */
+
+	function viewMyClass(m, route, params) {
+		var id = Number(params[1]);
+		m.innerHTML = '<div class="rc-skeleton-hero"></div>';
+		return Promise.all([RC.api.get('/api/classes/' + id + '/member'), RC.api.get('/api/classes/' + id + '/board', { silent: true }).catch(function () { return null; })]).then(function (r) {
+			main(m);
+			var c = r[0], b = r[1];
+			var decksById = {}; (c.deckList || []).forEach(function (d) { decksById[d.id] = d; });
+			var current = -1;
+			(c.topics || []).forEach(function (t, i) { if (current < 0 && !t.done) { current = i; } });
+			var path = (c.topics || []).length ? '<ol class="rc-path">' + c.topics.map(function (t, i) {
+				var st = t.done ? 'done' : i === current ? 'now' : 'next';
+				var d = t.deckId ? decksById[t.deckId] : null;
+				var due = t.due ? daysUntil(t.due) : null;
+				return '<li class="rc-path__node rc-path__node--' + st + '" style="--i:' + i + '"><span class="rc-path__dot">' + (t.done ? '✅' : i === current ? '📍' : '🔒') + '</span>' +
+					'<div class="rc-path__card"><strong>' + esc(t.title) + '</strong>' + (due !== null && !t.done ? '<span class="rc-chipx' + (due < 0 ? ' rc-chipx--hot' : due <= 3 ? ' rc-chipx--warn' : '') + '">' + (due < 0 ? '⚠️' : '⏰') + ' ' + esc(t.due) + '</span>' : '') +
+					(d ? '<a class="rc-btn rc-btn--sm' + (st === 'now' ? ' rc-btn--primary' : '') + '" href="#/review/' + d.id + '">' + esc(ct('mc.practice')) + ' · ' + esc(d.title) + '</a>' : '') + '</div></li>';
+			}).join('') + '</ol>' : '<p class="rc-muted">' + esc(ct('mc.noplan')) + '</p>';
+			m.innerHTML = head((c.subject ? SC.subjectEmoji(c.subject) + ' ' : '') + esc(c.name), meta(c), '#/', '', '🏫 ' + esc(ct('mc'))) + (c.examAt ? '<div class="rc-chiprow">' + examChip(c.examAt) + '</div>' : '') +
+				'<div class="rc-classlayout"><div class="rc-classlayout__main"><section class="rc-panel rc-panel--glass"><div class="rc-panel__head"><h2 class="rc-panel__title">🗺️ ' + esc(ct('mc.path')) + '</h2></div>' + path + '</section>' +
+				((c.deckList || []).length ? '<section class="rc-panel rc-panel--glass"><div class="rc-panel__head"><h2 class="rc-panel__title">📚 ' + esc(ct('c.decks')) + '</h2></div><div class="rc-cdecklist">' + c.deckList.map(function (d) { return '<div class="rc-cdeck" style="--cc:' + esc(d.color) + '"><div class="rc-cdeck__main"><a class="rc-cdeck__title" href="#/deck/' + d.id + '">' + esc(d.title) + '</a><span class="rc-cdeck__meta">' + esc(ct('lib.cards', { n: d.cards })) + '</span></div><a class="rc-btn rc-btn--primary rc-btn--sm" href="#/review/' + d.id + '">' + esc(ct('mc.practice')) + '</a></div>'; }).join('') + '</div></section>' : '') +
+				'</div><aside class="rc-classlayout__side"><section class="rc-panel rc-panel--glass"><div class="rc-panel__head"><h2 class="rc-panel__title">🏆 ' + esc(ct('mc.board')) + '</h2></div>' + (b ? boardHtml(b) : '') + '</section>' +
+				'<div id="rc-live-join"></div></aside></div>';
+			if (b) { goalCelebrate(c.id, b); }
+			var lj = m.querySelector('#rc-live-join');
+			if (lj && RC.live) { lj.innerHTML = '<section class="rc-panel rc-panel--glass rc-livejoin"><div class="rc-panel__head"><h2 class="rc-panel__title">⚡ ' + esc(ct('mc.live')) + '</h2></div><a class="rc-btn rc-btn--primary rc-btn--lg" href="#/live">🎮 ' + esc(RC.live.t ? RC.live.t('join') : 'Code') + '</a></section>'; }
+		}).catch(function (e) { fail(m, e); });
+	}
+	function goalCelebrate(id, b) {
+		var pct = b.goal ? ((b.totals || {}).reviews || 0) / b.goal : 0;
+		var key = 'rc.goal.' + id + '.' + b.weekStart;
+		var seen = 0;
+		try { seen = Number(window.localStorage.getItem(key)) || 0; } catch (e) { /* ignore */ }
+		var level = pct >= 1 ? 4 : pct >= 0.75 ? 3 : pct >= 0.5 ? 2 : pct >= 0.25 ? 1 : 0;
+		if (level > seen) {
+			try { window.localStorage.setItem(key, String(level)); } catch (e) { /* ignore */ }
+			window.setTimeout(function () { RC.fun.sound(level === 4 ? 'level' : 'win'); RC.fun.confetti({ count: level === 4 ? 220 : 90 }); RC.toast(level === 4 ? ct('mc.goal.done') : '🎁 ' + (level * 25) + '%', 'success'); }, 500);
+		}
+	}
+
+	/** "My classes" cards for students on the home screen. */
+	function myClassesHome(main_) {
+		RC.api.get('/api/my-classes', { silent: true }).then(function (d) {
+			var list = (d && d.classes) || [];
+			if (!list.length || !main_.isConnected || main_.querySelector('.rc-myclasses')) { return; }
+			Promise.all(list.map(function (c) { return RC.api.get('/api/classes/' + c.id + '/board', { silent: true }).catch(function () { return null; }); })).then(function (boards) {
+				if (!main_.isConnected || main_.querySelector('.rc-myclasses')) { return; }
+				var html = '<section class="rc-myclasses"><h2 class="rc-h2">🏫 ' + esc(ct('mc')) + '</h2><div class="rc-myclasses__row">' + list.map(function (c, i) {
+					var b = boards[i]; var pct = b && b.goal ? ((b.totals || {}).reviews || 0) / b.goal : 0;
+					return '<a class="rc-myclass" href="#/myclass/' + c.id + '" style="--cc:' + SC.subjectColor(c.subject) + '"><span class="rc-myclass__ico">' + (c.subject ? SC.subjectEmoji(c.subject) : '🏫') + '</span>' +
+						'<span class="rc-myclass__txt"><strong>' + esc(c.name) + '</strong><small>' + esc(meta(c)) + '</small>' +
+						'<span class="rc-classcard__bar"><i style="width:' + Math.min(100, Math.round(pct * 100)) + '%"></i></span>' +
+						'<small>' + (b && b.me ? esc(ct('mc.rank', { n: b.me.rank })) + ' · ' : '') + esc(ct('c.topics.n', { a: c.topicsDone, b: c.topics })) + '</small></span>' + (c.examAt ? examChip(c.examAt) : '') + '</a>';
+				}).join('') + '</div></section>';
+				var host = document.createElement('div'); host.innerHTML = html;
+				var after = main_.querySelector('.rc-forclass') || main_.querySelector('.rc-hero');
+				if (after && after.nextSibling) { after.parentNode.insertBefore(host.firstChild, after.nextSibling); } else { main_.insertBefore(host.firstChild, main_.firstChild); }
+			});
+		}).catch(function () { /* optional */ });
+	}
+
 	/* ------------------------------------------------- settings section */
 
 	var profile = {};
@@ -384,12 +514,16 @@
 			'<div class="rc-form__grid">' +
 			field(ct('school.role'), 'rc-pf-role', '<select class="rc-select" id="rc-pf-role" name="role"><option value="student"' + (profile.role !== 'teacher' ? ' selected' : '') + '>🎒 ' + esc(ct('school.role.student')) + '</option><option value="teacher"' + (profile.role === 'teacher' ? ' selected' : '') + '>🧑‍🏫 ' + esc(ct('school.role.teacher')) + '</option></select>') +
 			field(SC.st('state'), 'rc-pf-state', '<select class="rc-select" id="rc-pf-state" name="state">' + SC.stateOptions(profile.state) + '</select>') +
-			'</div>' + casc.html + '</section>';
+			'</div>' + casc.html +
+			'<div class="rc-form__grid">' +
+			field(ct('school.nick'), 'rc-pf-nick', '<input class="rc-input" id="rc-pf-nick" name="nick" maxlength="20" value="' + esc(settings.nick || '') + '">', ct('school.nick.hint')) +
+			field(RC.fun ? RC.fun.t('world') : 'World', 'rc-pf-world', '<select class="rc-select" id="rc-pf-world" name="world">' + ['auto', 'kids', 'teen', 'pro'].map(function (w) { return '<option value="' + w + '"' + ((settings.world || 'auto') === w ? ' selected' : '') + '>' + esc(RC.fun ? RC.fun.t('world.' + w) : w) + '</option>'; }).join('') + '</select>') +
+			'</div></section>';
 		return { html: html, bind: function (root) { casc.bind(root); } };
 	}
 	function collect(form) {
 		var e = form.elements;
-		return { role: e.role ? e.role.value : 'student', state: e.state ? e.state.value : '', schoolType: e.schoolType ? e.schoolType.value : '', grade: e.grade ? e.grade.value : '' };
+		return { role: e.role ? e.role.value : 'student', state: e.state ? e.state.value : '', schoolType: e.schoolType ? e.schoolType.value : '', grade: e.grade ? e.grade.value : '', nick: e.nick ? e.nick.value : '', world: e.world ? e.world.value : 'auto' };
 	}
 
 	/** "For your class" template suggestions on the home screen. */
@@ -399,6 +533,7 @@
 			profile = { role: s.role || 'student', state: s.state || '', schoolType: s.schoolType || '', grade: s.grade || '' };
 			RC.classes.profile = profile;
 			if (!main_.isConnected || main_.querySelector('.rc-forclass')) { return; }
+			myClassesHome(main_);
 			var list = RC.templates.list.filter(function (x) { return profile.schoolType && (x.schoolType === profile.schoolType || (profile.schoolType === 'gesamtschule' && x.schoolType === 'gymnasium')) && (!profile.grade || x.grades.indexOf(profile.grade) >= 0); }).slice(0, 6);
 			var teacher = profile.role === 'teacher';
 			var html = '<section class="rc-forclass"><div class="rc-forclass__head"><h2 class="rc-h2">' + (list.length ? '🎯 ' + esc(ct('lib.forYou')) : '✨ ' + esc(ct('lib'))) + '</h2><span class="rc-forclass__links">' +
@@ -410,5 +545,5 @@
 		}).catch(function () { /* optional */ });
 	}
 
-	RC.classes = { list: viewList, page: viewClass, library: viewLibrary, settingsSection: settingsSection, collect: collect, decorateHome: decorateHome, profile: profile, t: ct };
+	RC.classes = { myclass: viewMyClass, list: viewList, page: viewClass, library: viewLibrary, settingsSection: settingsSection, collect: collect, decorateHome: decorateHome, profile: profile, t: ct };
 })();
