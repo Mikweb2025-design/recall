@@ -4,7 +4,7 @@
  */
 'use strict';
 
-var VERSION = 'v4';
+var VERSION = 'v5';
 var SHELL_CACHE = 'recall-shell-' + VERSION;
 var ASSET_CACHE = 'recall-assets-' + VERSION;
 var API_CACHE = 'recall-api-' + VERSION;
@@ -59,8 +59,8 @@ self.addEventListener('install', function (event) {
         return cache.add(url).catch(function () { /* one missing asset must not block install */ });
       }));
     }).then(function () {
-      /* First install activates at once; later updates wait for the user ("new version" toast). */
-      if (!self.registration.active) { return self.skipWaiting(); }
+      /* Always take over at once: a page that failed to load can never show an "update" prompt. */
+      return self.skipWaiting();
     })
   );
 });
@@ -133,19 +133,28 @@ self.addEventListener('fetch', function (event) {
     return;
   }
 
-  /* Navigation to the app: network first, cached shell, then the offline page. */
+  /* Navigation to the app: network first. Only a real network failure (twice) shows the cached shell / offline page. */
   if (request.mode === 'navigate' && url.pathname.indexOf(APP_PATH) === 0) {
-    event.respondWith(
-      fetch(request).then(function (response) {
-        put(SHELL_CACHE, APP_ROOT, response);
-        return response;
-      }).catch(function () {
-        return caches.open(SHELL_CACHE).then(function (cache) { return cache.match(APP_ROOT); })
-          .then(function (hit) { return hit || offlinePage(); });
-      })
-    );
+    event.respondWith(navigate(request));
   }
 });
+
+function navigate(request) {
+  return fetch(request).then(function (response) {
+    put(SHELL_CACHE, APP_ROOT, response);
+    return response;
+  }).catch(function () {
+    /* Some browsers reject a manual-redirect navigation fetch: retry plainly and hand redirects back as redirects. */
+    return fetch(request.url, { credentials: 'include', cache: 'no-store' }).then(function (response) {
+      if (response.redirected) { return Response.redirect(response.url, 302); }
+      put(SHELL_CACHE, APP_ROOT, response);
+      return response;
+    });
+  }).catch(function () {
+    return caches.open(SHELL_CACHE).then(function (cache) { return cache.match(APP_ROOT); })
+      .then(function (hit) { return hit || offlinePage(); });
+  });
+}
 
 /* Messages from the page: skipWaiting, precache (offline decks), status, clear. */
 self.addEventListener('message', function (event) {
