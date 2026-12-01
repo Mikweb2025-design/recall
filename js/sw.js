@@ -4,7 +4,7 @@
  */
 'use strict';
 
-var VERSION = 'v5';
+var VERSION = 'v6';
 var SHELL_CACHE = 'recall-shell-' + VERSION;
 var ASSET_CACHE = 'recall-assets-' + VERSION;
 var API_CACHE = 'recall-api-' + VERSION;
@@ -135,7 +135,12 @@ self.addEventListener('fetch', function (event) {
 
   /* Navigation to the app: network first. Only a real network failure (twice) shows the cached shell / offline page. */
   if (request.mode === 'navigate' && url.pathname.indexOf(APP_PATH) === 0) {
-    event.respondWith(navigate(request));
+    /* Online: let the browser navigate natively (login redirects, errors, everything just works).
+     * Only when the device reports being offline do we serve the cached shell or the offline page. */
+    if (self.navigator && self.navigator.onLine === false) {
+      event.respondWith(caches.open(SHELL_CACHE).then(function (cache) { return cache.match(APP_ROOT); })
+        .then(function (hit) { return hit || offlinePage(); }));
+    }
   }
 });
 
