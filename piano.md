@@ -16,6 +16,8 @@
 
 - v0.4.0: Live-Quiz di classe (codice a 6 cifre, podio), QR code offline (app e classe), mondi per livello (Grundschule/Sek I/Pro), Tageskiste + figurine, Fokus-Timer, obiettivo settimanale e classifica di classe, Lernpfad per studenti. Migrazione 0003.
 
+- v0.5–0.6: pagina standalone (funziona su iPhone), CSP del service worker corretta, ripasso misto di tutti i mazzi, ricerca globale, carta del giorno, inserimento rapido, tema chiaro/scuro, scorciatoie, grafica aurora/vetro.
+
 ## Da fare
 - Smoke test su live da loggato (stesso test già superato su NC 35 locale: pagina, mazzi, carte, review con idempotenza, cram, stats, quiz, condivisioni, impostazioni).
 - Screenshot, pubblicazione App Store Nextcloud, release GitHub.

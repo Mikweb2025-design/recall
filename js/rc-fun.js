@@ -615,7 +615,7 @@
 			'<div class="rc-hero__cta">' +
 			(chestReady() ? '<button type="button" class="rc-btn rc-btn--lg rc-btn--chest" data-chest>🎁 ' + esc(ft('chest')) + '</button>' : '') +
 			(worldOf() === 'pro' ? '<button type="button" class="rc-btn rc-btn--lg" data-focus>🎯 ' + esc(ft('focus.start')) + '</button>' : '') +
-			(dueTotal > 0 ? '<a class="rc-btn rc-btn--primary rc-btn--lg rc-btn--glow" href="#/review">' + esc(ft('hero.review')) + '</a>' : '') +
+			(dueTotal > 0 ? '<a class="rc-btn rc-btn--primary rc-btn--lg rc-btn--glow" href="#/review/all">' + esc(ft('hero.review')) + '</a>' : '') +
 			'<a class="rc-btn rc-btn--lg rc-btn--fun" href="#/play">🎮 ' + esc(ft('hero.play')) + '</a></div>' +
 			'</div>' +
 			'<aside class="rc-hero__quests"><h3>' + esc(ft('quests')) + '</h3>' + questList() + '</aside>' +

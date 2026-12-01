@@ -646,7 +646,8 @@
 
 	function mountReview(container, params) {
 		params = params || {};
-		var deckId = params.deckId || params.deck || params.id || deckIdFromHash();
+		var isAll = String(params.deckId || '') === 'all';
+		var deckId = isAll ? 0 : (params.deckId || params.deck || params.id || deckIdFromHash());
 		deckId = deckId === null || deckId === undefined ? null : parseInt(deckId, 10);
 		if (!container) { return; }
 
@@ -657,15 +658,16 @@
 			mountSummary(container, deckId, params);
 			return;
 		}
-		if (!deckId || isNaN(deckId)) {
+		if (!isAll && (!deckId || isNaN(deckId))) {
 			container.innerHTML = errorMarkup(t('review.error.deck', 'Deck not found.'));
 			bindRetry(container, function () { mountReview(container, params); });
 			return;
 		}
 
 		var S = {
+			all: isAll,
 			deckId: deckId,
-			deckTitle: params.title || '',
+			deckTitle: params.title || (isAll ? ({ de: 'Alle fälligen Karten', it: 'Tutte le carte da ripassare', en: 'All due cards' }[(RC.i18n && RC.i18n.lang && RC.i18n.lang()) || 'de'] || 'All due cards') : ''),
 			deckCards: 0,
 			cram: isCramParam(params),
 			cards: [],
@@ -814,7 +816,7 @@
 		function updateTitle() {
 			if (S.deckTitle) { refs.title.textContent = S.deckTitle; }
 			var back = container.querySelector('[data-back]');
-			if (back) { back.setAttribute('href', '#/deck/' + S.deckId); }
+			if (back) { back.setAttribute('href', S.all ? '#/' : '#/deck/' + S.deckId); }
 		}
 
 		function normaliseCard(card) {
@@ -847,7 +849,7 @@
 					done: Number(payload.counts.done) || 0
 				};
 			}
-			if (payload.deckId && !S.cram) { S.deckId = parseInt(payload.deckId, 10) || S.deckId; }
+			if (payload.deckId && !S.cram && !S.all) { S.deckId = parseInt(payload.deckId, 10) || S.deckId; }
 			S.seen[S.current.id] = true;
 			S.flipped = false;
 			S.sending = false;
@@ -1053,7 +1055,7 @@
 		}
 
 		function fetchNext() {
-			var query = 'api/review/next?deck=' + encodeURIComponent(S.deckId) + (S.cram ? '&cram=1' : '');
+			var query = 'api/review/next?deck=' + encodeURIComponent(S.all ? 0 : S.deckId) + (S.cram ? '&cram=1' : '');
 			if (S.cram && S.current && S.current.id) {
 				query += '&exclude=' + encodeURIComponent(S.current.id);
 			}
@@ -1061,6 +1063,7 @@
 		}
 
 		function fetchDeck() {
+			if (S.all) { updateTitle(); return Promise.resolve(); }
 			return http('GET', 'api/decks/' + encodeURIComponent(S.deckId)).then(function (deck) {
 				if (S.destroyed) { return; }
 				deck = deck || {};
@@ -1074,6 +1077,7 @@
 
 		function fetchPool() {
 			/* Used only as an offline fallback so a loaded deck can be reviewed without a network. */
+			if (S.all) { return; }
 			http('GET', 'api/decks/' + encodeURIComponent(S.deckId) + '/cards').then(function (res) {
 				var rows = Array.isArray(res) ? res : (res && Array.isArray(res.cards) ? res.cards : []);
 				if (S.destroyed || !rows.length) { return; }
@@ -1339,7 +1343,7 @@
 			live(t('review.done.title', 'Session complete'));
 			if (RC.fun) { RC.fun.sessionEnd(); }
 			stopSession();
-			if (typeof RC.go === 'function') {
+			if (typeof RC.go === 'function' && !S.all) {
 				try { RC.go('#/review/' + summary.deckId + '/done'); return; } catch (e) { /* fall through */ }
 			}
 			mountSummary(container, summary.deckId, { summary: summary });

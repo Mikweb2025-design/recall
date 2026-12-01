@@ -129,6 +129,7 @@
 		refs.net = root.querySelector('#rc-net');
 		try { if (RC.fun) { RC.fun.mountSidebar(); } } catch (e) { window.__rcErrors.push('sidebar: ' + e.message); }
 		try { if (RC.pwa) { RC.pwa.mountBanner(); } } catch (e) { window.__rcErrors.push('pwa: ' + e.message); }
+		try { if (RC.extras) { RC.extras.mountTools(); } } catch (e) { window.__rcErrors.push('tools: ' + e.message); }
 		var skip = root.querySelector('[data-skip]');
 		if (skip) {
 			skip.addEventListener('click', function (ev) {
@@ -202,7 +203,10 @@
 		if (RC.fun) {
 			Promise.resolve(res).then(function () {
 				if (ctx.alive()) {
-					RC.fun.decorateHome(main).then(function () { if (ctx.alive() && RC.classes) { RC.classes.decorateHome(main); } });
+					RC.fun.decorateHome(main).then(function () {
+						if (ctx.alive() && RC.classes) { RC.classes.decorateHome(main); }
+						if (ctx.alive() && RC.extras) { window.setTimeout(function () { if (ctx.alive()) { RC.extras.cardOfDay(main); } }, 600); }
+					});
 				}
 			});
 		}
@@ -221,6 +225,7 @@
 		{ re: /^\/deck\/(\d+)\/class$/, view: viewClass, nav: 'decks', title: 'titles.class' },
 		{ re: /^\/deck\/(\d+)\/quiz$/, view: viewQuiz, nav: 'decks', title: 'titles.quiz' },
 		{ re: /^\/review(\/(\d+|all))?(\/done)?$/, view: viewReview, nav: 'review', title: 'titles.review' },
+		{ re: /^\/search$/, view: function (m, r, p, c) { return RC.extras ? RC.extras.search(m, r, p, c) : viewNotFound(m, r, p, c); }, nav: 'search', title: 'titles.search' },
 		{ re: /^\/library$/, view: function (m, r, p, c) { return RC.classes ? RC.classes.library(m, r, p, c) : viewNotFound(m, r, p, c); }, nav: 'library', title: 'titles.library' },
 		{ re: /^\/myclass\/(\d+)$/, view: function (m, r, p, c) { return RC.classes ? RC.classes.myclass(m, r, p, c) : viewNotFound(m, r, p, c); }, nav: 'decks', title: 'titles.classes' },
 		{ re: /^\/live$/, view: function (m, r, p, c) { return RC.live ? RC.live.joinView(m, r, p, c) : viewNotFound(m, r, p, c); }, nav: 'play', title: 'titles.live' },
@@ -762,6 +767,7 @@
 		finish(main);
 		wireCardRows(main);
 		wireDeckSearch(main, id, cards, canEdit);
+		if (RC.extras && canEdit) { RC.extras.bulkPanel(main, id); }
 
 		var shareBtn = main.querySelector('[data-act="share"]');
 		if (shareBtn) {
@@ -1516,12 +1522,25 @@
 				'</a>';
 		}).join('') + '</div>';
 		finish(main);
+		if (RC.extras) { RC.extras.allBanner(main); }
 	}
 
 	function viewReview(main, route, params) {
 		main.removeAttribute('aria-busy');
 		var token = params && params[2] ? String(params[2]) : '';
-		if (token === 'all' || token === '') {
+		if (token === '') {
+			return reviewPicker(main);
+		}
+		if (token === 'all' && !params[3]) {
+			main.innerHTML = '';
+			var allNode = document.createElement('div');
+			allNode.className = 'rc-review-host';
+			main.appendChild(allNode);
+			RC.mountReview(allNode, { deckId: 'all' });
+			finish(main);
+			return;
+		}
+		if (token === 'all') {
 			return reviewPicker(main);
 		}
 		var id = Number(token);

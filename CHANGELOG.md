@@ -4,6 +4,19 @@ All notable changes to this project will be documented in this file.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.0]
+
+### Added
+- Review all due cards from every deck in one mixed session (home button and banner).
+- Global search over all cards (questions, answers, tags), `/` shortcut, highlighted matches.
+- Card of the day on the home screen (flip card, shuffle).
+- Quick entry: paste many cards at once (question ; answer per line).
+- Light/dark toggle, keyboard shortcut sheet (`?`, `g d`, `g r`, `g p`, `g s`).
+- Visual polish: animated aurora backdrop, glass sidebar and top bar, floating tab bar on phones, 3D tilt and shine on cards.
+
+### Fixed
+- Service worker CSP allowed no network access (blank pages / "offline" on iPhone).
+
 ## [0.5.0]
 
 ### Changed
