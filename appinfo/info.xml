@@ -1,0 +1,59 @@
+<?xml version="1.0"?>
+<info xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
+    <id>recall</id>
+    <name>Recall</name>
+    <summary>Spaced-repetition flashcards: daily review, shared class decks, offline PWA</summary>
+    <summary lang="de">Karteikarten mit Spaced Repetition: tägliche Wiederholung, geteilte Klassendecks, Offline-PWA</summary>
+    <summary lang="it">Flashcard a ripetizione spaziata: ripasso giornaliero, mazzi condivisi per la classe, PWA offline</summary>
+    <description><![CDATA[**Recall turns a deck of flashcards into a daily review plan, natively inside Nextcloud.**
+
+Create a deck, add cards, open it on your phone: Recall decides what to review today and when to show it again.
+The scheduling uses **FSRS-6**, the algorithm Anki made its default — 15 focused minutes a day instead of two hours the night before.
+
+* **Daily review** — due cards and new cards mixed, four ratings (*Again / Hard / Good / Easy*) with the next interval previewed on every button
+* **Decks for classes** — share a deck with a Nextcloud group or a single user, read-only or editable; no public links
+* **Import** — CSV/TSV from Excel, and Anki `.apkg` packages (anki2, anki21)
+* **Progress** — mastery rings per deck, a year heatmap, streaks, forecast for the next 30 days
+* **Printable quiz** — pick the weakest cards and print an A4 sheet with the answers at the end
+* **Works offline** — installable PWA, answers are queued and synced without duplicates
+* **Private by design** — only the user id is stored next to a review, class statistics are aggregates, no external service, no AI unless you configure one in Nextcloud
+
+German, English and Italian are included. Light and dark theme follow Nextcloud.]]></description>
+    <version>0.1.0</version>
+    <licence>agpl</licence>
+    <author>Recall contributors</author>
+    <namespace>Recall</namespace>
+    <documentation>
+        <user>https://github.com/Mikweb2025-design/recall#readme</user>
+        <admin>https://github.com/Mikweb2025-design/recall/blob/main/docs/INSTALL.md</admin>
+    </documentation>
+    <category>education</category>
+    <category>organization</category>
+    <website>https://github.com/Mikweb2025-design/recall</website>
+    <bugs>https://github.com/Mikweb2025-design/recall/issues</bugs>
+    <repository type="git">https://github.com/Mikweb2025-design/recall.git</repository>
+    <dependencies>
+        <php min-version="8.1"/>
+        <nextcloud min-version="31" max-version="35"/>
+    </dependencies>
+    <background-jobs>
+        <job>OCA\Recall\BackgroundJob\ReminderJob</job>
+    </background-jobs>
+    <commands>
+        <command>OCA\Recall\Command\Status</command>
+    </commands>
+    <settings>
+        <admin>OCA\Recall\Settings\Admin</admin>
+        <admin-section>OCA\Recall\Settings\AdminSection</admin-section>
+        <personal>OCA\Recall\Settings\Personal</personal>
+    </settings>
+    <navigations>
+        <navigation>
+            <name>Recall</name>
+            <route>recall.page.index</route>
+            <icon>app.svg</icon>
+            <order>9</order>
+        </navigation>
+    </navigations>
+</info>

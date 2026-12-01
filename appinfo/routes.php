@@ -1,0 +1,43 @@
+<?php
+
+declare(strict_types=1);
+/**
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+return [
+	'routes' => [
+		['name' => 'page#index', 'url' => '/', 'verb' => 'GET'],
+		['name' => 'page#asset', 'url' => '/asset/{file}', 'verb' => 'GET',
+			'requirements' => ['file' => 'manifest\.webmanifest|sw\.js|icon-(180|192|512)\.png']],
+
+		['name' => 'deck#list', 'url' => '/api/decks', 'verb' => 'GET'],
+		['name' => 'deck#create', 'url' => '/api/decks', 'verb' => 'POST'],
+		['name' => 'deck#get', 'url' => '/api/decks/{id}', 'verb' => 'GET', 'requirements' => ['id' => '\d+']],
+		['name' => 'deck#update', 'url' => '/api/decks/{id}', 'verb' => 'PUT', 'requirements' => ['id' => '\d+']],
+		['name' => 'deck#delete', 'url' => '/api/decks/{id}', 'verb' => 'DELETE', 'requirements' => ['id' => '\d+']],
+		['name' => 'deck#restore', 'url' => '/api/decks/{id}/restore', 'verb' => 'POST', 'requirements' => ['id' => '\d+']],
+
+		['name' => 'card#list', 'url' => '/api/decks/{id}/cards', 'verb' => 'GET', 'requirements' => ['id' => '\d+']],
+		['name' => 'card#create', 'url' => '/api/decks/{id}/cards', 'verb' => 'POST', 'requirements' => ['id' => '\d+']],
+		['name' => 'card#update', 'url' => '/api/cards/{cardId}', 'verb' => 'PUT', 'requirements' => ['cardId' => '\d+']],
+		['name' => 'card#delete', 'url' => '/api/cards/{cardId}', 'verb' => 'DELETE', 'requirements' => ['cardId' => '\d+']],
+		['name' => 'card#suspend', 'url' => '/api/cards/{cardId}/suspend', 'verb' => 'POST', 'requirements' => ['cardId' => '\d+']],
+
+		['name' => 'share#list', 'url' => '/api/decks/{id}/shares', 'verb' => 'GET', 'requirements' => ['id' => '\d+']],
+		['name' => 'share#create', 'url' => '/api/decks/{id}/shares', 'verb' => 'POST', 'requirements' => ['id' => '\d+']],
+		['name' => 'share#delete', 'url' => '/api/shares/{shareId}', 'verb' => 'DELETE', 'requirements' => ['shareId' => '\d+']],
+		['name' => 'share#search', 'url' => '/api/share-targets', 'verb' => 'GET'],
+
+		['name' => 'review#next', 'url' => '/api/review/next', 'verb' => 'GET'],
+		['name' => 'review#answer', 'url' => '/api/review', 'verb' => 'POST'],
+		['name' => 'review#summary', 'url' => '/api/review/summary', 'verb' => 'GET'],
+
+		['name' => 'stats#me', 'url' => '/api/stats', 'verb' => 'GET'],
+		['name' => 'stats#deck', 'url' => '/api/decks/{id}/stats', 'verb' => 'GET', 'requirements' => ['id' => '\d+']],
+		['name' => 'stats#classCsv', 'url' => '/api/decks/{id}/class.csv', 'verb' => 'GET', 'requirements' => ['id' => '\d+']],
+
+		['name' => 'settings#get', 'url' => '/api/settings', 'verb' => 'GET'],
+		['name' => 'settings#save', 'url' => '/api/settings', 'verb' => 'POST'],
+	],
+];

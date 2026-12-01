@@ -1,0 +1,7 @@
+dist/
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+tests/e2e/playwright-report/
+tests/e2e/test-results/
