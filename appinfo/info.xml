@@ -20,7 +20,7 @@ The scheduling uses **FSRS-6**, the algorithm Anki made its default — 15 focus
 * **Private by design** — only the user id is stored next to a review, class statistics are aggregates, no external service, no AI unless you configure one in Nextcloud
 
 German, English and Italian are included. Light and dark theme follow Nextcloud.]]></description>
-    <version>0.4.1</version>
+    <version>0.4.2</version>
     <licence>agpl</licence>
     <author>Recall contributors</author>
     <namespace>Recall</namespace>
