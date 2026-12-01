@@ -92,6 +92,7 @@
 			navbarLink('import', '#/import', 'upload', 'nav.import') +
 			'</nav>' +
 			'<div class="rc-sidebar__foot">' +
+			(RC.config.home ? '<a class="rc-nclink" href="' + esc(RC.config.home) + '">☁️ Nextcloud</a>' : '') +
 			'<div class="rc-user">' + avatar(user) +
 			'<span class="rc-user__name">' + esc(user || t('app.name')) + '</span>' +
 			'</div>' +
@@ -103,6 +104,7 @@
 			'<a class="rc-topbar__brand" href="#/">' +
 			'<span class="rc-brand__mark">' + icon('cards', 18) + '</span>' +
 			'<span>Recall</span></a>' +
+			(RC.config.home ? '<a class="rc-nclink" href="' + esc(RC.config.home) + '" aria-label="Nextcloud">☁️</a>' : '') +
 			'<span class="rc-topbar__user">' + avatar(user) + '</span>' +
 			'</header>' +
 			'<main id="rc-main" class="rc-main" tabindex="-1"></main>' +

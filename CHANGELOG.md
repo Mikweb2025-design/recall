@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.0]
+
+### Changed
+- Recall is now a standalone page, independent of the Nextcloud 35 layout: runs on iPhones where Nextcloud itself reports "unsupported browser", strict CSP, own colour tokens (light/dark), safe areas, link back to Nextcloud.
+
 ## [0.4.1]
 
 ### Fixed

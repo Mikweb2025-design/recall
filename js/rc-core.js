@@ -35,7 +35,8 @@
 		apiBase: String(incoming.apiBase || dataset.apiBase || '').replace(/\/+$/, ''),
 		requestToken: String(incoming.requestToken || incoming.requesttoken || dataset.requestToken || tokenFromPage() || ''),
 		user: String(incoming.user || incoming.userId || dataset.user || ''),
-		lang: String(incoming.lang || dataset.lang || '')
+		lang: String(incoming.lang || dataset.lang || ''),
+		home: String(incoming.home || dataset.home || '')
 	};
 	RC.config = config;
 

@@ -1,0 +1,35 @@
+/* Recall — standalone page (no Nextcloud layout): colour tokens, base typography, phone safe areas. */
+:root {
+	--color-main-background: #ffffff;
+	--color-main-text: #111827;
+	--color-border: rgba(15, 23, 42, .12);
+	--color-text-maxcontrast: #64748b;
+	--color-background-hover: rgba(15, 23, 42, .05);
+	color-scheme: light;
+}
+html[data-theme="dark"] {
+	--color-main-background: #151a21;
+	--color-main-text: #f1f5f9;
+	--color-border: rgba(255, 255, 255, .14);
+	--color-text-maxcontrast: #94a3b8;
+	--color-background-hover: rgba(255, 255, 255, .07);
+	color-scheme: dark;
+}
+html { background: var(--color-main-background); -webkit-text-size-adjust: 100%; }
+body.rc-standalone {
+	margin: 0; min-height: 100vh; min-height: 100dvh;
+	background: var(--color-main-background); color: var(--color-main-text);
+	font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
+	overscroll-behavior-y: none;
+}
+.rc-standalone *, .rc-standalone *::before, .rc-standalone *::after { box-sizing: border-box; }
+.rc-standalone .rc-root { width: 100%; min-height: 100vh; min-height: 100dvh; }
+.rc-standalone .rc-shell { min-height: 100vh; min-height: 100dvh; isolation: isolate; }
+.rc-standalone .rc-topbar { padding-top: env(safe-area-inset-top); }
+.rc-standalone .rc-bottomnav { padding-bottom: env(safe-area-inset-bottom); }
+.rc-standalone .rc-main { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+.rc-nclink { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 12px; font-size: 12.5px; font-weight: 700; color: var(--rc-muted, #64748b); text-decoration: none; }
+.rc-nclink:hover { background: var(--color-background-hover); color: var(--color-main-text); }
+.rc-topbar .rc-nclink { margin-left: auto; padding: 6px 10px; }
+a { color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
