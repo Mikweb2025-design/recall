@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.1]
+
+### Fixed
+- Blank screen / stuck offline page on some phones: service worker no longer intercepts online navigation, updates immediately; new rescue screen with error details and "clear cache and reload".
+
 ## [0.4.0]
 
 ### Added

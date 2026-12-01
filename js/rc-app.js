@@ -125,8 +125,8 @@
 		root.innerHTML = shellHtml();
 		refs.main = root.querySelector('#rc-main');
 		refs.net = root.querySelector('#rc-net');
-		if (RC.fun) { RC.fun.mountSidebar(); }
-		if (RC.pwa) { RC.pwa.mountBanner(); }
+		try { if (RC.fun) { RC.fun.mountSidebar(); } } catch (e) { window.__rcErrors.push('sidebar: ' + e.message); }
+		try { if (RC.pwa) { RC.pwa.mountBanner(); } } catch (e) { window.__rcErrors.push('pwa: ' + e.message); }
 		var skip = root.querySelector('[data-skip]');
 		if (skip) {
 			skip.addEventListener('click', function (ev) {
@@ -2169,15 +2169,41 @@
 
 	/* ---------------------------------------------------------------- boot */
 
+	/** If the screen stayed empty, say why and offer a clean restart (service worker + caches). */
+	function rescue(root) {
+		var main = document.getElementById('rc-main');
+		if (main && main.children.length > 0 && root.querySelector('.rc-shell')) { return; }
+		var l = RC.i18n && RC.i18n.lang ? RC.i18n.lang() : 'de';
+		var tx = { de: ['Recall konnte nicht geladen werden', 'Neu laden', 'Cache leeren und neu laden'], en: ['Recall could not load', 'Reload', 'Clear cache and reload'], it: ['Recall non si è caricato', 'Ricarica', 'Svuota la cache e ricarica'] }[l] || ['Recall', 'Reload', 'Clear cache'];
+		var errs = (window.__rcErrors || []).slice(0, 6).map(function (e) { return esc(e); }).join('<br>');
+		root.innerHTML = '<div style="max-width:30em;margin:12vh auto;padding:20px;text-align:center;font:16px system-ui,sans-serif">' +
+			'<div style="font-size:54px">🛟</div><h2>' + esc(tx[0]) + '</h2>' +
+			(errs ? '<p style="font:12px monospace;opacity:.7;text-align:left;word-break:break-all">' + errs + '</p>' : '') +
+			'<p><button id="rc-rescue-r" style="padding:12px 20px;border-radius:12px;border:0;background:#0d9488;color:#fff;font-weight:700">' + esc(tx[1]) + '</button> ' +
+			'<button id="rc-rescue-c" style="padding:12px 20px;border-radius:12px;border:2px solid #0d9488;background:transparent;color:inherit;font-weight:700">' + esc(tx[2]) + '</button></p></div>';
+		document.getElementById('rc-rescue-r').addEventListener('click', function () { window.location.reload(); });
+		document.getElementById('rc-rescue-c').addEventListener('click', function () {
+			var jobs = [];
+			try { if (navigator.serviceWorker) { jobs.push(navigator.serviceWorker.getRegistrations().then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister(); })); })); } } catch (e) { /* ignore */ }
+			try { if (window.caches) { jobs.push(caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); })); } } catch (e) { /* ignore */ }
+			Promise.all(jobs).then(function () { window.location.reload(); }, function () { window.location.reload(); });
+		});
+	}
+
 	function boot() {
 		var root = document.getElementById('rc-root');
 		if (!root) {
 			return;
 		}
-		RC.i18n.init({ lang: root.dataset.lang || RC.config.lang || '' });
-		state.user = root.dataset.user || RC.config.user || '';
-		RC.theme.init();
-		buildShell(root);
+		try {
+			RC.i18n.init({ lang: root.dataset.lang || RC.config.lang || '' });
+			state.user = root.dataset.user || RC.config.user || '';
+			RC.theme.init();
+			buildShell(root);
+		} catch (err) {
+			window.__rcErrors.push('boot: ' + (err && err.message));
+		}
+		window.setTimeout(function () { rescue(root); }, 3500);
 
 		window.addEventListener('hashchange', function () { onRoute(); });
 		window.addEventListener('online', function () {

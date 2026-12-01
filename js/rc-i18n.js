@@ -8,6 +8,15 @@
 (function () {
 	'use strict';
 
+	/* Collect early script errors so the app can show them if the screen stays blank. */
+	window.__rcErrors = window.__rcErrors || [];
+	window.addEventListener('error', function (e) {
+		window.__rcErrors.push(String(e.message || 'error') + ' @' + String(e.filename || '').split('/').pop().split('?')[0] + ':' + (e.lineno || 0));
+	});
+	window.addEventListener('unhandledrejection', function (e) {
+		window.__rcErrors.push('promise: ' + String((e.reason && e.reason.message) || e.reason || ''));
+	});
+
 	var RC = (window.RC = window.RC || {});
 	var LANGS = ['en', 'de', 'it'];
 
