@@ -4,7 +4,7 @@
  */
 'use strict';
 
-var VERSION = 'v3';
+var VERSION = 'v4';
 var SHELL_CACHE = 'recall-shell-' + VERSION;
 var ASSET_CACHE = 'recall-assets-' + VERSION;
 var API_CACHE = 'recall-api-' + VERSION;
@@ -36,9 +36,11 @@ function offlinePage() {
     '<body style="margin:0;min-height:100vh;display:grid;place-items:center;font:16px system-ui,sans-serif;background:#0f172a;color:#e2e8f0;text-align:center;padding:24px">' +
     '<main style="max-width:26em"><div style="font-size:64px">📴</div>' +
     '<h1 style="margin:.2em 0;color:#2dd4bf">Recall</h1>' +
-    '<p>Offline · Keine Verbindung · Sei offline</p>' +
-    '<p style="color:#94a3b8">Answers you give offline are stored on this device and synced automatically. Open Recall again when the connection is back.</p>' +
-    '<button onclick="location.reload()" style="margin-top:12px;padding:12px 22px;border:0;border-radius:12px;background:#0d9488;color:#fff;font:inherit;font-weight:700">↻</button>' +
+    '<p id="m1">Keine Verbindung zum Server · No connection · Nessuna connessione</p>' +
+    '<p style="color:#94a3b8">Antworten, die du offline gibst, werden auf diesem Gerät gespeichert und später synchronisiert. Answers given offline are saved on this device and synced later.</p>' +
+    '<button onclick="location.reload()" style="margin-top:12px;padding:12px 22px;border:0;border-radius:12px;background:#0d9488;color:#fff;font:inherit;font-weight:700">↻ Neu laden / Reload / Ricarica</button>' +
+    '<script>(function(){var n=0;function r(){location.reload();}addEventListener("online",r);' +
+    'var t=setInterval(function(){n++;if(navigator.onLine){fetch(location.href,{cache:"no-store"}).then(function(x){if(x&&x.status<500){r();}}).catch(function(){});}if(n>40){clearInterval(t);}},3000);})();<\/script>' +
     '</main></body></html>',
     { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
   );
