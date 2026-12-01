@@ -4,7 +4,7 @@
  */
 'use strict';
 
-var VERSION = 'v6';
+var VERSION = 'v7';
 var SHELL_CACHE = 'recall-shell-' + VERSION;
 var ASSET_CACHE = 'recall-assets-' + VERSION;
 var API_CACHE = 'recall-api-' + VERSION;
@@ -112,8 +112,12 @@ self.addEventListener('fetch', function (event) {
 
   /* API: network first (fresh when online), cached copy for read-only endpoints when offline. */
   if (url.pathname.indexOf(APP_PATH + 'api/') === 0 || url.pathname.indexOf('/apps/recall/api/') !== -1) {
+    /* Online: never touch API calls (iOS Safari can fail or time out inside a service worker). Offline: cached copy. */
     if (!API_CACHEABLE.test(url.pathname)) { return; }
-    event.respondWith(networkFirst(request, API_CACHE, API_TIMEOUT));
+    if (self.navigator && self.navigator.onLine !== false) { return; }
+    event.respondWith(caches.open(API_CACHE).then(function (cache) { return cache.match(request); }).then(function (hit) {
+      return hit ? markCached(hit) : new Response(JSON.stringify({ error: 'offline' }), { status: 503, headers: { 'Content-Type': 'application/json' } });
+    }));
     return;
   }
 
@@ -125,7 +129,7 @@ self.addEventListener('fetch', function (event) {
           var network = fetch(request).then(function (response) {
             put(ASSET_CACHE, request, response);
             return response;
-          }).catch(function () { return hit; });
+          }).catch(function () { return hit || Response.error(); });
           return hit || network;
         });
       })
