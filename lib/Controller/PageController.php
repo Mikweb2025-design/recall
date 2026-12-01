@@ -32,10 +32,11 @@ class PageController extends Controller {
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
 	public function index(): TemplateResponse {
-		foreach (['rc-i18n', 'rc-core', 'rc-charts', 'rc-review', 'rc-import', 'rc-app'] as $s) {
+		foreach (['rc-i18n', 'rc-core', 'rc-charts', 'rc-review', 'rc-fun', 'rc-games', 'rc-import', 'rc-app'] as $s) {
 			Util::addScript(Application::APP_ID, $s);
 		}
 		Util::addStyle(Application::APP_ID, 'recall');
+		Util::addStyle(Application::APP_ID, 'fun');
 		Util::addHeader('link', ['rel' => 'manifest', 'href' => $this->url->linkToRoute('recall.page.asset', ['file' => 'manifest.webmanifest'])]);
 		Util::addHeader('link', ['rel' => 'apple-touch-icon', 'href' => $this->url->linkToRoute('recall.page.asset', ['file' => 'icon-180.png'])]);
 		Util::addHeader('meta', ['name' => 'theme-color', 'content' => '#0d9488']);

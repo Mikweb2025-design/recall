@@ -10,6 +10,8 @@
 
 - Bug trovati col test su NC reale e corretti: pagina principale 500 (`$theme` riservato nei template), `PARAM_FLOAT` inesistente (review 500), `quoteColumnName` (stats mazzo 500), chip Offline sempre visibile.
 
+- v0.2.0 "Fun": XP, 10 livelli con titoli, serie con fiamma, combo, 3 missioni giornaliere, 16 traguardi, coriandoli, suoni (WebAudio), mascotte Reco, hero in home, pagina Traguardi, mini-giochi Memory / Lampo / Boss Battle, restyling (gradienti, glass, animazioni, mobile). Testato su NC 35 locale.
+
 ## Da fare
 - Smoke test su live da loggato (stesso test già superato su NC 35 locale: pagina, mazzi, carte, review con idempotenza, cram, stats, quiz, condivisioni, impostazioni).
 - Screenshot, pubblicazione App Store Nextcloud, release GitHub.

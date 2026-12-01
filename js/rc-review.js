@@ -679,6 +679,7 @@
 			if (!S.current || S.sending) { return; }
 			var next = typeof force === 'boolean' ? force : !S.flipped;
 			S.flipped = next;
+			if (next && RC.fun) { RC.fun.flipped(); }
 			refs.card.classList.toggle('is-flipped', next);
 			refs.card.classList.toggle('is-revealed', next);
 			var frontFace = refs.card.querySelector('.rc-card-front');
@@ -779,6 +780,7 @@
 				if (S.destroyed) { return; }
 				S.sending = false;
 				S.cards.push(record);
+				if (RC.fun && !S.cram) { RC.fun.answered(rating, refs.card); } else if (RC.fun) { RC.fun.answered(rating, refs.card); }
 				bumpCounts(rating);
 				applyCounts(res);
 				live(t('review.live.rated', '{rating}. Next card.', { rating: rateLabel(rating) }));
@@ -1113,6 +1115,7 @@
 			S.lastSummary = summary;
 			try { root.sessionStorage.setItem('rc.session.' + S.deckId, JSON.stringify(summary)); } catch (e) { /* ignore */ }
 			live(t('review.done.title', 'Session complete'));
+			if (RC.fun) { RC.fun.sessionEnd(); }
 			stopSession();
 			if (typeof RC.go === 'function') {
 				try { RC.go('#/review/' + summary.deckId + '/done'); return; } catch (e) { /* fall through */ }
@@ -1239,6 +1242,7 @@
 
 		function render(summary, loading) {
 			container.innerHTML = summaryShell(summary, deckId, title, loading);
+			if (RC.fun && summary && !loading) { RC.fun.decorateSummary(container, summary); }
 			container.querySelectorAll('[data-nav]').forEach(function (button) {
 				button.addEventListener('click', function () {
 					go(button.getAttribute('data-nav'));

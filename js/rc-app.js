@@ -81,6 +81,7 @@
 			'<nav class="rc-nav" aria-label="' + esc(t('nav.primary')) + '">' +
 			navbarLink('decks', '#/', 'layers', 'nav.decks') +
 			navbarLink('review', '#/review', 'cards', 'nav.review') +
+			navbarLink('play', '#/play', 'spark', 'nav.play') +
 			navbarLink('stats', '#/stats', 'stats', 'nav.stats') +
 			navbarLink('settings', '#/settings', 'settings', 'nav.settings') +
 			'</nav>' +
@@ -106,6 +107,7 @@
 			'<nav class="rc-bottomnav" aria-label="' + esc(t('nav.primary')) + '">' +
 			bottomLink('decks', '#/', 'layers', 'nav.decks') +
 			bottomLink('review', '#/review', 'cards', 'nav.review') +
+			bottomLink('play', '#/play', 'spark', 'nav.play') +
 			bottomLink('stats', '#/stats', 'stats', 'nav.stats') +
 			bottomLink('settings', '#/settings', 'settings', 'nav.settings') +
 			'</nav>' +
@@ -120,6 +122,7 @@
 		root.innerHTML = shellHtml();
 		refs.main = root.querySelector('#rc-main');
 		refs.net = root.querySelector('#rc-net');
+		if (RC.fun) { RC.fun.mountSidebar(); }
 		var skip = root.querySelector('[data-skip]');
 		if (skip) {
 			skip.addEventListener('click', function (ev) {
@@ -187,8 +190,20 @@
 		return { path: path, query: query };
 	}
 
+	/** Home with the fun hero (level, streak, quests) on top of the deck list. */
+	function viewDecksFun(main, route, params, ctx) {
+		var res = viewDecks(main, route, params, ctx);
+		if (RC.fun) {
+			Promise.resolve(res).then(function () { if (ctx.alive()) { RC.fun.decorateHome(main); } });
+		}
+		return res;
+	}
+
 	var ROUTES = [
-		{ re: /^\/$/, view: viewDecks, nav: 'decks', title: 'titles.decks' },
+		{ re: /^\/$/, view: viewDecksFun, nav: 'decks', title: 'titles.decks' },
+		{ re: /^\/play$/, view: function (m, r, p, c) { return RC.games ? RC.games.hub(m, r, p, c) : viewNotFound(m, r, p, c); }, nav: 'play', title: 'titles.play' },
+		{ re: /^\/play\/(memory|lightning|boss)\/(\d+)$/, view: function (m, r, p, c) { return RC.games ? RC.games.play(m, r, p, c) : viewNotFound(m, r, p, c); }, nav: 'play', title: 'titles.play' },
+		{ re: /^\/achievements$/, view: function (m) { return RC.fun ? RC.fun.viewAchievements(m) : null; }, nav: 'achievements', title: 'titles.achievements' },
 		{ re: /^\/deck\/new$/, view: viewDeckForm, nav: 'decks', title: 'titles.deckNew' },
 		{ re: /^\/deck\/(\d+)$/, view: viewDeck, nav: 'decks', title: 'titles.deck' },
 		{ re: /^\/deck\/(\d+)\/edit$/, view: viewCards, nav: 'decks', title: 'titles.cards' },
