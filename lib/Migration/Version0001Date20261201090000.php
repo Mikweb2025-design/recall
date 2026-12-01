@@ -82,7 +82,7 @@ class Version0001Date20261201090000 extends SimpleMigrationStep {
 			$t->addColumn('next_interval', Types::INTEGER, ['notnull' => true, 'default' => 0]);
 			$t->addColumn('stability', Types::FLOAT, ['notnull' => true, 'default' => 0]);
 			$t->addColumn('difficulty', Types::FLOAT, ['notnull' => true, 'default' => 0]);
-			$t->addColumn('client_id', Types::STRING, ['length' => 36, ['notnull' => true]]);
+			$t->addColumn('client_id', Types::STRING, ['length' => 36, 'notnull' => true]);
 			$t->addColumn('reviewed_at', Types::INTEGER, ['notnull' => true]);
 			$t->setPrimaryKey(['id']);
 			$t->addUniqueIndex(['client_id'], 'recall_reviews_client');

@@ -13,22 +13,47 @@ use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\DataDisplayResponse;
 use OCP\AppFramework\Http\TemplateResponse;
+use OCP\IConfig;
 use OCP\IRequest;
+use OCP\IURLGenerator;
+use OCP\IUserSession;
 use OCP\Util;
 
 class PageController extends Controller {
-	public function __construct(IRequest $request) {
+	public function __construct(
+		IRequest $request,
+		private IUserSession $userSession,
+		private IConfig $config,
+		private IURLGenerator $url,
+	) {
 		parent::__construct(Application::APP_ID, $request);
 	}
 
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
 	public function index(): TemplateResponse {
-		foreach (['rc-i18n', 'rc-core', 'rc-charts', 'rc-review', 'rc-app'] as $s) {
+		foreach (['rc-i18n', 'rc-core', 'rc-charts', 'rc-review', 'rc-import', 'rc-app'] as $s) {
 			Util::addScript(Application::APP_ID, $s);
 		}
 		Util::addStyle(Application::APP_ID, 'recall');
-		return new TemplateResponse(Application::APP_ID, 'main');
+		Util::addHeader('link', ['rel' => 'manifest', 'href' => $this->url->linkToRoute('recall.page.asset', ['file' => 'manifest.webmanifest'])]);
+		Util::addHeader('link', ['rel' => 'apple-touch-icon', 'href' => $this->url->linkToRoute('recall.page.asset', ['file' => 'icon-180.png'])]);
+		Util::addHeader('meta', ['name' => 'theme-color', 'content' => '#0d9488']);
+		$user = $this->userSession->getUser();
+		$uid = $user?->getUID() ?? '';
+		$lang = $user !== null ? $this->config->getUserValue($uid, 'core', 'lang', 'de') : 'de';
+		$lang = strtolower(substr($lang, 0, 2));
+		if (!in_array($lang, ['de', 'en', 'it'], true)) {
+			$lang = 'de';
+		}
+		return new TemplateResponse(Application::APP_ID, 'main', [
+			'apiBase' => $this->url->linkToRoute('recall.page.index'),
+			'appBase' => $this->url->linkToRoute('recall.page.index'),
+			'requestToken' => Util::callRegister(),
+			'userId' => $uid,
+			'lang' => $lang,
+			'theme' => $this->config->getUserValue($uid, 'core', 'enabledTheme', ''),
+		]);
 	}
 
 	/**
@@ -56,11 +81,10 @@ class PageController extends Controller {
 		if (!is_file($path)) {
 			return new DataDisplayResponse('not found', 404);
 		}
-		$response = new DataDisplayResponse((string)file_get_contents($path), 200);
-		$response->addHeader('Content-Type', $mime);
+		$response = new DataDisplayResponse((string)file_get_contents($path), 200, ['Content-Type' => $mime]);
 		if ($file === 'sw.js') {
 			$response->addHeader('Cache-Control', 'no-cache');
-			$response->addHeader('Service-Worker-Allowed', \OCP\Util::linkToRoute('recall.page.index'));
+			$response->addHeader('Service-Worker-Allowed', $this->url->linkToRoute('recall.page.index'));
 		}
 		return $response;
 	}

@@ -37,7 +37,16 @@ return [
 		['name' => 'stats#deck', 'url' => '/api/decks/{id}/stats', 'verb' => 'GET', 'requirements' => ['id' => '\d+']],
 		['name' => 'stats#classCsv', 'url' => '/api/decks/{id}/class.csv', 'verb' => 'GET', 'requirements' => ['id' => '\d+']],
 
+		['name' => 'import#csv', 'url' => '/api/import/csv', 'verb' => 'POST'],
+		['name' => 'import#anki', 'url' => '/api/import/anki', 'verb' => 'POST'],
+		['name' => 'import#status', 'url' => '/api/import/{id}', 'verb' => 'GET', 'requirements' => ['id' => '\d+']],
+
+		['name' => 'quiz#build', 'url' => '/api/decks/{id}/quiz', 'verb' => 'POST', 'requirements' => ['id' => '\d+']],
+		['name' => 'quiz#print', 'url' => '/api/decks/{id}/quiz.pdf', 'verb' => 'GET', 'requirements' => ['id' => '\d+']],
+
 		['name' => 'settings#get', 'url' => '/api/settings', 'verb' => 'GET'],
 		['name' => 'settings#save', 'url' => '/api/settings', 'verb' => 'POST'],
+		['name' => 'settings#export', 'url' => '/api/settings/export', 'verb' => 'GET'],
+		['name' => 'settings#purge', 'url' => '/api/settings/purge', 'verb' => 'POST'],
 	],
 ];
