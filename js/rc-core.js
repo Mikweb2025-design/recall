@@ -267,6 +267,32 @@
 	 * - JSON in, JSON out, AbortController with a 25 s guard
 	 * - 401/403/404/5xx produce a toast unless opts.silent is set
 	 */
+	/**
+	 * Fresh CSRF token from Nextcloud (the one in the page can belong to an older session,
+	 * e.g. after logging in again on a phone). Shared by every module through RC.config / OC.
+	 */
+	var tokenRefresh = null;
+	function refreshToken() {
+		if (tokenRefresh) { return tokenRefresh; }
+		var rootPath = (window.OC && typeof window.OC.getRootPath === 'function') ? window.OC.getRootPath() : '';
+		tokenRefresh = fetch(rootPath + '/csrftoken', { credentials: 'same-origin', cache: 'no-store', headers: { Accept: 'application/json' } })
+			.then(function (res) { return res.ok ? res.json() : null; })
+			.then(function (data) {
+				var tok = data && data.token ? String(data.token) : '';
+				if (tok) {
+					config.requestToken = tok;
+					if (window.OC) { window.OC.requestToken = tok; }
+					var el = document.getElementById('rc-root');
+					if (el) { el.setAttribute('data-request-token', tok); }
+				}
+				return tok;
+			})
+			.catch(function () { return ''; })
+			.then(function (tok) { window.setTimeout(function () { tokenRefresh = null; }, 5000); return tok; });
+		return tokenRefresh;
+	}
+	RC.refreshToken = refreshToken;
+
 	function api(method, path, body, opts) {
 		opts = opts || {};
 		var verb = String(method || 'GET').toUpperCase();
@@ -318,6 +344,12 @@
 					}
 					var code = data && data.error ? String(data.error) : 'http_' + res.status;
 					var message = data && data.message ? String(data.message) : code;
+					if (res.status === 412 && !opts._retried && /csrf/i.test(message + ' ' + code)) {
+						return refreshToken().then(function () {
+							window.clearTimeout(timer);
+							return api(method, path, body, Object.assign({}, opts, { _retried: true }));
+						});
+					}
 					if (!opts.silent) {
 						statusToast(res.status);
 					}
@@ -357,6 +389,8 @@
 		return api('DELETE', path, null, opts);
 	};
 	RC.api = api;
+	/* Make sure the token matches this session before the first writes (reviews, settings). */
+	refreshToken();
 	RC.ApiError = ApiError;
 
 	/** Fetch a file through RC.api's token handling and save it. */

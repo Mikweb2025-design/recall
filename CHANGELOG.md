@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.1]
+
+### Fixed
+- "CSRF check failed" on phones after logging in again: the app fetches a fresh token from Nextcloud at start and retries once.
+
 ## [0.6.0]
 
 ### Added
