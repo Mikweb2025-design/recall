@@ -52,7 +52,7 @@ class PageController extends Controller {
 			'requestToken' => Util::callRegister(),
 			'userId' => $uid,
 			'lang' => $lang,
-			'theme' => $this->config->getUserValue($uid, 'core', 'enabledTheme', ''),
+			'rcTheme' => $this->config->getUserValue($uid, 'core', 'enabledTheme', ''),
 		]);
 	}
 

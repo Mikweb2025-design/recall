@@ -292,8 +292,8 @@ class Store {
 			$q->insert('recall_states')
 				->setValue('uid', $q->createNamedParameter($uid))
 				->setValue('card_id', $q->createNamedParameter($cardId, IQueryBuilder::PARAM_INT))
-				->setValue('stability', $q->createNamedParameter((float)$s['stability'], IQueryBuilder::PARAM_FLOAT))
-				->setValue('difficulty', $q->createNamedParameter((float)$s['difficulty'], IQueryBuilder::PARAM_FLOAT))
+				->setValue('stability', $q->createNamedParameter((float)$s['stability'], IQueryBuilder::PARAM_STR))
+				->setValue('difficulty', $q->createNamedParameter((float)$s['difficulty'], IQueryBuilder::PARAM_STR))
 				->setValue('reps', $q->createNamedParameter((int)$s['reps'], IQueryBuilder::PARAM_INT))
 				->setValue('lapses', $q->createNamedParameter((int)$s['lapses'], IQueryBuilder::PARAM_INT))
 				->setValue('phase', $q->createNamedParameter((int)$s['phase'], IQueryBuilder::PARAM_INT))
@@ -302,8 +302,8 @@ class Store {
 				->setValue('suspended', $q->createNamedParameter((int)($s['suspended'] ?? 0), IQueryBuilder::PARAM_INT));
 		} else {
 			$q->update('recall_states')
-				->set('stability', $q->createNamedParameter((float)$s['stability'], IQueryBuilder::PARAM_FLOAT))
-				->set('difficulty', $q->createNamedParameter((float)$s['difficulty'], IQueryBuilder::PARAM_FLOAT))
+				->set('stability', $q->createNamedParameter((float)$s['stability'], IQueryBuilder::PARAM_STR))
+				->set('difficulty', $q->createNamedParameter((float)$s['difficulty'], IQueryBuilder::PARAM_STR))
 				->set('reps', $q->createNamedParameter((int)$s['reps'], IQueryBuilder::PARAM_INT))
 				->set('lapses', $q->createNamedParameter((int)$s['lapses'], IQueryBuilder::PARAM_INT))
 				->set('phase', $q->createNamedParameter((int)$s['phase'], IQueryBuilder::PARAM_INT))
@@ -347,8 +347,8 @@ class Store {
 			->setValue('elapsed_ms', $q->createNamedParameter($elapsedMs, IQueryBuilder::PARAM_INT))
 			->setValue('prev_interval', $q->createNamedParameter($prevInterval, IQueryBuilder::PARAM_INT))
 			->setValue('next_interval', $q->createNamedParameter($nextInterval, IQueryBuilder::PARAM_INT))
-			->setValue('stability', $q->createNamedParameter($stability, IQueryBuilder::PARAM_FLOAT))
-			->setValue('difficulty', $q->createNamedParameter($difficulty, IQueryBuilder::PARAM_FLOAT))
+			->setValue('stability', $q->createNamedParameter($stability, IQueryBuilder::PARAM_STR))
+			->setValue('difficulty', $q->createNamedParameter($difficulty, IQueryBuilder::PARAM_STR))
 			->setValue('client_id', $q->createNamedParameter($clientId))
 			->setValue('reviewed_at', $q->createNamedParameter($reviewedAt, IQueryBuilder::PARAM_INT));
 		$q->executeStatement();
@@ -500,7 +500,7 @@ class Store {
 	public function learnerCount(int $deckId, int $fromTs): int {
 		$q = $this->db->getQueryBuilder();
 		$q->selectAlias(
-			$q->createFunction('COUNT(DISTINCT ' . $q->quoteColumnName('r.uid') . ')'),
+			$q->createFunction('COUNT(DISTINCT r.uid)'),
 			'n'
 		)->from('recall_reviews', 'r')
 			->where($q->expr()->eq('r.deck_id', $q->createNamedParameter($deckId, IQueryBuilder::PARAM_INT)))

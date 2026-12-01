@@ -8,7 +8,7 @@
 /** @var string $requestToken CSRF token (empty for guest)            */
 /** @var string $userId       UID of the logged-in user               */
 /** @var string $lang         'en' | 'de' | 'it'                       */
-/** @var string $theme        Nextcloud user theme (light/dark/…)     */
+/** @var string $rcTheme      Nextcloud user theme (light/dark/…)     */
 $rc_apiBase = (string)($apiBase ?? '');
 if ($rc_apiBase !== '' && substr($rc_apiBase, -1) !== '/') {
 	$rc_apiBase .= '/';
@@ -16,7 +16,7 @@ if ($rc_apiBase !== '' && substr($rc_apiBase, -1) !== '/') {
 $rc_requestToken = (string)($requestToken ?? '');
 $rc_userId = (string)($userId ?? '');
 $rc_lang = (string)($lang ?? 'de');
-$rc_theme = (string)($theme ?? '');
+$rc_theme = (string)($rcTheme ?? "");
 
 /* Nextcloud webroot ("" or "/nextcloud"), used by the OC.getRootPath fallback. */
 $rc_rootPath = \OC::$WEBROOT;

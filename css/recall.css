@@ -2300,3 +2300,6 @@ kbd {
 .rc-toast--error .rc-toast__icon { color: var(--rc-again); }
 .rc-toast--warn .rc-toast__icon { color: var(--rc-hard); }
 .rc-toast--info .rc-toast__icon { color: var(--rc-easy); }
+
+/* `hidden` must always win over component display rules */
+.rc-root [hidden], .rc-boot[hidden] { display: none !important; }

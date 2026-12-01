@@ -8,6 +8,8 @@
 
 - Fix: route review, parsing `/api/decks`, checkbox CSS, `ReminderJob` nel fuso utente, `QuizPaper` rispetta `answers`. Verifica visiva con API finta (mazzi, mazzo, review, stats, impostazioni).
 
+- Bug trovati col test su NC reale e corretti: pagina principale 500 (`$theme` riservato nei template), `PARAM_FLOAT` inesistente (review 500), `quoteColumnName` (stats mazzo 500), chip Offline sempre visibile.
+
 ## Da fare
-- Smoke test autenticato in browser (login utente): liste, review, stats, import, impostazioni.
+- Smoke test su live da loggato (stesso test già superato su NC 35 locale: pagina, mazzi, carte, review con idempotenza, cram, stats, quiz, condivisioni, impostazioni).
 - Screenshot, pubblicazione App Store Nextcloud, release GitHub.
