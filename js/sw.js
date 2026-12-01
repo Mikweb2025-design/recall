@@ -4,7 +4,7 @@
  */
 'use strict';
 
-var VERSION = 'v7';
+var VERSION = 'v8';
 var SHELL_CACHE = 'recall-shell-' + VERSION;
 var ASSET_CACHE = 'recall-assets-' + VERSION;
 var API_CACHE = 'recall-api-' + VERSION;
@@ -121,7 +121,8 @@ self.addEventListener('fetch', function (event) {
     return;
   }
 
-  /* App assets: stale-while-revalidate. */
+  /* App assets: the browser loads them itself while online (versioned URLs); cache only answers offline. */
+  if (isAppAsset(url) && self.navigator && self.navigator.onLine !== false) { return; }
   if (isAppAsset(url)) {
     event.respondWith(
       caches.open(ASSET_CACHE).then(function (cache) {

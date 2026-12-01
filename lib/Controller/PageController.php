@@ -126,6 +126,10 @@ class PageController extends Controller {
 		if ($file === 'sw.js') {
 			$response->addHeader('Cache-Control', 'no-cache');
 			$response->addHeader('Service-Worker-Allowed', $this->url->linkToRoute('recall.page.index'));
+			/* The worker inherits this CSP: Nextcloud's default (default-src 'none') would block every fetch inside it. */
+			$csp = new \OCP\AppFramework\Http\EmptyContentSecurityPolicy();
+			$csp->addAllowedConnectDomain("'self'");
+			$response->setContentSecurityPolicy($csp);
 		}
 		return $response;
 	}
