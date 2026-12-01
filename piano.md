@@ -6,8 +6,8 @@
 - Compatibile NC 35 (IURLGenerator, IAppManager). Test: 32 test / 101 assert. `bin/pack.sh` = lint + test + tarball.
 - Deploy su live.mikweb.eu (NC 35.0.3 AIO): app abilitata, asset serviti (200), migrazione ok.
 
+- Fix: route review, parsing `/api/decks`, checkbox CSS, `ReminderJob` nel fuso utente, `QuizPaper` rispetta `answers`. Verifica visiva con API finta (mazzi, mazzo, review, stats, impostazioni).
+
 ## Da fare
 - Smoke test autenticato in browser (login utente): liste, review, stats, import, impostazioni.
-- Fix minori dell'audit: race `viewDeck`, 409 su `purge`/`duplicate_card`, `ReminderJob` fuso orario, paginazione `Store::cards`, `QuizPaper` rispetta `answers`.
-- Verifica visiva CSS (alcune classi BEM nuove potrebbero non avere stile).
 - Screenshot, pubblicazione App Store Nextcloud, release GitHub.

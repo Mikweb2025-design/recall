@@ -26,6 +26,7 @@ class ReminderJob extends TimedJob {
 		private IUserManager $users,
 		private IGroupManager $groups,
 		private INotificationManager $notifications,
+		private \OCP\IConfig $config,
 	) {
 		parent::__construct($time);
 		$this->setInterval(3600);
@@ -33,7 +34,6 @@ class ReminderJob extends TimedJob {
 	}
 
 	protected function run($argument): void {
-		$hour = (int)gmdate('G');
 		$now = $this->time->getTime();
 		$today = strtotime('today 00:00:00');
 		foreach ($this->store->allSettings() as $uid => $settings) {
@@ -41,6 +41,12 @@ class ReminderJob extends TimedJob {
 				continue;
 			}
 			$at = (string)($settings['reminderTime'] ?? '16:00');
+			$tz = (string)($this->config->getUserValue($uid, 'core', 'timezone', '') ?: date_default_timezone_get());
+			try {
+				$hour = (int)(new \DateTimeImmutable('now', new \DateTimeZone($tz)))->format('G');
+			} catch (\Throwable $e) {
+				$hour = (int)gmdate('G');
+			}
 			if ((int)substr($at, 0, 2) !== $hour) {
 				continue;
 			}

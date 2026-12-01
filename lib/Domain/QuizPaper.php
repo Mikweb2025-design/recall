@@ -105,7 +105,7 @@ class QuizPaper {
 			$front = nl2br(htmlspecialchars($card['front'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'), false);
 			$back = nl2br(htmlspecialchars($card['back'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'), false);
 			$questions .= '<li class="q"><span class="num">' . $n . '.</span><div class="text">' . $front . '</div></li>' . "\n";
-			$answers .= '<li class="a"><span class="num">' . $n . '.</span><div class="text">' . $back . '</div></li>' . "\n";
+			if ($this->options['answers']) $answers .= '<li class="a"><span class="num">' . $n . '.</span><div class="text">' . $back . '</div></li>' . "\n";
 		}
 
 		return '<!DOCTYPE html>' . "\n"

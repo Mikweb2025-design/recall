@@ -1406,7 +1406,8 @@
 		}) + '<div id="rc-review-pick">' + RC.ui.deckSkeleton(3) + '</div>');
 		var decks;
 		try {
-			decks = await RC.api.get('/api/decks');
+			var dd = await RC.api.get('/api/decks');
+			decks = Array.isArray(dd) ? dd : Array.isArray(dd && dd.decks) ? dd.decks : [];
 		} catch (err) {
 			viewFailure(main, err, function () { onRoute(); });
 			return;
@@ -1449,7 +1450,7 @@
 
 	function viewReview(main, route, params) {
 		main.removeAttribute('aria-busy');
-		var token = params && params[1] ? String(params[1]) : '';
+		var token = params && params[2] ? String(params[2]) : '';
 		if (token === 'all' || token === '') {
 			return reviewPicker(main);
 		}
@@ -1641,7 +1642,7 @@
 		var decks = [];
 		try {
 			var data = await RC.api.get('/api/decks');
-			decks = Array.isArray(data) ? data : [];
+			decks = Array.isArray(data) ? data : Array.isArray(data && data.decks) ? data.decks : [];
 		} catch (err) {
 			decks = [];
 		}

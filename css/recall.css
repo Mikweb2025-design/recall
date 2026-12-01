@@ -852,7 +852,6 @@ body[data-theme-dark] .rc-hero {
 .rc-range-wrap { display: flex; align-items: center; gap: 10px; flex: none; }
 .rc-range { width: 190px; accent-color: var(--rc-accent); }
 .rc-range-out { min-width: 40px; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
-.rc-check { width: 18px; height: 18px; accent-color: var(--rc-accent); }
 .rc-row { display: flex; align-items: center; gap: 10px; }
 
 /* ---------------------------------------------------------------- session */
