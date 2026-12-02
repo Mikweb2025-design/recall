@@ -17,13 +17,16 @@ use OCP\IRequest;
 class LiveController extends Controller {
 	use ApiTrait;
 
-	public function __construct(IRequest $request, private Live $live) {
+	public function __construct(IRequest $request, private Live $live, private \OCA\Recall\Service\Roles $roles) {
 		parent::__construct(Application::APP_ID, $request);
 	}
 
 	#[NoAdminRequired]
 	public function create(): JSONResponse {
-		return $this->respond(fn (): array => $this->live->create($this->request->getParams()), 201);
+		return $this->respond(function (): array {
+			$this->roles->require('liveHost');
+			return $this->live->create($this->request->getParams());
+		}, 201);
 	}
 
 	#[NoAdminRequired]

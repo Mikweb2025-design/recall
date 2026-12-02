@@ -37,6 +37,8 @@
 		'titles.classes': ['Classes', 'Klassen', 'Classi'],
 		'titles.live': ['Live quiz', 'Live-Quiz', 'Quiz dal vivo'],
 		'titles.search': ['Search', 'Suche', 'Cerca'],
+		'nav.admin': ['Administration', 'Verwaltung', 'Amministrazione'],
+		'titles.admin': ['Administration', 'Verwaltung', 'Amministrazione'],
 		'nav.play': ['Play', 'Spielen', 'Gioca'],
 		'titles.play': ['Play', 'Spielen', 'Gioca'],
 		'titles.achievements': ['Achievements', 'Erfolge', 'Traguardi'],

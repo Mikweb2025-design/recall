@@ -19,13 +19,16 @@ use OCP\IRequest;
 class QuizController extends Controller {
 	use ApiTrait;
 
-	public function __construct(IRequest $request, private Quiz $quiz) {
+	public function __construct(IRequest $request, private Quiz $quiz, private \OCA\Recall\Service\Roles $roles) {
 		parent::__construct(Application::APP_ID, $request);
 	}
 
 	#[NoAdminRequired]
 	public function build(int $id): JSONResponse {
-		return $this->respond(fn (): array => $this->quiz->build($id, $this->request->getParams()));
+		return $this->respond(function () use ($id): array {
+			$this->roles->require('printQuiz');
+			return $this->quiz->build($id, $this->request->getParams());
+		});
 	}
 
 	/** Printable sheet. Opened in a new tab by the frontend. */
@@ -33,6 +36,7 @@ class QuizController extends Controller {
 	#[NoCSRFRequired]
 	public function print(int $id): DataDisplayResponse|JSONResponse {
 		try {
+			$this->roles->require('printQuiz');
 			$options = $this->request->getParams();
 			$options['answers'] = !isset($options['answers']) || $options['answers'] === '1' || $options['answers'] === 'true';
 			$quiz = $this->quiz->build($id, $options);

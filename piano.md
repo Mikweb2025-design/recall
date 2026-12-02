@@ -18,6 +18,8 @@
 
 - v0.5–0.6: pagina standalone (funziona su iPhone), CSP del service worker corretta, ripasso misto di tutti i mazzi, ricerca globale, carta del giorno, inserimento rapido, tema chiaro/scuro, scorciatoie, grafica aurora/vetro.
 
+- v0.7.0: ruoli gestiti dall'admin (gruppi/utenti insegnanti, permessi studenti), controlli lato server, cockpit insegnante, statistiche di classe con carte difficili.
+
 ## Da fare
 - Smoke test su live da loggato (stesso test già superato su NC 35 locale: pagina, mazzi, carte, review con idempotenza, cram, stats, quiz, condivisioni, impostazioni).
 - Screenshot, pubblicazione App Store Nextcloud, release GitHub.

@@ -17,13 +17,14 @@ use OCP\IRequest;
 class ImportController extends Controller {
 	use ApiTrait;
 
-	public function __construct(IRequest $request, private Imports $imports) {
+	public function __construct(IRequest $request, private Imports $imports, private \OCA\Recall\Service\Roles $roles) {
 		parent::__construct(Application::APP_ID, $request);
 	}
 
 	#[NoAdminRequired]
 	public function csv(?int $deckId = null): JSONResponse {
 		return $this->respond(function () use ($deckId): array {
+			$this->roles->require('import');
 			$params = $this->request->getParams();
 			$mapping = $this->imports->parseMapping($params['mapping'] ?? null);
 			return $this->imports->csv(
@@ -40,6 +41,7 @@ class ImportController extends Controller {
 	#[NoAdminRequired]
 	public function anki(?int $deckId = null): JSONResponse {
 		return $this->respond(function () use ($deckId): array {
+			$this->roles->require('import');
 			$params = $this->request->getParams();
 			return $this->imports->anki(
 				$deckId,

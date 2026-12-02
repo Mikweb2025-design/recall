@@ -110,6 +110,45 @@ class Store {
 		return $out;
 	}
 
+	/** Cards answered "again" most often in these decks since $since (teacher view). */
+	public function hardCards(array $deckIds, int $since, int $limit = 8): array {
+		if ($deckIds === []) {
+			return [];
+		}
+		$q = $this->db->getQueryBuilder();
+		$q->select('r.card_id')
+			->selectAlias($q->createFunction('SUM(CASE WHEN r.rating = 1 THEN 1 ELSE 0 END)'), 'again')
+			->selectAlias($q->createFunction('COUNT(*)'), 'total')
+			->selectAlias($q->createFunction('COUNT(DISTINCT r.uid)'), 'learners')
+			->from('recall_reviews', 'r')
+			->where($q->expr()->in('r.deck_id', $q->createNamedParameter($deckIds, IQueryBuilder::PARAM_INT_ARRAY)))
+			->andWhere($q->expr()->gte('r.reviewed_at', $q->createNamedParameter($since, IQueryBuilder::PARAM_INT)))
+			->groupBy('r.card_id')
+			->orderBy('again', 'DESC')
+			->setMaxResults(max(1, min(30, $limit * 3)));
+		$res = $q->executeQuery();
+		$rows = [];
+		while ($r = $res->fetch()) {
+			if ((int)$r['again'] > 0) {
+				$rows[(int)$r['card_id']] = ['again' => (int)$r['again'], 'total' => (int)$r['total'], 'learners' => (int)$r['learners']];
+			}
+		}
+		$res->closeCursor();
+		if ($rows === []) {
+			return [];
+		}
+		$cards = $this->cardsByIds(array_keys($rows));
+		$out = [];
+		foreach ($rows as $id => $r) {
+			if (!isset($cards[$id])) {
+				continue;
+			}
+			$out[] = $r + ['cardId' => $id, 'deckId' => (int)$cards[$id]['deck_id'], 'front' => mb_substr((string)$cards[$id]['front'], 0, 140), 'back' => mb_substr((string)$cards[$id]['back'], 0, 140)];
+		}
+		usort($out, static fn ($a, $b) => [$b['again'] / max(1, $b['total']), $b['again']] <=> [$a['again'] / max(1, $a['total']), $a['again']]);
+		return array_slice($out, 0, $limit);
+	}
+
 	public function classRow(int $id): ?array {
 		$q = $this->db->getQueryBuilder();
 		$q->select('*')->from('recall_classes')

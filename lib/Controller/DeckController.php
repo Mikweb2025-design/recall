@@ -17,7 +17,7 @@ use OCP\IRequest;
 class DeckController extends Controller {
 	use ApiTrait;
 
-	public function __construct(IRequest $request, private Decks $decks) {
+	public function __construct(IRequest $request, private Decks $decks, private \OCA\Recall\Service\Roles $roles) {
 		parent::__construct(Application::APP_ID, $request);
 	}
 
@@ -33,7 +33,10 @@ class DeckController extends Controller {
 
 	#[NoAdminRequired]
 	public function create(): JSONResponse {
-		return $this->respond(fn (): array => $this->decks->create($this->request->getParams()), 201);
+		return $this->respond(function (): array {
+			$this->roles->require('createDecks');
+			return $this->decks->create($this->request->getParams());
+		}, 201);
 	}
 
 	#[NoAdminRequired]

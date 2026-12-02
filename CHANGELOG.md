@@ -4,6 +4,15 @@ All notable changes to this project will be documented in this file.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.7.0]
+
+### Added
+- Roles managed by the Nextcloud admin (Recall → Verwaltung): teacher groups, individual teachers, admins as teachers, student groups, and student permissions (create decks, import, share, mini-games, host live quiz, print quiz). Optional "open" mode where users pick their role.
+- Server-side enforcement of all permissions (403 for forbidden actions); menus and buttons follow the role.
+- Teacher cockpit on the home screen (classes, students, active this week, reviews, goal per class, quick actions).
+- Class statistics for teachers: every student with weekly XP, reviews and accuracy, plus the hardest cards of the last 14 days.
+- Link from the Nextcloud admin settings to the Recall administration page.
+
 ## [0.6.1]
 
 ### Fixed

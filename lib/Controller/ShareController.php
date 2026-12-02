@@ -24,6 +24,7 @@ class ShareController extends Controller {
 		private Decks $decks,
 		private IUserManager $users,
 		private IGroupManager $groups,
+		private \OCA\Recall\Service\Roles $roles,
 	) {
 		parent::__construct(Application::APP_ID, $request);
 	}
@@ -36,12 +37,15 @@ class ShareController extends Controller {
 	#[NoAdminRequired]
 	public function create(int $id): JSONResponse {
 		$params = $this->request->getParams();
-		return $this->respond(fn (): array => $this->decks->addShare(
-			$id,
-			(string)($params['kind'] ?? ''),
-			(string)($params['target'] ?? ''),
-			(string)($params['role'] ?? 'learn')
-		), 201);
+		return $this->respond(function () use ($id, $params): array {
+			$this->roles->require('share');
+			return $this->decks->addShare(
+				$id,
+				(string)($params['kind'] ?? ''),
+				(string)($params['target'] ?? ''),
+				(string)($params['role'] ?? 'learn')
+			);
+		}, 201);
 	}
 
 	#[NoAdminRequired]

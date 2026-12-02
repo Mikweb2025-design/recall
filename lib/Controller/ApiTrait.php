@@ -21,7 +21,7 @@ trait ApiTrait {
 			return new JSONResponse($data ?? ['ok' => true], $status);
 		} catch (\RuntimeException $e) {
 			$code = match ($e->getMessage()) {
-				'forbidden' => Http::STATUS_FORBIDDEN,
+				'forbidden', 'forbidden_role' => Http::STATUS_FORBIDDEN,
 				'not_found' => Http::STATUS_NOT_FOUND,
 				'already_answered', 'already_started' => Http::STATUS_CONFLICT,
 				'empty_card', 'invalid_share', 'duplicate_card' => Http::STATUS_BAD_REQUEST,

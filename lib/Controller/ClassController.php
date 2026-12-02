@@ -33,6 +33,7 @@ class ClassController extends Controller {
 		private Decks $decks,
 		private IGroupManager $groups,
 		private IUserManager $users,
+		private \OCA\Recall\Service\Roles $roles,
 	) {
 		parent::__construct(Application::APP_ID, $request);
 	}
@@ -40,6 +41,7 @@ class ClassController extends Controller {
 	#[NoAdminRequired]
 	public function list(): JSONResponse {
 		return $this->respond(function (): array {
+			$this->roles->require('classes');
 			$out = [];
 			foreach ($this->store->classesOf($this->access->uid()) as $row) {
 				$out[] = $this->summary($row);
@@ -50,12 +52,16 @@ class ClassController extends Controller {
 
 	#[NoAdminRequired]
 	public function get(int $id): JSONResponse {
-		return $this->respond(fn (): array => $this->full($this->mine($id)));
+		return $this->respond(function () use ($id): array {
+			$this->roles->require('classes');
+			return $this->full($this->mine($id));
+		});
 	}
 
 	#[NoAdminRequired]
 	public function create(): JSONResponse {
 		return $this->respond(function (): array {
+			$this->roles->require('classes');
 			$id = $this->store->saveClass(null, $this->access->uid(), $this->clean($this->request->getParams(), null));
 			return $this->full($this->mine($id));
 		}, 201);
@@ -64,6 +70,7 @@ class ClassController extends Controller {
 	#[NoAdminRequired]
 	public function update(int $id): JSONResponse {
 		return $this->respond(function () use ($id): array {
+			$this->roles->require('classes');
 			$row = $this->mine($id);
 			$data = $this->clean($this->request->getParams(), $row);
 			$this->store->saveClass($id, $this->access->uid(), $data);
@@ -79,6 +86,7 @@ class ClassController extends Controller {
 	#[NoAdminRequired]
 	public function delete(int $id): JSONResponse {
 		return $this->respond(function () use ($id): array {
+			$this->roles->require('classes');
 			$this->mine($id);
 			$this->store->deleteClass($id);
 			return ['ok' => true];
@@ -169,10 +177,14 @@ class ClassController extends Controller {
 					'reviews' => $r['reviews'],
 					'me' => $r['uid'] === $me,
 				];
+				if ($isTeacher) {
+					$entry['correct'] = $r['correct'];
+					$entry['accuracy'] = $r['reviews'] > 0 ? round($r['correct'] / $r['reviews'], 3) : null;
+				}
 				if ($entry['me']) {
 					$mine = $entry;
 				}
-				if ($i < 15) {
+				if ($i < 15 || $isTeacher) {
 					$out[] = $entry;
 				}
 			}
@@ -186,6 +198,7 @@ class ClassController extends Controller {
 				'totals' => $totals,
 				'rows' => ($s['board'] || $isTeacher) ? $out : [],
 				'me' => $mine,
+				'hardCards' => $isTeacher ? $this->store->hardCards($deckIds, time() - 14 * 86400, 8) : [],
 			];
 		});
 	}
@@ -229,6 +242,7 @@ class ClassController extends Controller {
 	#[NoAdminRequired]
 	public function assign(int $id): JSONResponse {
 		return $this->respond(function () use ($id): array {
+			$this->roles->require('classes');
 			$row = $this->mine($id);
 			$p = $this->request->getParams();
 			$deckId = (int)($p['deckId'] ?? 0);
@@ -250,6 +264,7 @@ class ClassController extends Controller {
 	#[NoAdminRequired]
 	public function unassign(int $id): JSONResponse {
 		return $this->respond(function () use ($id): array {
+			$this->roles->require('classes');
 			$this->mine($id);
 			$deckId = (int)($this->request->getParam('deckId') ?? 0);
 			if (!$this->access->isOwner($deckId)) {

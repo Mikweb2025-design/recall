@@ -128,3 +128,62 @@ a.rc-chipx:hover { background: color-mix(in srgb, var(--fun-b, #7c3aed) 14%, var
 .rc-myclass__ico { font-size: 34px; }
 .rc-myclass__txt { display: grid; gap: 3px; flex: 1; min-width: 0; }
 .rc-myclass__txt small { color: var(--rc-muted); font-size: 12px; }
+
+/* ---- roles: hide what the school turned off (the server enforces it too) ---- */
+html[data-rc-can-createdecks="0"] a[href="#/deck/new"],
+html[data-rc-can-createdecks="0"] .rc-tpl button,
+html[data-rc-can-share="0"] [data-act="share"],
+html[data-rc-can-printquiz="0"] a[href$="/quiz"],
+html[data-rc-can-classes="0"] a[href$="/class"],
+html[data-rc-can-classes="0"] .rc-forclass a[href="#/classes"],
+html[data-rc-can-games="0"] .rc-btn--fun,
+html[data-rc-can-import="0"] a[href="#/import"] { display: none !important; }
+#rc-root [data-nav][hidden] { display: none !important; }
+
+/* ---- admin page ---- */
+.rc-adm { display: grid; gap: 18px; }
+.rc-grouplist { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; margin: 8px 0 18px; }
+.rc-groupitem { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--rc-line); background: var(--rc-bg-soft); cursor: pointer; }
+.rc-groupitem:has(input:checked) { border-color: var(--fun-a, #14b8a6); background: color-mix(in srgb, var(--fun-a, #14b8a6) 14%, var(--rc-bg)); }
+.rc-groupitem span { display: grid; }
+.rc-groupitem small { color: var(--rc-muted); font-size: 12px; }
+.rc-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 12px; }
+.rc-userchip button { border: 0; background: transparent; color: inherit; font-weight: 800; cursor: pointer; padding: 0 2px; }
+.rc-usersearch { position: relative; margin-bottom: 12px; max-width: 460px; }
+.rc-tresults { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.rc-switch { display: flex; align-items: center; gap: 12px; padding: 8px 0; cursor: pointer; font-size: 15px; }
+.rc-switch input { position: absolute; opacity: 0; pointer-events: none; }
+.rc-switch i { position: relative; flex: none; width: 46px; height: 26px; border-radius: 99px; background: color-mix(in srgb, var(--rc-text) 20%, transparent); transition: background .2s; }
+.rc-switch i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .2s cubic-bezier(.2, 1.4, .4, 1); box-shadow: 0 2px 6px rgba(0, 0, 0, .25); }
+.rc-switch input:checked + i { background: linear-gradient(135deg, #14b8a6, #7c3aed); }
+.rc-switch input:checked + i::after { transform: translateX(20px); }
+.rc-switch input:focus-visible + i { outline: 2px solid var(--rc-accent); outline-offset: 2px; }
+
+/* ---- teacher cockpit & class statistics ---- */
+.rc-cockpit { margin: 0 0 22px; padding: 20px 22px; border-radius: 24px; background: color-mix(in srgb, var(--rc-bg) 82%, transparent); border: 1px solid var(--rc-line); }
+.rc-cockpit__head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.rc-cockpit__head .rc-h2 { margin: 0; }
+.rc-cockpit__actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.rc-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 14px 0; }
+.rc-kpi { display: grid; gap: 2px; padding: 14px 16px; border-radius: 18px; background: var(--rc-bg-soft); }
+.rc-kpi span { font-size: 22px; }
+.rc-kpi b { font-size: 28px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.rc-kpi small { color: var(--rc-muted); font-size: 12.5px; }
+.rc-cockpit__classes { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.rc-cockpit__class { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 16px; text-decoration: none; color: inherit; background: var(--rc-bg-soft); border-left: 5px solid var(--cc); transition: transform .2s; }
+.rc-cockpit__class:hover { transform: translateY(-2px); }
+.rc-cockpit__ico { font-size: 28px; }
+.rc-cockpit__txt { display: grid; gap: 3px; flex: 1; min-width: 0; }
+.rc-cockpit__txt small { color: var(--rc-muted); font-size: 12px; }
+.rc-tablewrap { overflow-x: auto; margin: 8px 0 16px; }
+.rc-stattable { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.rc-stattable th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--rc-muted); padding: 8px 10px; border-bottom: 1px solid var(--rc-line); }
+.rc-stattable td { padding: 9px 10px; border-bottom: 1px solid var(--rc-line); }
+.rc-stattable tr.is-low td:last-child { color: #e11d48; font-weight: 800; }
+.rc-stattable tr.is-idle td { color: var(--rc-muted); }
+.rc-h3 { font-size: 16px; margin: 10px 0 8px; }
+.rc-hardlist { margin: 0; padding-left: 22px; display: grid; gap: 8px; }
+.rc-hardlist a { display: grid; gap: 2px; padding: 8px 12px; border-radius: 12px; background: var(--rc-bg-soft); text-decoration: none; color: inherit; }
+.rc-hardlist span { color: var(--rc-muted); font-size: 13px; }
+.rc-hardlist small { color: #e11d48; font-size: 12px; font-weight: 700; }
+html[data-rc-can-createdecks="0"] .rc-forclass { display: none !important; }

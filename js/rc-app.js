@@ -90,6 +90,7 @@
 			'<nav class="rc-nav rc-nav--secondary" aria-label="' + esc(t('nav.secondary')) + '">' +
 			navbarLink('app', '#/app', 'offline', 'nav.app') +
 			navbarLink('import', '#/import', 'upload', 'nav.import') +
+			navbarLink('admin', '#/admin', 'settings', 'nav.admin') +
 			'</nav>' +
 			'<div class="rc-sidebar__foot">' +
 			(RC.config.home ? '<a class="rc-nclink" href="' + esc(RC.config.home) + '">☁️ Nextcloud</a>' : '') +
@@ -130,6 +131,7 @@
 		try { if (RC.fun) { RC.fun.mountSidebar(); } } catch (e) { window.__rcErrors.push('sidebar: ' + e.message); }
 		try { if (RC.pwa) { RC.pwa.mountBanner(); } } catch (e) { window.__rcErrors.push('pwa: ' + e.message); }
 		try { if (RC.extras) { RC.extras.mountTools(); } } catch (e) { window.__rcErrors.push('tools: ' + e.message); }
+		try { if (RC.roles) { RC.roles.apply(); RC.roles.load(); } } catch (e) { window.__rcErrors.push('roles: ' + e.message); }
 		var skip = root.querySelector('[data-skip]');
 		if (skip) {
 			skip.addEventListener('click', function (ev) {
@@ -205,6 +207,7 @@
 				if (ctx.alive()) {
 					RC.fun.decorateHome(main).then(function () {
 						if (ctx.alive() && RC.classes) { RC.classes.decorateHome(main); }
+						if (ctx.alive() && RC.roles) { RC.roles.cockpit(main); }
 						if (ctx.alive() && RC.extras) { window.setTimeout(function () { if (ctx.alive()) { RC.extras.cardOfDay(main); } }, 600); }
 					});
 				}
@@ -215,27 +218,28 @@
 
 	var ROUTES = [
 		{ re: /^\/$/, view: viewDecksFun, nav: 'decks', title: 'titles.decks' },
-		{ re: /^\/play$/, view: function (m, r, p, c) { return RC.games ? RC.games.hub(m, r, p, c) : viewNotFound(m, r, p, c); }, nav: 'play', title: 'titles.play' },
-		{ re: /^\/play\/(memory|lightning|boss)\/(\d+)$/, view: function (m, r, p, c) { return RC.games ? RC.games.play(m, r, p, c) : viewNotFound(m, r, p, c); }, nav: 'play', title: 'titles.play' },
+		{ re: /^\/play$/, view: (RC.roles ? RC.roles.guard('games', function (m, r, p, c) { return RC.games ? RC.games.hub(m, r, p, c) : viewNotFound(m, r, p, c); }) : function (m, r, p, c) { return RC.games ? RC.games.hub(m, r, p, c) : viewNotFound(m, r, p, c); }), nav: 'play', title: 'titles.play' },
+		{ re: /^\/play\/(memory|lightning|boss)\/(\d+)$/, view: (RC.roles ? RC.roles.guard('games', function (m, r, p, c) { return RC.games ? RC.games.play(m, r, p, c) : viewNotFound(m, r, p, c); }) : function (m, r, p, c) { return RC.games ? RC.games.play(m, r, p, c) : viewNotFound(m, r, p, c); }), nav: 'play', title: 'titles.play' },
 		{ re: /^\/achievements$/, view: function (m) { return RC.fun ? RC.fun.viewAchievements(m) : null; }, nav: 'achievements', title: 'titles.achievements' },
-		{ re: /^\/deck\/new$/, view: viewDeckForm, nav: 'decks', title: 'titles.deckNew' },
+		{ re: /^\/deck\/new$/, view: (RC.roles ? RC.roles.guard('createDecks', viewDeckForm) : viewDeckForm), nav: 'decks', title: 'titles.deckNew' },
 		{ re: /^\/deck\/(\d+)$/, view: viewDeck, nav: 'decks', title: 'titles.deck' },
 		{ re: /^\/deck\/(\d+)\/edit$/, view: viewCards, nav: 'decks', title: 'titles.cards' },
 		{ re: /^\/deck\/(\d+)\/meta$/, view: viewDeckForm, nav: 'decks', title: 'titles.deckEdit' },
 		{ re: /^\/deck\/(\d+)\/class$/, view: viewClass, nav: 'decks', title: 'titles.class' },
 		{ re: /^\/deck\/(\d+)\/quiz$/, view: viewQuiz, nav: 'decks', title: 'titles.quiz' },
 		{ re: /^\/review(\/(\d+|all))?(\/done)?$/, view: viewReview, nav: 'review', title: 'titles.review' },
+		{ re: /^\/admin$/, view: function (m, r, p, c) { return RC.roles ? RC.roles.guard('admin', RC.roles.admin)(m, r, p, c) : viewNotFound(m, r, p, c); }, nav: 'admin', title: 'titles.admin' },
 		{ re: /^\/search$/, view: function (m, r, p, c) { return RC.extras ? RC.extras.search(m, r, p, c) : viewNotFound(m, r, p, c); }, nav: 'search', title: 'titles.search' },
-		{ re: /^\/library$/, view: function (m, r, p, c) { return RC.classes ? RC.classes.library(m, r, p, c) : viewNotFound(m, r, p, c); }, nav: 'library', title: 'titles.library' },
+		{ re: /^\/library$/, view: (RC.roles ? RC.roles.guard('createDecks', function (m, r, p, c) { return RC.classes ? RC.classes.library(m, r, p, c) : viewNotFound(m, r, p, c); }) : function (m, r, p, c) { return RC.classes ? RC.classes.library(m, r, p, c) : viewNotFound(m, r, p, c); }), nav: 'library', title: 'titles.library' },
 		{ re: /^\/myclass\/(\d+)$/, view: function (m, r, p, c) { return RC.classes ? RC.classes.myclass(m, r, p, c) : viewNotFound(m, r, p, c); }, nav: 'decks', title: 'titles.classes' },
 		{ re: /^\/live$/, view: function (m, r, p, c) { return RC.live ? RC.live.joinView(m, r, p, c) : viewNotFound(m, r, p, c); }, nav: 'play', title: 'titles.live' },
 		{ re: /^\/live\/(\d{6})$/, view: function (m, r, p, c) { return RC.live ? RC.live.joinView(m, r, p, c) : viewNotFound(m, r, p, c); }, nav: 'play', title: 'titles.live' },
 		{ re: /^\/live\/host\/(\d{6})$/, view: function (m, r, p, c) { return RC.live ? RC.live.hostView(m, r, p, c) : viewNotFound(m, r, p, c); }, nav: 'play', title: 'titles.live' },
-		{ re: /^\/classes$/, view: function (m, r, p, c) { return RC.classes ? RC.classes.list(m, r, p, c) : viewNotFound(m, r, p, c); }, nav: 'classes', title: 'titles.classes' },
-		{ re: /^\/classes\/(new|\d+)$/, view: function (m, r, p, c) { return RC.classes ? RC.classes.page(m, r, p, c) : viewNotFound(m, r, p, c); }, nav: 'classes', title: 'titles.classes' },
+		{ re: /^\/classes$/, view: (RC.roles ? RC.roles.guard('classes', function (m, r, p, c) { return RC.classes ? RC.classes.list(m, r, p, c) : viewNotFound(m, r, p, c); }) : function (m, r, p, c) { return RC.classes ? RC.classes.list(m, r, p, c) : viewNotFound(m, r, p, c); }), nav: 'classes', title: 'titles.classes' },
+		{ re: /^\/classes\/(new|\d+)$/, view: (RC.roles ? RC.roles.guard('classes', function (m, r, p, c) { return RC.classes ? RC.classes.page(m, r, p, c) : viewNotFound(m, r, p, c); }) : function (m, r, p, c) { return RC.classes ? RC.classes.page(m, r, p, c) : viewNotFound(m, r, p, c); }), nav: 'classes', title: 'titles.classes' },
 		{ re: /^\/app$/, view: function (m, r, p, c) { return RC.pwa ? RC.pwa.view(m, r, p, c) : viewNotFound(m, r, p, c); }, nav: 'app', title: 'titles.app' },
 		{ re: /^\/stats$/, view: viewStats, nav: 'stats', title: 'titles.stats' },
-		{ re: /^\/import$/, view: viewImport, nav: 'import', title: 'titles.import' },
+		{ re: /^\/import$/, view: (RC.roles ? RC.roles.guard('import', viewImport) : viewImport), nav: 'import', title: 'titles.import' },
 		{ re: /^\/settings$/, view: viewSettings, nav: 'settings', title: 'titles.settings' }
 	];
 

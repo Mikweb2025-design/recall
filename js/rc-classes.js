@@ -256,7 +256,12 @@
 		if (!isNew) {
 			renderPlan(m, cls); renderDecks(m, cls, allDecks);
 			var bh = m.querySelector('#rc-cboard');
-			if (bh) { bh.innerHTML = '<div class="rc-panel__head"><h2 class="rc-panel__title">🏆 ' + esc(ct('c.boardpanel')) + '</h2></div><div id="rc-cboard-in"></div>'; loadBoard(cls.id, bh.querySelector('#rc-cboard-in')); }
+			if (bh) {
+				bh.innerHTML = '<div class="rc-panel__head"><h2 class="rc-panel__title">🏆 ' + esc(ct('c.boardpanel')) + '</h2></div><div id="rc-cboard-in"></div>';
+				var statsHost = document.createElement('section'); statsHost.className = 'rc-panel rc-panel--glass rc-cstats';
+				bh.parentNode.insertBefore(statsHost, bh);
+				loadBoard(cls.id, bh.querySelector('#rc-cboard-in'), function (b) { if (RC.roles) { RC.roles.classStats(statsHost, b); } });
+			}
 			var ex = m.querySelector('#rc-cextra');
 			if (ex) {
 				if (RC.live && RC.live.classPanel) { RC.live.classPanel(ex, cls); } else { ex.remove(); }
@@ -512,7 +517,7 @@
 		var html = '<section class="rc-panel rc-panel--glass" id="rc-school-panel"><div class="rc-panel__head"><h2 class="rc-panel__title">🏫 ' + esc(ct('school')) + '</h2></div>' +
 			'<p class="rc-muted">' + esc(ct('school.hint')) + '</p>' +
 			'<div class="rc-form__grid">' +
-			field(ct('school.role'), 'rc-pf-role', '<select class="rc-select" id="rc-pf-role" name="role"><option value="student"' + (profile.role !== 'teacher' ? ' selected' : '') + '>🎒 ' + esc(ct('school.role.student')) + '</option><option value="teacher"' + (profile.role === 'teacher' ? ' selected' : '') + '>🧑‍🏫 ' + esc(ct('school.role.teacher')) + '</option></select>') +
+			(RC.roles && RC.roles.me() && RC.roles.me().mode === 'managed' ? '<div class="rc-field">' + RC.roles.roleNote() + '</div>' : field(ct('school.role'), 'rc-pf-role', '<select class="rc-select" id="rc-pf-role" name="role"><option value="student"' + (profile.role !== 'teacher' ? ' selected' : '') + '>🎒 ' + esc(ct('school.role.student')) + '</option><option value="teacher"' + (profile.role === 'teacher' ? ' selected' : '') + '>🧑‍🏫 ' + esc(ct('school.role.teacher')) + '</option></select>')) +
 			field(SC.st('state'), 'rc-pf-state', '<select class="rc-select" id="rc-pf-state" name="state">' + SC.stateOptions(profile.state) + '</select>') +
 			'</div>' + casc.html +
 			'<div class="rc-form__grid">' +

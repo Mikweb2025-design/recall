@@ -55,6 +55,11 @@ return [
 		['name' => 'class#assign', 'url' => '/api/classes/{id}/assign', 'verb' => 'POST', 'requirements' => ['id' => '\d+']],
 		['name' => 'class#unassign', 'url' => '/api/classes/{id}/unassign', 'verb' => 'POST', 'requirements' => ['id' => '\d+']],
 
+		['name' => 'admin#me', 'url' => '/api/me', 'verb' => 'GET'],
+		['name' => 'admin#get', 'url' => '/api/admin/roles', 'verb' => 'GET'],
+		['name' => 'admin#save', 'url' => '/api/admin/roles', 'verb' => 'POST'],
+		['name' => 'admin#users', 'url' => '/api/admin/users', 'verb' => 'GET'],
+
 		['name' => 'settings#get', 'url' => '/api/settings', 'verb' => 'GET'],
 		['name' => 'settings#save', 'url' => '/api/settings', 'verb' => 'POST'],
 		['name' => 'settings#export', 'url' => '/api/settings/export', 'verb' => 'GET'],
