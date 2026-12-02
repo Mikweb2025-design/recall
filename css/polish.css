@@ -145,3 +145,5 @@ kbd { display: inline-block; min-width: 1.6em; padding: 1px 6px; border-radius: 
 	body.rc-standalone::before, .rc-cotd__front::after { animation: none !important; }
 	.rc-cotd__in { transition: none; }
 }
+.rc-toast.is-bump { animation: rc-bump .35s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes rc-bump { 40% { transform: scale(1.06); } }

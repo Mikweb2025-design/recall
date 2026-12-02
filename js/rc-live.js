@@ -265,7 +265,7 @@
 		function renderPlayer(d, ph) {
 			var me = d.me || { joined: false };
 			if (!me.joined) {
-				if (d.state !== 'lobby') {
+				if (d.state === 'finished') {
 					root.innerHTML = '<div class="rc-lv-center rc-lv-error">' + mascot('sad', 110) + '<h2>' + esc(lt('already')) + '</h2><a class="rc-btn rc-btn--primary" href="#/">' + esc(lt('home')) + '</a></div>';
 					return;
 				}

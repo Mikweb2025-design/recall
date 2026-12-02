@@ -450,6 +450,13 @@
 	function toast(message, kind, opts) {
 		opts = opts || {};
 		var host = toastHost();
+		/* The same message twice: keep one and let it pulse instead of stacking copies. */
+		var same = Array.prototype.filter.call(host.querySelectorAll('.rc-toast:not(.is-leaving) .rc-toast__text'), function (p) { return p.textContent === String(message); })[0];
+		if (same) {
+			var box = same.parentNode;
+			box.classList.remove('is-bump'); void box.offsetWidth; box.classList.add('is-bump');
+			return box;
+		}
 		var tone = kind || 'info';
 		var timeout = opts.timeout === undefined ? (tone === 'error' ? 9000 : 5500) : opts.timeout;
 		var node = el('div', { className: 'rc-toast rc-toast--' + tone, role: 'status' });

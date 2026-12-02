@@ -118,9 +118,7 @@ class Live {
 		$total = count($this->questions($row));
 		switch ((string)$row['state']) {
 			case 'lobby':
-				if ($this->live->playerCount((int)$row['id']) < 1) {
-					throw new \RuntimeException('no_players');
-				}
+				/* Start even with nobody in the lobby: students can still join while it runs. */
 				$this->live->advance((int)$row['id'], 'lobby', 0, ['state' => 'question', 'q_started_at' => $now + LiveLogic::COUNTDOWN_MS]);
 				break;
 			case 'question':
@@ -155,7 +153,7 @@ class Live {
 		$settings = $this->settings($row);
 		$existing = $this->live->player($id, $uid);
 		if ($existing === null) {
-			if ((string)$row['state'] !== 'lobby') {
+			if ((string)$row['state'] === 'finished') {
 				throw new \RuntimeException('already_started');
 			}
 			$display = (string)($this->users->get($uid)?->getDisplayName() ?? $uid);
