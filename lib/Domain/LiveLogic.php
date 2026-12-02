@@ -30,26 +30,37 @@ final class LiveLogic {
 	 * @param array<int,array{id?:int|string,front:string,back:string}> $cards
 	 * @return array<int,array{id:int,q:string,options:string[],correct:int}>
 	 */
-	public static function buildQuestions(array $cards, int $n): array {
-		$pool = [];
-		$seen = [];
-		foreach ($cards as $c) {
-			$q = self::plain((string)($c['front'] ?? ''), 160);
-			$a = self::plain((string)($c['back'] ?? ''), 90);
-			$key = function_exists('mb_strtolower') ? mb_strtolower($a, 'UTF-8') : strtolower($a);
-			if ($q === '' || $a === '' || isset($seen[$key])) {
-				continue;
+	/**
+	 * Multiple-choice questions from $cards. Wrong options come from $distractors (defaults to $cards),
+	 * so a small selection still gets plausible options from the whole deck.
+	 */
+	public static function buildQuestions(array $cards, int $n, array $distractors = [], bool $ordered = false): array {
+		$norm = static function (array $list): array {
+			$pool = [];
+			$seen = [];
+			foreach ($list as $c) {
+				$q = self::plain((string)($c['front'] ?? ''), 160);
+				$a = self::plain((string)($c['back'] ?? ''), 90);
+				$key = function_exists('mb_strtolower') ? mb_strtolower($a, 'UTF-8') : strtolower($a);
+				if ($q === '' || $a === '' || isset($seen[$key])) {
+					continue;
+				}
+				$seen[$key] = true;
+				$pool[] = ['id' => (int)($c['id'] ?? 0), 'q' => $q, 'a' => $a];
 			}
-			$seen[$key] = true;
-			$pool[] = ['id' => (int)($c['id'] ?? 0), 'q' => $q, 'a' => $a];
-		}
-		if (count($pool) < self::MIN_CARDS) {
+			return $pool;
+		};
+		$pool = $norm($cards);
+		$wrong = $norm($distractors === [] ? $cards : array_merge($distractors, $cards));
+		if ($pool === [] || count($wrong) < self::MIN_CARDS) {
 			return [];
 		}
-		shuffle($pool);
+		if (!$ordered) {
+			shuffle($pool);
+		}
 		$out = [];
-		foreach (array_slice($pool, 0, max(1, $n)) as $i => $c) {
-			$others = array_values(array_filter($pool, static fn (array $x): bool => $x['a'] !== $c['a']));
+		foreach (array_slice($pool, 0, max(1, $n)) as $c) {
+			$others = array_values(array_filter($wrong, static fn (array $x): bool => $x['a'] !== $c['a']));
 			shuffle($others);
 			$opts = [$c['a']];
 			foreach (array_slice($others, 0, 3) as $o) {

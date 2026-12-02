@@ -120,3 +120,30 @@
 @media (prefers-reduced-motion: reduce) {
 	.rc-live *, .rc-live *::before { animation: none !important; transition-duration: .01s !important; }
 }
+
+/* ---- live quiz builder ---- */
+.rc-lb { display: grid; grid-template-columns: minmax(280px, 380px) minmax(0, 1fr); gap: 18px; align-items: start; }
+@media (max-width: 960px) { .rc-lb { grid-template-columns: 1fr; } }
+.rc-lb__right { display: grid; gap: 18px; }
+.rc-lb__src { position: sticky; top: 76px; }
+.rc-lb__tabs { margin: 4px 0 12px; }
+.rc-lb__list { display: grid; gap: 8px; margin-top: 10px; max-height: 60vh; overflow: auto; padding-right: 4px; }
+.rc-lb__item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 14px; background: var(--rc-bg-soft); border-left: 5px solid var(--cc); }
+.rc-lb__item span { display: grid; min-width: 0; }
+.rc-lb__item b { font-size: 14px; overflow: hidden; text-overflow: ellipsis; }
+.rc-lb__item small { color: var(--rc-muted); font-size: 12px; }
+.rc-lb__item.is-on { opacity: .6; }
+.rc-lb__tools { display: flex; gap: 8px; margin-bottom: 10px; }
+.rc-lb__tools .rc-input { flex: 1; min-width: 0; }
+.rc-lb__cards { display: grid; gap: 12px; max-height: 62vh; overflow: auto; padding-right: 4px; }
+.rc-lb__group { border-radius: 16px; border: 1px solid var(--rc-line); border-left: 5px solid var(--cc); padding: 8px 10px; }
+.rc-lb__ghead { display: flex; align-items: center; gap: 10px; padding: 4px 2px 8px; }
+.rc-lb__ghead b { flex: 1; }
+.rc-lb__ghead span { font-size: 12px; color: var(--rc-muted); font-variant-numeric: tabular-nums; }
+.rc-lb__card { display: flex; gap: 10px; align-items: flex-start; padding: 7px 8px; border-radius: 10px; cursor: pointer; }
+.rc-lb__card:hover { background: var(--rc-bg-soft); }
+.rc-lb__card input { margin-top: 4px; accent-color: var(--rc-accent, #0d9488); }
+.rc-lb__card span { display: grid; gap: 1px; min-width: 0; }
+.rc-lb__card b { font-size: 14px; font-weight: 600; }
+.rc-lb__card small { color: var(--rc-muted); font-size: 12.5px; }
+.rc-lv-build { margin-left: auto; }

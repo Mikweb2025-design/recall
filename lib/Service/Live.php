@@ -36,8 +36,7 @@ class Live {
 
 	public function create(array $body): array {
 		$uid = $this->access->uid();
-		$deckId = (int)($body['deckId'] ?? 0);
-		if ($uid === '' || !$this->access->canEdit($deckId)) {
+		if ($uid === '') {
 			throw new \RuntimeException('forbidden');
 		}
 		$classId = isset($body['classId']) && (int)$body['classId'] > 0 ? (int)$body['classId'] : null;
@@ -47,12 +46,54 @@ class Live {
 				throw new \RuntimeException('forbidden');
 			}
 		}
-		$n = max(5, min(30, (int)($body['questions'] ?? 10)));
-		$seconds = max(10, min(60, (int)($body['seconds'] ?? 20)));
-		$questions = LiveLogic::buildQuestions($this->store->cards($deckId, '', 1000, 0), $n);
+		/* Sources: one or more decks the host can read (all their cards), a selection of
+		 * card ids from those decks, and extra items (own questions, library cards) sent as text. */
+		$deckIds = array_values(array_unique(array_filter(array_map('intval', (array)($body['deckIds'] ?? [])))));
+		if ($deckIds === [] && (int)($body['deckId'] ?? 0) > 0) {
+			$deckIds = [(int)$body['deckId']];
+		}
+		$deckIds = array_slice($deckIds, 0, 20);
+		$pool = [];
+		foreach ($deckIds as $did) {
+			if (!$this->access->canRead($did)) {
+				throw new \RuntimeException('forbidden');
+			}
+			foreach ($this->store->cards($did, '', 1000, 0) as $c) {
+				$pool[(int)$c['id']] = $c;
+			}
+		}
+		$picked = array_values(array_filter(array_map('intval', (array)($body['cardIds'] ?? []))));
+		$chosen = [];
+		if ($picked !== []) {
+			foreach ($picked as $cid) {
+				if (isset($pool[$cid])) {
+					$chosen[] = $pool[$cid];
+				}
+			}
+		} else {
+			$chosen = array_values($pool);
+		}
+		$extraId = -1;
+		foreach (array_slice((array)($body['custom'] ?? []), 0, 200) as $it) {
+			if (!is_array($it)) {
+				continue;
+			}
+			$f = trim(mb_substr((string)($it['q'] ?? ''), 0, 300));
+			$b = trim(mb_substr((string)($it['a'] ?? ''), 0, 200));
+			if ($f !== '' && $b !== '') {
+				$chosen[] = ['id' => $extraId--, 'front' => $f, 'back' => $b];
+			}
+		}
+		$seconds = max(10, min(90, (int)($body['seconds'] ?? 20)));
+		$max = max(1, count($chosen));
+		$n = max(1, min(50, (int)($body['questions'] ?? min(10, $max)), $max));
+		$ordered = ($body['order'] ?? 'random') === 'fixed';
+		$distractors = array_merge(array_values($pool), $chosen);
+		$questions = LiveLogic::buildQuestions($chosen, $n, $distractors, $ordered);
 		if ($questions === []) {
 			throw new \RuntimeException('not_enough_cards');
 		}
+		$deckId = $deckIds[0] ?? 0;
 		$this->live->deleteOlderThan(time() - self::TTL);
 		$id = null;
 		$code = '';

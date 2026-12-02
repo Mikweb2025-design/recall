@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.8.1]
+
+### Added
+- Live quiz builder (`#/live/new`): combine cards from several of your decks and from the library, tick or untick single cards, add your own questions (one per line), choose number of questions, seconds, order and class. Wrong answer options come from all selected sources.
+
 ## [0.8.0]
 
 ### Added

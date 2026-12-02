@@ -222,7 +222,7 @@
 						'<a class="rc-btn rc-btn--primary rc-btn--sm" href="#/classes/new">＋ ' + esc(rt('cockpit.newclass')) + '</a>' +
 						'<a class="rc-btn rc-btn--sm" href="#/deck/new">＋ ' + esc(rt('cockpit.newdeck')) + '</a>' +
 						'<a class="rc-btn rc-btn--sm" href="#/library">📚 ' + esc(rt('cockpit.library')) + '</a>' +
-						'<a class="rc-btn rc-btn--sm" href="#/classes">⚡ ' + esc(rt('cockpit.live')) + '</a></div></div>' +
+						'<a class="rc-btn rc-btn--sm" href="#/live/new">⚡ ' + esc(rt('cockpit.live')) + '</a></div></div>' +
 						'<div class="rc-kpis">' + kpi('🏫', list.length, rt('cockpit.classes')) + kpi('👥', students, rt('cockpit.students')) + kpi('🔥', active + (students ? ' / ' + students : ''), rt('cockpit.active')) + kpi('📖', reviews, rt('cockpit.reviews')) + '</div>' +
 						(list.length ? '<div class="rc-cockpit__classes">' + list.map(function (c, i) {
 							var b = boards[i] || {};

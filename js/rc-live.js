@@ -477,7 +477,8 @@
 	function classPanel(host, cls) {
 		if (!host) { return; }
 		var decks = (cls.deckList || []).filter(function (d) { return (d.cards || 0) >= 4; });
-		host.innerHTML = '<div class="rc-panel__head"><h2 class="rc-panel__title">🎮 ' + esc(lt('live')) + '</h2></div><p class="rc-muted">' + esc(lt('live.sub')) + '</p>' +
+		var build = RC.liveBuilder ? '<a class="rc-btn rc-btn--fun rc-lv-build" href="#/live/new?class=' + cls.id + '">🧩 ' + esc(RC.liveBuilder.t('title')) + '</a>' : '';
+		host.innerHTML = '<div class="rc-panel__head"><h2 class="rc-panel__title">🎮 ' + esc(lt('live')) + '</h2>' + build + '</div><p class="rc-muted">' + esc(lt('live.sub')) + '</p>' +
 			(decks.length ? '<form class="rc-form rc-lv-launch" novalidate><div class="rc-form__grid">' +
 				'<div class="rc-field"><label class="rc-field__label">' + esc(lt('deck')) + '</label><select class="rc-select" name="deckId">' + decks.map(function (d) { return '<option value="' + d.id + '">' + esc(d.title) + '</option>'; }).join('') + '</select></div>' +
 				'<div class="rc-field"><label class="rc-field__label">' + esc(lt('questions')) + '</label><select class="rc-select" name="questions">' + [5, 10, 15, 20, 30].map(function (n) { return '<option' + (n === 10 ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></div>' +

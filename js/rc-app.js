@@ -232,6 +232,7 @@
 		{ re: /^\/search$/, view: function (m, r, p, c) { return RC.extras ? RC.extras.search(m, r, p, c) : viewNotFound(m, r, p, c); }, nav: 'search', title: 'titles.search' },
 		{ re: /^\/library$/, view: (RC.roles ? RC.roles.guard('createDecks', function (m, r, p, c) { return RC.classes ? RC.classes.library(m, r, p, c) : viewNotFound(m, r, p, c); }) : function (m, r, p, c) { return RC.classes ? RC.classes.library(m, r, p, c) : viewNotFound(m, r, p, c); }), nav: 'library', title: 'titles.library' },
 		{ re: /^\/myclass\/(\d+)$/, view: function (m, r, p, c) { return RC.classes ? RC.classes.myclass(m, r, p, c) : viewNotFound(m, r, p, c); }, nav: 'decks', title: 'titles.classes' },
+		{ re: /^\/live\/new$/, view: function (m, r, p, c) { return RC.liveBuilder && RC.roles ? RC.roles.guard('liveHost', RC.liveBuilder.view)(m, r, p, c) : viewNotFound(m, r, p, c); }, nav: 'classes', title: 'titles.live' },
 		{ re: /^\/live$/, view: function (m, r, p, c) { return RC.live ? RC.live.joinView(m, r, p, c) : viewNotFound(m, r, p, c); }, nav: 'play', title: 'titles.live' },
 		{ re: /^\/live\/(\d{6})$/, view: function (m, r, p, c) { return RC.live ? RC.live.joinView(m, r, p, c) : viewNotFound(m, r, p, c); }, nav: 'play', title: 'titles.live' },
 		{ re: /^\/live\/host\/(\d{6})$/, view: function (m, r, p, c) { return RC.live ? RC.live.hostView(m, r, p, c) : viewNotFound(m, r, p, c); }, nav: 'play', title: 'titles.live' },
