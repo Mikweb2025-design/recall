@@ -1,0 +1,2442 @@
+[
+ {
+  "id": "m_add20",
+  "subject": "mathe",
+  "stage": "p",
+  "grades": [
+   "1"
+  ],
+  "lang": "de",
+  "title": "Plus bis 20",
+  "description": "Addieren im Zahlenraum bis 20.",
+  "cards": [
+   [
+    "3 + 10",
+    "13"
+   ],
+   [
+    "5 + 1",
+    "6"
+   ],
+   [
+    "3 + 9",
+    "12"
+   ],
+   [
+    "4 + 9",
+    "13"
+   ],
+   [
+    "4 + 1",
+    "5"
+   ],
+   [
+    "5 + 8",
+    "13"
+   ],
+   [
+    "9 + 1",
+    "10"
+   ],
+   [
+    "6 + 3",
+    "9"
+   ],
+   [
+    "3 + 2",
+    "5"
+   ],
+   [
+    "9 + 2",
+    "11"
+   ],
+   [
+    "6 + 5",
+    "11"
+   ],
+   [
+    "6 + 8",
+    "14"
+   ],
+   [
+    "7 + 4",
+    "11"
+   ],
+   [
+    "8 + 9",
+    "17"
+   ],
+   [
+    "5 + 7",
+    "12"
+   ],
+   [
+    "2 + 7",
+    "9"
+   ]
+  ]
+ },
+ {
+  "id": "m_sub20",
+  "subject": "mathe",
+  "stage": "p",
+  "grades": [
+   "1"
+  ],
+  "lang": "de",
+  "title": "Minus bis 20",
+  "description": "Subtrahieren im Zahlenraum bis 20.",
+  "cards": [
+   [
+    "12 − 4",
+    "8"
+   ],
+   [
+    "17 − 11",
+    "6"
+   ],
+   [
+    "7 − 7",
+    "0"
+   ],
+   [
+    "9 − 7",
+    "2"
+   ],
+   [
+    "19 − 6",
+    "13"
+   ],
+   [
+    "11 − 7",
+    "4"
+   ],
+   [
+    "15 − 2",
+    "13"
+   ],
+   [
+    "17 − 14",
+    "3"
+   ],
+   [
+    "17 − 17",
+    "0"
+   ],
+   [
+    "7 − 1",
+    "6"
+   ],
+   [
+    "14 − 5",
+    "9"
+   ],
+   [
+    "9 − 4",
+    "5"
+   ],
+   [
+    "7 − 4",
+    "3"
+   ],
+   [
+    "6 − 4",
+    "2"
+   ],
+   [
+    "5 − 1",
+    "4"
+   ],
+   [
+    "12 − 8",
+    "4"
+   ]
+  ]
+ },
+ {
+  "id": "m_doppelt",
+  "subject": "mathe",
+  "stage": "p",
+  "grades": [
+   "2"
+  ],
+  "lang": "de",
+  "title": "Verdoppeln und Halbieren",
+  "description": "Rechnen bis 100.",
+  "cards": [
+   [
+    "Die Hälfte von 92",
+    "46"
+   ],
+   [
+    "Das Doppelte von 5",
+    "10"
+   ],
+   [
+    "Das Doppelte von 43",
+    "86"
+   ],
+   [
+    "Das Doppelte von 41",
+    "82"
+   ],
+   [
+    "Das Doppelte von 23",
+    "46"
+   ],
+   [
+    "Das Doppelte von 9",
+    "18"
+   ],
+   [
+    "Die Hälfte von 68",
+    "34"
+   ],
+   [
+    "Die Hälfte von 64",
+    "32"
+   ],
+   [
+    "Das Doppelte von 7",
+    "14"
+   ],
+   [
+    "Die Hälfte von 70",
+    "35"
+   ],
+   [
+    "Die Hälfte von 18",
+    "9"
+   ],
+   [
+    "Das Doppelte von 32",
+    "64"
+   ],
+   [
+    "Das Doppelte von 40",
+    "80"
+   ],
+   [
+    "Die Hälfte von 48",
+    "24"
+   ],
+   [
+    "Das Doppelte von 14",
+    "28"
+   ],
+   [
+    "Die Hälfte von 4",
+    "2"
+   ]
+  ]
+ },
+ {
+  "id": "m_zr1000",
+  "subject": "mathe",
+  "stage": "p",
+  "grades": [
+   "3"
+  ],
+  "lang": "de",
+  "title": "Rechnen bis 1000",
+  "description": "Plus und Minus mit Hundertern und Zehnern.",
+  "cards": [
+   [
+    "510 + 330",
+    "840"
+   ],
+   [
+    "510 − 330",
+    "180"
+   ],
+   [
+    "800 + 200",
+    "1000"
+   ],
+   [
+    "800 − 200",
+    "600"
+   ],
+   [
+    "550 + 130",
+    "680"
+   ],
+   [
+    "550 − 130",
+    "420"
+   ],
+   [
+    "120 + 130",
+    "250"
+   ],
+   [
+    "600 + 340",
+    "940"
+   ],
+   [
+    "600 − 340",
+    "260"
+   ],
+   [
+    "950 − 200",
+    "750"
+   ],
+   [
+    "820 − 400",
+    "420"
+   ],
+   [
+    "910 − 300",
+    "610"
+   ],
+   [
+    "550 + 240",
+    "790"
+   ],
+   [
+    "550 − 240",
+    "310"
+   ],
+   [
+    "420 + 400",
+    "820"
+   ],
+   [
+    "420 − 400",
+    "20"
+   ]
+  ]
+ },
+ {
+  "id": "m_geteilt",
+  "subject": "mathe",
+  "stage": "p",
+  "grades": [
+   "3"
+  ],
+  "lang": "de",
+  "title": "Geteilt-Aufgaben",
+  "description": "Die Umkehrung des Einmaleins.",
+  "cards": [
+   [
+    "30 : 3",
+    "10"
+   ],
+   [
+    "4 : 2",
+    "2"
+   ],
+   [
+    "56 : 7",
+    "8"
+   ],
+   [
+    "16 : 2",
+    "8"
+   ],
+   [
+    "36 : 6",
+    "6"
+   ],
+   [
+    "80 : 8",
+    "10"
+   ],
+   [
+    "15 : 5",
+    "3"
+   ],
+   [
+    "48 : 6",
+    "8"
+   ],
+   [
+    "49 : 7",
+    "7"
+   ],
+   [
+    "81 : 9",
+    "9"
+   ],
+   [
+    "100 : 10",
+    "10"
+   ],
+   [
+    "50 : 5",
+    "10"
+   ],
+   [
+    "30 : 5",
+    "6"
+   ],
+   [
+    "40 : 10",
+    "4"
+   ],
+   [
+    "6 : 3",
+    "2"
+   ],
+   [
+    "21 : 3",
+    "7"
+   ]
+  ]
+ },
+ {
+  "id": "m_schriftmal",
+  "subject": "mathe",
+  "stage": "p",
+  "grades": [
+   "4"
+  ],
+  "lang": "de",
+  "title": "Schriftliche Multiplikation",
+  "description": "Zweistellig mal zweistellig.",
+  "cards": [
+   [
+    "95 · 22",
+    "2.090"
+   ],
+   [
+    "56 · 25",
+    "1.400"
+   ],
+   [
+    "65 · 26",
+    "1.690"
+   ],
+   [
+    "15 · 17",
+    "255"
+   ],
+   [
+    "62 · 23",
+    "1.426"
+   ],
+   [
+    "40 · 11",
+    "440"
+   ],
+   [
+    "52 · 21",
+    "1.092"
+   ],
+   [
+    "93 · 18",
+    "1.674"
+   ],
+   [
+    "41 · 23",
+    "943"
+   ],
+   [
+    "31 · 28",
+    "868"
+   ],
+   [
+    "75 · 14",
+    "1.050"
+   ],
+   [
+    "32 · 12",
+    "384"
+   ],
+   [
+    "35 · 13",
+    "455"
+   ],
+   [
+    "83 · 18",
+    "1.494"
+   ],
+   [
+    "38 · 11",
+    "418"
+   ],
+   [
+    "63 · 22",
+    "1.386"
+   ]
+  ]
+ },
+ {
+  "id": "m_rest",
+  "subject": "mathe",
+  "stage": "p",
+  "grades": [
+   "4"
+  ],
+  "lang": "de",
+  "title": "Teilen mit Rest",
+  "description": "Division mit Rest.",
+  "cards": [
+   [
+    "51 : 4",
+    "12 Rest 3"
+   ],
+   [
+    "11 : 3",
+    "3 Rest 2"
+   ],
+   [
+    "62 : 5",
+    "12 Rest 2"
+   ],
+   [
+    "56 : 5",
+    "11 Rest 1"
+   ],
+   [
+    "32 : 3",
+    "10 Rest 2"
+   ],
+   [
+    "38 : 3",
+    "12 Rest 2"
+   ],
+   [
+    "22 : 3",
+    "7 Rest 1"
+   ],
+   [
+    "39 : 6",
+    "6 Rest 3"
+   ],
+   [
+    "38 : 5",
+    "7 Rest 3"
+   ],
+   [
+    "30 : 4",
+    "7 Rest 2"
+   ],
+   [
+    "40 : 9",
+    "4 Rest 4"
+   ],
+   [
+    "62 : 7",
+    "8 Rest 6"
+   ],
+   [
+    "82 : 7",
+    "11 Rest 5"
+   ],
+   [
+    "68 : 9",
+    "7 Rest 5"
+   ],
+   [
+    "34 : 4",
+    "8 Rest 2"
+   ],
+   [
+    "73 : 7",
+    "10 Rest 3"
+   ]
+  ]
+ },
+ {
+  "id": "m_groessen",
+  "subject": "mathe",
+  "stage": "p",
+  "grades": [
+   "3",
+   "4"
+  ],
+  "lang": "de",
+  "title": "Größen umrechnen",
+  "description": "Längen, Gewichte, Zeit und Geld.",
+  "cards": [
+   [
+    "1 m = … cm",
+    "100 cm"
+   ],
+   [
+    "1 km = … m",
+    "1.000 m"
+   ],
+   [
+    "1 cm = … mm",
+    "10 mm"
+   ],
+   [
+    "1 kg = … g",
+    "1.000 g"
+   ],
+   [
+    "1 t = … kg",
+    "1.000 kg"
+   ],
+   [
+    "1 h = … min",
+    "60 min"
+   ],
+   [
+    "1 min = … s",
+    "60 s"
+   ],
+   [
+    "1 Tag = … h",
+    "24 h"
+   ],
+   [
+    "1 € = … ct",
+    "100 ct"
+   ],
+   [
+    "1 l = … ml",
+    "1.000 ml"
+   ],
+   [
+    "8 m = … cm",
+    "800 cm"
+   ],
+   [
+    "3 m = … cm",
+    "300 cm"
+   ],
+   [
+    "6 m = … cm",
+    "600 cm"
+   ],
+   [
+    "4 kg = … g",
+    "4.000 g"
+   ],
+   [
+    "6 kg = … g",
+    "6.000 g"
+   ],
+   [
+    "3 kg = … g",
+    "3.000 g"
+   ]
+  ]
+ },
+ {
+  "id": "m_primzahl",
+  "subject": "mathe",
+  "stage": "s1",
+  "grades": [
+   "5"
+  ],
+  "lang": "de",
+  "title": "Primzahlen",
+  "description": "Primzahl oder nicht?",
+  "cards": [
+   [
+    "Ist 98 eine Primzahl?",
+    "Nein (2 · 49)"
+   ],
+   [
+    "Ist 78 eine Primzahl?",
+    "Nein (2 · 39)"
+   ],
+   [
+    "Ist 22 eine Primzahl?",
+    "Nein (2 · 11)"
+   ],
+   [
+    "Ist 15 eine Primzahl?",
+    "Nein (3 · 5)"
+   ],
+   [
+    "Ist 58 eine Primzahl?",
+    "Nein (2 · 29)"
+   ],
+   [
+    "Ist 62 eine Primzahl?",
+    "Nein (2 · 31)"
+   ],
+   [
+    "Ist 11 eine Primzahl?",
+    "Ja"
+   ],
+   [
+    "Ist 88 eine Primzahl?",
+    "Nein (2 · 44)"
+   ],
+   [
+    "Ist 56 eine Primzahl?",
+    "Nein (2 · 28)"
+   ],
+   [
+    "Ist 38 eine Primzahl?",
+    "Nein (2 · 19)"
+   ],
+   [
+    "Ist 64 eine Primzahl?",
+    "Nein (2 · 32)"
+   ],
+   [
+    "Ist 91 eine Primzahl?",
+    "Nein (7 · 13)"
+   ],
+   [
+    "Ist 51 eine Primzahl?",
+    "Nein (3 · 17)"
+   ],
+   [
+    "Ist 42 eine Primzahl?",
+    "Nein (2 · 21)"
+   ],
+   [
+    "Ist 55 eine Primzahl?",
+    "Nein (5 · 11)"
+   ],
+   [
+    "Ist 34 eine Primzahl?",
+    "Nein (2 · 17)"
+   ]
+  ]
+ },
+ {
+  "id": "m_quadrat",
+  "subject": "mathe",
+  "stage": "s1",
+  "grades": [
+   "5"
+  ],
+  "lang": "de",
+  "title": "Quadratzahlen und Teilbarkeit",
+  "description": "Quadratzahlen bis 20² und Teilbarkeitsregeln.",
+  "cards": [
+   [
+    "11²",
+    "121"
+   ],
+   [
+    "12²",
+    "144"
+   ],
+   [
+    "13²",
+    "169"
+   ],
+   [
+    "14²",
+    "196"
+   ],
+   [
+    "15²",
+    "225"
+   ],
+   [
+    "16²",
+    "256"
+   ],
+   [
+    "17²",
+    "289"
+   ],
+   [
+    "18²",
+    "324"
+   ],
+   [
+    "19²",
+    "361"
+   ],
+   [
+    "20²",
+    "400"
+   ],
+   [
+    "Teilbar durch 3, wenn …",
+    "die Quersumme durch 3 teilbar ist"
+   ],
+   [
+    "Teilbar durch 9, wenn …",
+    "die Quersumme durch 9 teilbar ist"
+   ],
+   [
+    "Teilbar durch 4, wenn …",
+    "die letzten zwei Ziffern eine durch 4 teilbare Zahl bilden"
+   ],
+   [
+    "Teilbar durch 5, wenn …",
+    "die letzte Ziffer 0 oder 5 ist"
+   ],
+   [
+    "Teilbar durch 2, wenn …",
+    "die letzte Ziffer gerade ist"
+   ]
+  ]
+ },
+ {
+  "id": "m_dezimal",
+  "subject": "mathe",
+  "stage": "s1",
+  "grades": [
+   "6"
+  ],
+  "lang": "de",
+  "title": "Dezimalzahlen",
+  "description": "Addieren und multiplizieren mit Kommazahlen.",
+  "cards": [
+   [
+    "1,2 + 0,84",
+    "2,04"
+   ],
+   [
+    "2 · 0,1",
+    "0,2"
+   ],
+   [
+    "6,3 + 0,36",
+    "6,66"
+   ],
+   [
+    "5 · 0,8",
+    "4"
+   ],
+   [
+    "9,3 + 0,49",
+    "9,79"
+   ],
+   [
+    "8 · 0,9",
+    "7,2"
+   ],
+   [
+    "5,1 + 0,76",
+    "5,86"
+   ],
+   [
+    "2,2 + 0,17",
+    "2,37"
+   ],
+   [
+    "9 · 0,3",
+    "2,7"
+   ],
+   [
+    "1,3 + 0,28",
+    "1,58"
+   ],
+   [
+    "2 · 0,5",
+    "1"
+   ],
+   [
+    "7,2 + 0,15",
+    "7,35"
+   ],
+   [
+    "9 · 0,5",
+    "4,5"
+   ],
+   [
+    "4,4 + 0,62",
+    "5,02"
+   ],
+   [
+    "5 · 0,3",
+    "1,5"
+   ],
+   [
+    "2,5 + 0,72",
+    "3,22"
+   ]
+  ]
+ },
+ {
+  "id": "m_bruchdez",
+  "subject": "mathe",
+  "stage": "s1",
+  "grades": [
+   "6"
+  ],
+  "lang": "de",
+  "title": "Brüche als Dezimalzahlen",
+  "description": "Umrechnen zwischen Bruch und Dezimalzahl.",
+  "cards": [
+   [
+    "1/2 als Dezimalzahl",
+    "0,5"
+   ],
+   [
+    "1/4 als Dezimalzahl",
+    "0,25"
+   ],
+   [
+    "3/4 als Dezimalzahl",
+    "0,75"
+   ],
+   [
+    "1/5 als Dezimalzahl",
+    "0,2"
+   ],
+   [
+    "2/5 als Dezimalzahl",
+    "0,4"
+   ],
+   [
+    "3/5 als Dezimalzahl",
+    "0,6"
+   ],
+   [
+    "4/5 als Dezimalzahl",
+    "0,8"
+   ],
+   [
+    "1/8 als Dezimalzahl",
+    "0,125"
+   ],
+   [
+    "3/8 als Dezimalzahl",
+    "0,375"
+   ],
+   [
+    "1/10 als Dezimalzahl",
+    "0,1"
+   ],
+   [
+    "3/10 als Dezimalzahl",
+    "0,3"
+   ],
+   [
+    "7/10 als Dezimalzahl",
+    "0,7"
+   ],
+   [
+    "1/20 als Dezimalzahl",
+    "0,05"
+   ],
+   [
+    "1/25 als Dezimalzahl",
+    "0,04"
+   ],
+   [
+    "5/8 als Dezimalzahl",
+    "0,625"
+   ],
+   [
+    "7/8 als Dezimalzahl",
+    "0,875"
+   ]
+  ]
+ },
+ {
+  "id": "m_prozent",
+  "subject": "mathe",
+  "stage": "s1",
+  "grades": [
+   "7"
+  ],
+  "lang": "de",
+  "title": "Prozentrechnung",
+  "description": "Prozentwert berechnen.",
+  "cards": [
+   [
+    "15 % von 360",
+    "54"
+   ],
+   [
+    "50 % von 800",
+    "400"
+   ],
+   [
+    "50 % von 40",
+    "20"
+   ],
+   [
+    "20 % von 500",
+    "100"
+   ],
+   [
+    "75 % von 300",
+    "225"
+   ],
+   [
+    "15 % von 120",
+    "18"
+   ],
+   [
+    "20 % von 400",
+    "80"
+   ],
+   [
+    "5 % von 60",
+    "3"
+   ],
+   [
+    "15 % von 640",
+    "96"
+   ],
+   [
+    "12 % von 800",
+    "96"
+   ],
+   [
+    "50 % von 300",
+    "150"
+   ],
+   [
+    "10 % von 360",
+    "36"
+   ],
+   [
+    "10 % von 640",
+    "64"
+   ],
+   [
+    "75 % von 40",
+    "30"
+   ],
+   [
+    "12 % von 360",
+    "43,2"
+   ],
+   [
+    "40 % von 360",
+    "144"
+   ]
+  ]
+ },
+ {
+  "id": "m_negativ",
+  "subject": "mathe",
+  "stage": "s1",
+  "grades": [
+   "7"
+  ],
+  "lang": "de",
+  "title": "Rechnen mit negativen Zahlen",
+  "description": "Ganze Zahlen addieren, subtrahieren, multiplizieren.",
+  "cards": [
+   [
+    "7 · 8",
+    "56"
+   ],
+   [
+    "−12 + (−8)",
+    "−20"
+   ],
+   [
+    "−11 + (−3)",
+    "−14"
+   ],
+   [
+    "−1 + 2",
+    "1"
+   ],
+   [
+    "5 − 5",
+    "0"
+   ],
+   [
+    "10 − 12",
+    "−2"
+   ],
+   [
+    "10 + 5",
+    "15"
+   ],
+   [
+    "2 · (−1)",
+    "−2"
+   ],
+   [
+    "7 + 6",
+    "13"
+   ],
+   [
+    "−10 · (−12)",
+    "120"
+   ],
+   [
+    "2 − 6",
+    "−4"
+   ],
+   [
+    "5 − (−6)",
+    "11"
+   ],
+   [
+    "−12 − 6",
+    "−18"
+   ],
+   [
+    "12 + (−10)",
+    "2"
+   ],
+   [
+    "−12 · 12",
+    "−144"
+   ],
+   [
+    "−1 · (−4)",
+    "4"
+   ]
+  ]
+ },
+ {
+  "id": "m_gleichung",
+  "subject": "mathe",
+  "stage": "s1",
+  "grades": [
+   "7",
+   "8"
+  ],
+  "lang": "de",
+  "title": "Lineare Gleichungen",
+  "description": "Nach x auflösen.",
+  "cards": [
+   [
+    "2x + 19 = 39",
+    "x = 10"
+   ],
+   [
+    "9x − 13 = −22",
+    "x = −1"
+   ],
+   [
+    "9x − 4 = 95",
+    "x = 11"
+   ],
+   [
+    "5x + 16 = −14",
+    "x = −6"
+   ],
+   [
+    "9x + 3 = 3",
+    "x = 0"
+   ],
+   [
+    "2x + 11 = −7",
+    "x = −9"
+   ],
+   [
+    "3x − 3 = 24",
+    "x = 9"
+   ],
+   [
+    "9x − 7 = −34",
+    "x = −3"
+   ],
+   [
+    "8x − 4 = 36",
+    "x = 5"
+   ],
+   [
+    "9x + 2 = −70",
+    "x = −8"
+   ],
+   [
+    "3x + 6 = 21",
+    "x = 5"
+   ],
+   [
+    "8x + 5 = −11",
+    "x = −2"
+   ],
+   [
+    "4x + 14 = 26",
+    "x = 3"
+   ],
+   [
+    "5x − 11 = 49",
+    "x = 12"
+   ],
+   [
+    "7x + 15 = 22",
+    "x = 1"
+   ],
+   [
+    "9x − 12 = 42",
+    "x = 6"
+   ]
+  ]
+ },
+ {
+  "id": "m_binom",
+  "subject": "mathe",
+  "stage": "s1",
+  "grades": [
+   "8"
+  ],
+  "lang": "de",
+  "title": "Binomische Formeln",
+  "description": "Ausmultiplizieren mit den binomischen Formeln.",
+  "cards": [
+   [
+    "1. binomische Formel",
+    "(a + b)² = a² + 2ab + b²"
+   ],
+   [
+    "2. binomische Formel",
+    "(a − b)² = a² − 2ab + b²"
+   ],
+   [
+    "3. binomische Formel",
+    "(a + b)(a − b) = a² − b²"
+   ],
+   [
+    "(x − 7)²",
+    "x² − 14x + 49"
+   ],
+   [
+    "(x + 7)²",
+    "x² + 14x + 49"
+   ],
+   [
+    "(x − 5)²",
+    "x² − 10x + 25"
+   ],
+   [
+    "(x + 6)(x − 6)",
+    "x² − 36"
+   ],
+   [
+    "(x − 12)²",
+    "x² − 24x + 144"
+   ],
+   [
+    "(x − 4)²",
+    "x² − 8x + 16"
+   ],
+   [
+    "(x + 12)²",
+    "x² + 24x + 144"
+   ],
+   [
+    "(x + 5)²",
+    "x² + 10x + 25"
+   ],
+   [
+    "(x − 11)²",
+    "x² − 22x + 121"
+   ],
+   [
+    "(x + 8)(x − 8)",
+    "x² − 64"
+   ],
+   [
+    "(x + 11)(x − 11)",
+    "x² − 121"
+   ],
+   [
+    "(x + 4)(x − 4)",
+    "x² − 16"
+   ],
+   [
+    "(x − 3)²",
+    "x² − 6x + 9"
+   ]
+  ]
+ },
+ {
+  "id": "m_zinsen",
+  "subject": "mathe",
+  "stage": "s1",
+  "grades": [
+   "8"
+  ],
+  "lang": "de",
+  "title": "Zinsrechnung",
+  "description": "Zinsen für ein Jahr berechnen.",
+  "cards": [
+   [
+    "Jahreszinsen: 3.000 € zu 2,5 %",
+    "75,00 €"
+   ],
+   [
+    "Jahreszinsen: 1.500 € zu 2,5 %",
+    "37,50 €"
+   ],
+   [
+    "Jahreszinsen: 2.000 € zu 1 %",
+    "20,00 €"
+   ],
+   [
+    "Jahreszinsen: 1.000 € zu 1 %",
+    "10,00 €"
+   ],
+   [
+    "Jahreszinsen: 1.200 € zu 1 %",
+    "12,00 €"
+   ],
+   [
+    "Jahreszinsen: 2.500 € zu 3 %",
+    "75,00 €"
+   ],
+   [
+    "Jahreszinsen: 500 € zu 4 %",
+    "20,00 €"
+   ],
+   [
+    "Jahreszinsen: 800 € zu 1,5 %",
+    "12,00 €"
+   ],
+   [
+    "Jahreszinsen: 2.000 € zu 3 %",
+    "60,00 €"
+   ],
+   [
+    "Jahreszinsen: 2.000 € zu 4 %",
+    "80,00 €"
+   ],
+   [
+    "Jahreszinsen: 1.500 € zu 3 %",
+    "45,00 €"
+   ],
+   [
+    "Jahreszinsen: 2.500 € zu 4 %",
+    "100,00 €"
+   ],
+   [
+    "Jahreszinsen: 4.000 € zu 3 %",
+    "120,00 €"
+   ],
+   [
+    "Jahreszinsen: 2.500 € zu 1 %",
+    "25,00 €"
+   ],
+   [
+    "Jahreszinsen: 4.000 € zu 2 %",
+    "80,00 €"
+   ],
+   [
+    "Jahreszinsen: 3.000 € zu 1,5 %",
+    "45,00 €"
+   ]
+  ]
+ },
+ {
+  "id": "m_potenz",
+  "subject": "mathe",
+  "stage": "s1",
+  "grades": [
+   "9"
+  ],
+  "lang": "de",
+  "title": "Wurzeln und Potenzen",
+  "description": "Quadratwurzeln, Zweier- und Zehnerpotenzen, Potenzgesetze.",
+  "cards": [
+   [
+    "√441",
+    "21"
+   ],
+   [
+    "√144",
+    "12"
+   ],
+   [
+    "√49",
+    "7"
+   ],
+   [
+    "√9",
+    "3"
+   ],
+   [
+    "√64",
+    "8"
+   ],
+   [
+    "√361",
+    "19"
+   ],
+   [
+    "√400",
+    "20"
+   ],
+   [
+    "√36",
+    "6"
+   ],
+   [
+    "√324",
+    "18"
+   ],
+   [
+    "√81",
+    "9"
+   ],
+   [
+    "√529",
+    "23"
+   ],
+   [
+    "√576",
+    "24"
+   ],
+   [
+    "2^3",
+    "8"
+   ],
+   [
+    "2^5",
+    "32"
+   ],
+   [
+    "2^8",
+    "256"
+   ],
+   [
+    "2^10",
+    "1.024"
+   ],
+   [
+    "10^3",
+    "1.000"
+   ],
+   [
+    "10^6",
+    "1.000.000"
+   ],
+   [
+    "10^−2",
+    "0,01"
+   ],
+   [
+    "a^m · a^n",
+    "a^(m+n)"
+   ]
+  ]
+ },
+ {
+  "id": "m_pythagoras",
+  "subject": "mathe",
+  "stage": "s1",
+  "grades": [
+   "9"
+  ],
+  "lang": "de",
+  "title": "Satz des Pythagoras",
+  "description": "Seitenlängen im rechtwinkligen Dreieck.",
+  "cards": [
+   [
+    "Katheten 3 und 4: Hypotenuse?",
+    "5"
+   ],
+   [
+    "Katheten 5 und 12: Hypotenuse?",
+    "13"
+   ],
+   [
+    "Katheten 8 und 15: Hypotenuse?",
+    "17"
+   ],
+   [
+    "Katheten 7 und 24: Hypotenuse?",
+    "25"
+   ],
+   [
+    "Katheten 6 und 8: Hypotenuse?",
+    "10"
+   ],
+   [
+    "Katheten 9 und 12: Hypotenuse?",
+    "15"
+   ],
+   [
+    "Katheten 20 und 21: Hypotenuse?",
+    "29"
+   ],
+   [
+    "Katheten 12 und 16: Hypotenuse?",
+    "20"
+   ],
+   [
+    "Katheten 9 und 40: Hypotenuse?",
+    "41"
+   ],
+   [
+    "Katheten 15 und 20: Hypotenuse?",
+    "25"
+   ],
+   [
+    "Katheten 10 und 24: Hypotenuse?",
+    "26"
+   ],
+   [
+    "Katheten 12 und 35: Hypotenuse?",
+    "37"
+   ],
+   [
+    "Hypotenuse 5, Kathete 3: andere Kathete?",
+    "4"
+   ],
+   [
+    "Hypotenuse 13, Kathete 5: andere Kathete?",
+    "12"
+   ],
+   [
+    "Hypotenuse 17, Kathete 8: andere Kathete?",
+    "15"
+   ],
+   [
+    "Hypotenuse 25, Kathete 7: andere Kathete?",
+    "24"
+   ]
+  ]
+ },
+ {
+  "id": "m_trigo",
+  "subject": "mathe",
+  "stage": "s1",
+  "grades": [
+   "10"
+  ],
+  "lang": "de",
+  "title": "Trigonometrie",
+  "description": "Besondere Werte und Definitionen.",
+  "cards": [
+   [
+    "sin 30°",
+    "1/2"
+   ],
+   [
+    "cos 60°",
+    "1/2"
+   ],
+   [
+    "tan 45°",
+    "1"
+   ],
+   [
+    "sin 90°",
+    "1"
+   ],
+   [
+    "cos 0°",
+    "1"
+   ],
+   [
+    "sin 0°",
+    "0"
+   ],
+   [
+    "cos 90°",
+    "0"
+   ],
+   [
+    "sin 45°",
+    "√2 / 2"
+   ],
+   [
+    "cos 30°",
+    "√3 / 2"
+   ],
+   [
+    "sin 60°",
+    "√3 / 2"
+   ],
+   [
+    "Sinus im rechtwinkligen Dreieck",
+    "Gegenkathete / Hypotenuse"
+   ],
+   [
+    "Kosinus im rechtwinkligen Dreieck",
+    "Ankathete / Hypotenuse"
+   ],
+   [
+    "Tangens im rechtwinkligen Dreieck",
+    "Gegenkathete / Ankathete"
+   ],
+   [
+    "sin²α + cos²α",
+    "1"
+   ]
+  ]
+ },
+ {
+  "id": "m_quadgl",
+  "subject": "mathe",
+  "stage": "s1",
+  "grades": [
+   "10"
+  ],
+  "lang": "de",
+  "title": "Quadratische Gleichungen",
+  "description": "Lösungen ganzzahliger quadratischer Gleichungen.",
+  "cards": [
+   [
+    "x² + 6x − 16 = 0",
+    "x₁ = −8, x₂ = 2"
+   ],
+   [
+    "x² − 5x − 6 = 0",
+    "x₁ = −1, x₂ = 6"
+   ],
+   [
+    "x² − 3x + 2 = 0",
+    "x₁ = 1, x₂ = 2"
+   ],
+   [
+    "x² + 5x + 4 = 0",
+    "x₁ = −4, x₂ = −1"
+   ],
+   [
+    "x² + 5x − 14 = 0",
+    "x₁ = −7, x₂ = 2"
+   ],
+   [
+    "x² − 2x = 0",
+    "x₁ = 0, x₂ = 2"
+   ],
+   [
+    "x² + 7x + 6 = 0",
+    "x₁ = −6, x₂ = −1"
+   ],
+   [
+    "x² + 1x − 56 = 0",
+    "x₁ = −8, x₂ = 7"
+   ],
+   [
+    "x² + 5x − 24 = 0",
+    "x₁ = −8, x₂ = 3"
+   ],
+   [
+    "x² − 8x + 12 = 0",
+    "x₁ = 2, x₂ = 6"
+   ],
+   [
+    "x² + 8x = 0",
+    "x₁ = −8, x₂ = 0"
+   ],
+   [
+    "x² − 5x − 24 = 0",
+    "x₁ = −3, x₂ = 8"
+   ],
+   [
+    "x² − 9x = 0",
+    "x₁ = 0, x₂ = 9"
+   ],
+   [
+    "x² − 16 = 0",
+    "x₁ = −4, x₂ = 4"
+   ],
+   [
+    "x² + 5x − 6 = 0",
+    "x₁ = −6, x₂ = 1"
+   ],
+   [
+    "x² − 8x + 15 = 0",
+    "x₁ = 3, x₂ = 5"
+   ]
+  ]
+ },
+ {
+  "id": "m_steigung",
+  "subject": "mathe",
+  "stage": "s1",
+  "grades": [
+   "9",
+   "10"
+  ],
+  "lang": "de",
+  "title": "Lineare Funktionen: Steigung",
+  "description": "m = (y₂ − y₁) / (x₂ − x₁)",
+  "cards": [
+   [
+    "Steigung durch P(−1|−2) und Q(3|−14)",
+    "m = −3"
+   ],
+   [
+    "Steigung durch P(1|−1) und Q(5|−3)",
+    "m = −1/2"
+   ],
+   [
+    "Steigung durch P(−2|2) und Q(−1|3)",
+    "m = 1"
+   ],
+   [
+    "Steigung durch P(−2|2) und Q(2|6)",
+    "m = 1"
+   ],
+   [
+    "Steigung durch P(6|3) und Q(11|−7)",
+    "m = −2"
+   ],
+   [
+    "Steigung durch P(5|1) und Q(9|−19)",
+    "m = −5"
+   ],
+   [
+    "Steigung durch P(−4|3) und Q(−3|1)",
+    "m = −2"
+   ],
+   [
+    "Steigung durch P(−3|2) und Q(1|6)",
+    "m = 1"
+   ],
+   [
+    "Steigung durch P(6|−3) und Q(9|6)",
+    "m = 3"
+   ],
+   [
+    "Steigung durch P(−3|6) und Q(1|18)",
+    "m = 3"
+   ],
+   [
+    "Steigung durch P(6|0) und Q(9|6)",
+    "m = 2"
+   ],
+   [
+    "Steigung durch P(−1|−1) und Q(1|1)",
+    "m = 1"
+   ],
+   [
+    "Steigung durch P(5|−3) und Q(7|−6)",
+    "m = −3/2"
+   ],
+   [
+    "Steigung durch P(−5|0) und Q(−2|−9)",
+    "m = −3"
+   ],
+   [
+    "Steigung durch P(−1|−1) und Q(1|3)",
+    "m = 2"
+   ],
+   [
+    "Steigung durch P(−1|−1) und Q(1|−5)",
+    "m = −2"
+   ]
+  ]
+ },
+ {
+  "id": "m_integral",
+  "subject": "mathe",
+  "stage": "s2",
+  "grades": [
+   "11",
+   "12",
+   "13"
+  ],
+  "lang": "de",
+  "title": "Integralrechnung",
+  "description": "Stammfunktionen und bestimmte Integrale.",
+  "cards": [
+   [
+    "∫ xⁿ dx (n ≠ −1)",
+    "xⁿ⁺¹ / (n + 1) + C"
+   ],
+   [
+    "∫ 1/x dx",
+    "ln|x| + C"
+   ],
+   [
+    "∫ eˣ dx",
+    "eˣ + C"
+   ],
+   [
+    "∫ sin x dx",
+    "−cos x + C"
+   ],
+   [
+    "∫ cos x dx",
+    "sin x + C"
+   ],
+   [
+    "∫ k dx (k konstant)",
+    "k·x + C"
+   ],
+   [
+    "Hauptsatz der Differential- und Integralrechnung",
+    "∫ₐᵇ f(x) dx = F(b) − F(a)"
+   ],
+   [
+    "∫ von 0 bis 2 x² dx",
+    "8/3"
+   ],
+   [
+    "∫ von 0 bis 3 x² dx",
+    "9"
+   ],
+   [
+    "∫ von 1 bis 2 x³ dx",
+    "15/4"
+   ],
+   [
+    "∫ von 0 bis 1 x³ dx",
+    "1/4"
+   ],
+   [
+    "∫ von 0 bis 2 x dx",
+    "2"
+   ],
+   [
+    "∫ von 1 bis 3 x dx",
+    "4"
+   ],
+   [
+    "∫ von 0 bis 4 x dx",
+    "8"
+   ],
+   [
+    "∫ von 0 bis 1 x⁴ dx",
+    "1/5"
+   ]
+  ]
+ },
+ {
+  "id": "m_vektor",
+  "subject": "mathe",
+  "stage": "s2",
+  "grades": [
+   "11",
+   "12",
+   "13"
+  ],
+  "lang": "de",
+  "title": "Vektoren",
+  "description": "Analytische Geometrie.",
+  "cards": [
+   [
+    "Skalarprodukt (1|−2|4) · (−2|3|0)",
+    "−8"
+   ],
+   [
+    "Skalarprodukt (−2|−2|−1) · (1|−1|2)",
+    "−2"
+   ],
+   [
+    "Skalarprodukt (1|−1|5) · (−2|−2|1)",
+    "5"
+   ],
+   [
+    "Skalarprodukt (2|2|−2) · (−1|4|−1)",
+    "8"
+   ],
+   [
+    "Skalarprodukt (1|4|1) · (0|4|4)",
+    "20"
+   ],
+   [
+    "Skalarprodukt (0|−3|0) · (−3|−4|0)",
+    "12"
+   ],
+   [
+    "Skalarprodukt (1|−2|−4) · (5|−3|−2)",
+    "19"
+   ],
+   [
+    "Skalarprodukt (0|3|4) · (0|2|0)",
+    "6"
+   ],
+   [
+    "Betrag von (3|4|0)",
+    "5"
+   ],
+   [
+    "Betrag von (2|3|6)",
+    "7"
+   ],
+   [
+    "Betrag von (1|2|2)",
+    "3"
+   ],
+   [
+    "Vektoren orthogonal, wenn …",
+    "ihr Skalarprodukt 0 ist"
+   ],
+   [
+    "Betrag eines Vektors (a|b|c)",
+    "√(a² + b² + c²)"
+   ],
+   [
+    "Geradengleichung (Parameterform)",
+    "x = p + t · u"
+   ],
+   [
+    "Zwei Vektoren kollinear, wenn …",
+    "der eine ein Vielfaches des anderen ist"
+   ]
+  ]
+ },
+ {
+  "id": "m_stochastik",
+  "subject": "mathe",
+  "stage": "s2",
+  "grades": [
+   "11",
+   "12",
+   "13"
+  ],
+  "lang": "de",
+  "title": "Stochastik",
+  "description": "Binomialkoeffizient, Würfel, Binomialverteilung.",
+  "cards": [
+   [
+    "(5 über 2)",
+    "10"
+   ],
+   [
+    "(6 über 3)",
+    "20"
+   ],
+   [
+    "(10 über 2)",
+    "45"
+   ],
+   [
+    "(8 über 1)",
+    "8"
+   ],
+   [
+    "(7 über 3)",
+    "35"
+   ],
+   [
+    "(10 über 3)",
+    "120"
+   ],
+   [
+    "(4 über 2)",
+    "6"
+   ],
+   [
+    "(9 über 0)",
+    "1"
+   ],
+   [
+    "P(Augenzahl 6 beim Würfel)",
+    "1/6"
+   ],
+   [
+    "P(gerade Augenzahl beim Würfel)",
+    "1/2"
+   ],
+   [
+    "P(zweimal Kopf bei zwei Münzwürfen)",
+    "1/4"
+   ],
+   [
+    "P(Summe 7 bei zwei Würfeln)",
+    "1/6"
+   ],
+   [
+    "Erwartungswert eines fairen Würfels",
+    "3,5"
+   ],
+   [
+    "Binomialverteilung: P(X = k)",
+    "(n über k) · pᵏ · (1 − p)ⁿ⁻ᵏ"
+   ],
+   [
+    "Erwartungswert der Binomialverteilung",
+    "μ = n · p"
+   ],
+   [
+    "Gegenereignis",
+    "P(Ā) = 1 − P(A)"
+   ]
+  ]
+ },
+ {
+  "id": "m_explog",
+  "subject": "mathe",
+  "stage": "s2",
+  "grades": [
+   "11",
+   "12",
+   "13"
+  ],
+  "lang": "de",
+  "title": "Exponential- und Logarithmusfunktionen",
+  "description": "Rechenregeln und Werte.",
+  "cards": [
+   [
+    "ln e",
+    "1"
+   ],
+   [
+    "ln 1",
+    "0"
+   ],
+   [
+    "log₁₀ 1000",
+    "3"
+   ],
+   [
+    "log₁₀ 0,01",
+    "−2"
+   ],
+   [
+    "log₂ 32",
+    "5"
+   ],
+   [
+    "log₂ 1024",
+    "10"
+   ],
+   [
+    "log₃ 81",
+    "4"
+   ],
+   [
+    "log(a · b)",
+    "log a + log b"
+   ],
+   [
+    "log(a / b)",
+    "log a − log b"
+   ],
+   [
+    "log(aⁿ)",
+    "n · log a"
+   ],
+   [
+    "e^(ln x)",
+    "x (für x > 0)"
+   ],
+   [
+    "Ableitung von e^(kx)",
+    "k · e^(kx)"
+   ],
+   [
+    "Exponentielles Wachstum",
+    "f(t) = a · bᵗ (b > 1)"
+   ],
+   [
+    "Halbwertszeit bei f(t) = a · e^(−kt)",
+    "T = ln 2 / k"
+   ]
+  ]
+ },
+ {
+  "id": "m_dreisatz",
+  "subject": "mathe",
+  "stage": "v",
+  "grades": [
+   "L1",
+   "L2"
+  ],
+  "lang": "de",
+  "title": "Dreisatz im Beruf",
+  "description": "Proportionale Zuordnungen.",
+  "cards": [
+   [
+    "4 Stück kosten 12,00 €. Was kosten 9 Stück?",
+    "27,00 €"
+   ],
+   [
+    "5 Stück kosten 15,00 €. Was kosten 20 Stück?",
+    "60,00 €"
+   ],
+   [
+    "4 Stück kosten 16,00 €. Was kosten 7 Stück?",
+    "28,00 €"
+   ],
+   [
+    "4 Stück kosten 16,00 €. Was kosten 20 Stück?",
+    "80,00 €"
+   ],
+   [
+    "5 Stück kosten 37,50 €. Was kosten 20 Stück?",
+    "150,00 €"
+   ],
+   [
+    "6 Stück kosten 45,00 €. Was kosten 9 Stück?",
+    "67,50 €"
+   ],
+   [
+    "8 Stück kosten 96,00 €. Was kosten 12 Stück?",
+    "144,00 €"
+   ],
+   [
+    "4 Stück kosten 24,00 €. Was kosten 10 Stück?",
+    "60,00 €"
+   ],
+   [
+    "4 Stück kosten 24,00 €. Was kosten 20 Stück?",
+    "120,00 €"
+   ],
+   [
+    "4 Stück kosten 20,00 €. Was kosten 12 Stück?",
+    "60,00 €"
+   ],
+   [
+    "6 Stück kosten 18,00 €. Was kosten 10 Stück?",
+    "30,00 €"
+   ],
+   [
+    "2 Stück kosten 15,00 €. Was kosten 15 Stück?",
+    "112,50 €"
+   ],
+   [
+    "6 Stück kosten 36,00 €. Was kosten 20 Stück?",
+    "120,00 €"
+   ],
+   [
+    "6 Stück kosten 24,00 €. Was kosten 15 Stück?",
+    "60,00 €"
+   ],
+   [
+    "2 Stück kosten 24,00 €. Was kosten 9 Stück?",
+    "108,00 €"
+   ],
+   [
+    "4 Stück kosten 30,00 €. Was kosten 9 Stück?",
+    "67,50 €"
+   ]
+  ]
+ },
+ {
+  "id": "m_kaufmrechnen",
+  "subject": "mathe",
+  "stage": "v",
+  "grades": [
+   "L1",
+   "L2",
+   "L3"
+  ],
+  "lang": "de",
+  "title": "Kaufmännisches Rechnen",
+  "description": "Umsatzsteuer und Rabatt.",
+  "cards": [
+   [
+    "10,00 € netto + 19 % USt = ?",
+    "11,90 €"
+   ],
+   [
+    "120,00 € abzüglich 10 % Rabatt",
+    "108,00 €"
+   ],
+   [
+    "80,00 € netto + 19 % USt = ?",
+    "95,20 €"
+   ],
+   [
+    "120,00 € abzüglich 25 % Rabatt",
+    "90,00 €"
+   ],
+   [
+    "1.000,00 € netto + 19 % USt = ?",
+    "1.190,00 €"
+   ],
+   [
+    "350,00 € abzüglich 10 % Rabatt",
+    "315,00 €"
+   ],
+   [
+    "100,00 € netto + 19 % USt = ?",
+    "119,00 €"
+   ],
+   [
+    "200,00 € abzüglich 5 % Rabatt",
+    "190,00 €"
+   ],
+   [
+    "200,00 € abzüglich 20 % Rabatt",
+    "160,00 €"
+   ],
+   [
+    "350,00 € abzüglich 5 % Rabatt",
+    "332,50 €"
+   ],
+   [
+    "350,00 € abzüglich 20 % Rabatt",
+    "280,00 €"
+   ],
+   [
+    "250,00 € netto + 19 % USt = ?",
+    "297,50 €"
+   ],
+   [
+    "40,00 € abzüglich 20 % Rabatt",
+    "32,00 €"
+   ],
+   [
+    "150,00 € netto + 19 % USt = ?",
+    "178,50 €"
+   ],
+   [
+    "120,00 € abzüglich 30 % Rabatt",
+    "84,00 €"
+   ],
+   [
+    "200,00 € abzüglich 25 % Rabatt",
+    "150,00 €"
+   ]
+  ]
+ },
+ {
+  "id": "m_einheiten",
+  "subject": "mathe",
+  "stage": "v",
+  "grades": [
+   "L1",
+   "L2",
+   "L3"
+  ],
+  "lang": "de",
+  "title": "Einheiten umrechnen",
+  "description": "Technische und physikalische Einheiten.",
+  "cards": [
+   [
+    "1 m² = … cm²",
+    "10.000 cm²"
+   ],
+   [
+    "1 m³ = … l",
+    "1.000 l"
+   ],
+   [
+    "1 l = … cm³",
+    "1.000 cm³"
+   ],
+   [
+    "1 ha = … m²",
+    "10.000 m²"
+   ],
+   [
+    "1 km² = … ha",
+    "100 ha"
+   ],
+   [
+    "1 kWh = … Wh",
+    "1.000 Wh"
+   ],
+   [
+    "1 bar = … Pa",
+    "100.000 Pa"
+   ],
+   [
+    "1 N = …",
+    "1 kg · m/s²"
+   ],
+   [
+    "1 W = …",
+    "1 J/s"
+   ],
+   [
+    "1 mm = … µm",
+    "1.000 µm"
+   ],
+   [
+    "Umrechnung km/h in m/s",
+    "durch 3,6 teilen"
+   ],
+   [
+    "72 km/h in m/s",
+    "20 m/s"
+   ],
+   [
+    "1 kN = … N",
+    "1.000 N"
+   ],
+   [
+    "°C in K",
+    "+ 273,15"
+   ]
+  ]
+ },
+ {
+  "id": "m_linalg",
+  "subject": "mathe",
+  "stage": "u",
+  "grades": [
+   "S1",
+   "S2"
+  ],
+  "lang": "de",
+  "title": "Lineare Algebra",
+  "description": "Determinanten und Grundbegriffe.",
+  "cards": [
+   [
+    "det [[−2, −6], [5, −3]]",
+    "36"
+   ],
+   [
+    "det [[4, 0], [−1, 7]]",
+    "28"
+   ],
+   [
+    "det [[6, 3], [2, −4]]",
+    "−30"
+   ],
+   [
+    "det [[5, 2], [−3, 4]]",
+    "26"
+   ],
+   [
+    "det [[2, 4], [4, 2]]",
+    "−12"
+   ],
+   [
+    "det [[−3, −3], [2, 9]]",
+    "−21"
+   ],
+   [
+    "det [[−2, −2], [4, −6]]",
+    "20"
+   ],
+   [
+    "det [[8, −2], [0, −5]]",
+    "−40"
+   ],
+   [
+    "det [[3, 0], [6, −1]]",
+    "−3"
+   ],
+   [
+    "Determinante einer 2×2-Matrix [[a, b], [c, d]]",
+    "ad − bc"
+   ],
+   [
+    "Matrix invertierbar, wenn …",
+    "die Determinante ≠ 0 ist"
+   ],
+   [
+    "(A · B)ᵀ",
+    "Bᵀ · Aᵀ"
+   ],
+   [
+    "Einheitsmatrix",
+    "Diagonale 1, sonst 0"
+   ],
+   [
+    "Rang einer Matrix",
+    "Maximale Anzahl linear unabhängiger Zeilen (oder Spalten)"
+   ],
+   [
+    "Eigenwertgleichung",
+    "A · v = λ · v (v ≠ 0)"
+   ]
+  ]
+ },
+ {
+  "id": "m_analysis",
+  "subject": "mathe",
+  "stage": "u",
+  "grades": [
+   "S1",
+   "S2"
+  ],
+  "lang": "de",
+  "title": "Analysis I",
+  "description": "Grenzwerte, Reihen, Sätze.",
+  "cards": [
+   [
+    "lim (1 + 1/n)ⁿ für n → ∞",
+    "e"
+   ],
+   [
+    "lim (sin x) / x für x → 0",
+    "1"
+   ],
+   [
+    "lim 1/n für n → ∞",
+    "0"
+   ],
+   [
+    "Geometrische Reihe Σ qᵏ (|q| < 1)",
+    "1 / (1 − q)"
+   ],
+   [
+    "Harmonische Reihe Σ 1/k",
+    "divergiert"
+   ],
+   [
+    "Σ 1/k² (k ≥ 1)",
+    "π² / 6"
+   ],
+   [
+    "Stetigkeit in x₀",
+    "lim f(x) für x → x₀ = f(x₀)"
+   ],
+   [
+    "Regel von L’Hospital",
+    "Bei 0/0 oder ∞/∞: lim f/g = lim f′/g′ (wenn dieser existiert)"
+   ],
+   [
+    "Taylorreihe von eˣ",
+    "Σ xᵏ / k!"
+   ],
+   [
+    "Zwischenwertsatz",
+    "Stetige f auf [a, b] nimmt jeden Wert zwischen f(a) und f(b) an"
+   ],
+   [
+    "Mittelwertsatz",
+    "Es gibt ξ mit f′(ξ) = (f(b) − f(a)) / (b − a)"
+   ],
+   [
+    "Σ k für k = 1 bis n",
+    "n(n + 1) / 2"
+   ]
+  ]
+ },
+ {
+  "id": "m_alltag",
+  "subject": "mathe",
+  "stage": "w",
+  "grades": [],
+  "lang": "de",
+  "title": "Alltagsmathe",
+  "description": "Prozente und Preise im Alltag.",
+  "cards": [
+   [
+    "Preis 60,00 €, 30 % reduziert. Neuer Preis?",
+    "42,00 €"
+   ],
+   [
+    "1 Liter kostet 1,50 €. Was kosten 1,5 Liter?",
+    "2,25 €"
+   ],
+   [
+    "Preis 60,00 €, 20 % reduziert. Neuer Preis?",
+    "48,00 €"
+   ],
+   [
+    "1 Liter kostet 2,40 €. Was kosten 5 Liter?",
+    "12,00 €"
+   ],
+   [
+    "Preis 80,00 €, 10 % reduziert. Neuer Preis?",
+    "72,00 €"
+   ],
+   [
+    "1 Liter kostet 1,80 €. Was kosten 5 Liter?",
+    "9,00 €"
+   ],
+   [
+    "Preis 40,00 €, 10 % reduziert. Neuer Preis?",
+    "36,00 €"
+   ],
+   [
+    "Preis 150,00 €, 50 % reduziert. Neuer Preis?",
+    "75,00 €"
+   ],
+   [
+    "1 Liter kostet 1,80 €. Was kosten 3 Liter?",
+    "5,40 €"
+   ],
+   [
+    "Preis 40,00 €, 30 % reduziert. Neuer Preis?",
+    "28,00 €"
+   ],
+   [
+    "1 Liter kostet 1,80 €. Was kosten 2 Liter?",
+    "3,60 €"
+   ],
+   [
+    "Preis 60,00 €, 10 % reduziert. Neuer Preis?",
+    "54,00 €"
+   ],
+   [
+    "1 Liter kostet 1,20 €. Was kosten 3 Liter?",
+    "3,60 €"
+   ],
+   [
+    "Preis 150,00 €, 20 % reduziert. Neuer Preis?",
+    "120,00 €"
+   ],
+   [
+    "Preis 120,00 €, 10 % reduziert. Neuer Preis?",
+    "108,00 €"
+   ],
+   [
+    "1 Liter kostet 1,20 €. Was kosten 2 Liter?",
+    "2,40 €"
+   ]
+  ]
+ }
+]

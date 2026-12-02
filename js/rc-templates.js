@@ -81,12 +81,53 @@
 			[['Arithmetisches Mittel', 'Summe aller Werte / Anzahl der Werte'], ['Median', 'Mittlerer Wert der geordneten Datenreihe'], ['Modus', 'Häufigster Wert'], ['Spannweite', 'Maximum − Minimum'], ['Varianz', 'Mittlere quadratische Abweichung vom Mittelwert'], ['Standardabweichung', 'Wurzel aus der Varianz'], ['Korrelationskoeffizient r', 'Liegt zwischen −1 und +1'], ['Nullhypothese H₀', 'Annahme „kein Effekt“, die getestet wird'], ['p-Wert', 'Wahrscheinlichkeit für ein mindestens so extremes Ergebnis, wenn H₀ gilt'], ['Übliches Signifikanzniveau', '5 % (α = 0,05)'], ['Normalverteilung', 'Symmetrische, glockenförmige Verteilung'], ['Stichprobe', 'Teilmenge der Grundgesamtheit']]]
 	];
 
-	var list = T.map(function (r) {
-		return { id: r[0], subject: r[1], schoolType: r[2], grades: r[3], lang: r[4], title: r[5], description: r[6], cards: r[7].map(function (c) { return { front: c[0], back: c[1] }; }) };
+	/* A deck belongs to a stage; the stage lists every school type it fits. */
+	var STAGE_TYPES = {
+		p: ['grundschule', 'foerderschule'],
+		s1: ['hauptschule', 'realschule', 'gymnasium', 'gesamtschule', 'foerderschule'],
+		s2: ['gymnasium', 'gesamtschule', 'oberstufe_beruf'],
+		v: ['berufsschule'],
+		u: ['uni'],
+		w: ['weiterbildung']
+	};
+	var STAGE_LABEL = {
+		p: ['Primary school', 'Grundschule', 'Primaria'], s1: ['Lower secondary (5–10)', 'Sekundarstufe I', 'Secondaria I'], s2: ['Upper secondary', 'Oberstufe', 'Secondaria II'],
+		v: ['Vocational school', 'Berufsschule', 'Scuola professionale'], u: ['University', 'Hochschule', 'Università'], w: ['Adult education', 'Weiterbildung', 'Formazione adulti']
+	};
+	function stageOfLegacy(type, grades) {
+		if (type === 'grundschule') { return 'p'; }
+		if (type === 'berufsschule') { return 'v'; }
+		if (type === 'uni') { return 'u'; }
+		if (type === 'weiterbildung') { return 'w'; }
+		return Number(grades[0]) >= 11 ? 's2' : 's1';
+	}
+	function make(id, subject, stage, grades, lang, title, description, cards) {
+		var types = STAGE_TYPES[stage] || [];
+		/* University and vocational decks fit every semester / year of training. */
+		if (stage === 'u' || stage === 'v' || stage === 'w') { grades = []; }
+		return { id: id, subject: subject, stage: stage, types: types, schoolType: types[0] || '', grades: grades || [], lang: lang, title: title, description: description, cards: cards.map(function (c) { return { front: c[0], back: c[1] }; }) };
+	}
+	var list = T.map(function (r) { return make(r[0], r[1], stageOfLegacy(r[2], r[3]), r[3], r[4], r[5], r[6], r[7]); });
+	/* The bigger catalogue (js/rc-library.js, built from library/*.json). */
+	(window.RC_LIBRARY || []).forEach(function (d) {
+		if (d && d.id && Array.isArray(d.cards)) { list.push(make(d.id, d.subject, d.stage, d.grades, d.lang || 'de', d.title, d.description || '', d.cards)); }
 	});
+	function fits(x, type, grade, subject) {
+		if (type && x.types.indexOf(type) < 0) { return false; }
+		if (grade && x.grades.length && x.grades.indexOf(grade) < 0) { return false; }
+		if (subject && x.subject !== subject) { return false; }
+		return true;
+	}
+	function stageLabel(stage) {
+		var l = RC.i18n && RC.i18n.lang ? RC.i18n.lang() : 'de';
+		var r = STAGE_LABEL[stage] || ['', '', ''];
+		return r[l === 'en' ? 0 : l === 'it' ? 2 : 1];
+	}
 
 	RC.templates = {
 		list: list,
+		fits: fits,
+		stageLabel: stageLabel,
 		get: function (id) { return list.filter(function (x) { return x.id === id; })[0] || null; },
 		/** Creates a deck from a template, returns the new deck. */
 		install: function (id, extra) {
@@ -97,7 +138,7 @@
 			var color = sch ? sch.subjectColor(tpl.subject) : '#0d9488';
 			return RC.api.post('/api/decks', {
 				title: tpl.title, description: tpl.description, lang: tpl.lang, topic: extra.topic || '', color: color,
-				schoolType: tpl.schoolType, grade: (extra.grade || tpl.grades[0] || ''), subject: tpl.subject, dailyLimit: extra.dailyLimit || 50
+				schoolType: (extra.schoolType && tpl.types.indexOf(extra.schoolType) >= 0 ? extra.schoolType : tpl.schoolType), grade: (extra.grade && (tpl.grades.indexOf(extra.grade) >= 0 || !tpl.grades.length) ? extra.grade : (tpl.grades[0] || '')), subject: tpl.subject, dailyLimit: extra.dailyLimit || 50
 			}).then(function (deck) {
 				var id2 = deck.id;
 				var chain = Promise.resolve();

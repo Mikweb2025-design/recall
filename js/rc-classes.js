@@ -389,17 +389,17 @@
 			var grid = m.querySelector('#rc-libgrid');
 			function draw() {
 				var t = form.elements.schoolType.value, g = form.elements.grade.value, s = form.elements.subject.value;
-				var list = RC.templates.list.filter(function (x) { return (!t || x.schoolType === t || (t === 'gesamtschule' && x.schoolType === 'gymnasium')) && (!g || x.grades.indexOf(g) >= 0) && (!s || x.subject === s); });
+				var list = RC.templates.list.filter(function (x) { return RC.templates.fits(x, t, g, s); });
 				grid.innerHTML = list.length ? list.map(function (x, i) {
 					return '<article class="rc-tpl" style="--cc:' + SC.subjectColor(x.subject) + ';animation-delay:' + (i * 0.04) + 's"><span class="rc-tpl__ico">' + SC.subjectEmoji(x.subject) + '</span>' +
 						'<h3>' + esc(x.title) + '</h3><p>' + esc(x.description) + '</p>' +
-						'<span class="rc-tpl__meta">' + esc(SC.typeName(x.schoolType)) + ' · ' + esc(x.grades.length > 1 ? SC.gradeShort(x.grades[0]) + '–' + SC.gradeShort(x.grades[x.grades.length - 1]) : SC.gradeShort(x.grades[0])) + ' · ' + esc(ct('lib.cards', { n: x.cards.length })) + '</span>' +
+						'<span class="rc-tpl__meta">' + esc(RC.templates.stageLabel(x.stage)) + (x.grades.length ? ' · ' + esc(x.grades.length > 1 ? SC.gradeShort(x.grades[0]) + '–' + SC.gradeShort(x.grades[x.grades.length - 1]) : SC.gradeShort(x.grades[0])) : '') + ' · ' + esc(ct('lib.cards', { n: x.cards.length })) + '</span>' +
 						'<button type="button" class="rc-btn rc-btn--primary rc-btn--sm" data-tpl="' + x.id + '">' + esc(ct('lib.add')) + '</button></article>';
 				}).join('') : '<p class="rc-muted">' + esc(ct('lib.none')) + '</p>';
 				Array.prototype.forEach.call(grid.querySelectorAll('[data-tpl]'), function (b) {
 					b.addEventListener('click', function () {
 						b.disabled = true;
-						RC.templates.install(b.getAttribute('data-tpl'), { grade: g || '' }).then(function (deck) {
+						RC.templates.install(b.getAttribute('data-tpl'), { grade: g || '', schoolType: t || '' }).then(function (deck) {
 							var after = cls ? RC.api.post('/api/classes/' + cls.id + '/assign', { deckId: deck.id, share: true }) : Promise.resolve();
 							return after.then(function () {
 								RC.toast(ct('lib.added', { t: deck.title }), 'success'); RC.fun.sound('win'); RC.fun.confetti({ count: 70 });
@@ -539,11 +539,12 @@
 			RC.classes.profile = profile;
 			if (!main_.isConnected || main_.querySelector('.rc-forclass')) { return; }
 			myClassesHome(main_);
-			var list = RC.templates.list.filter(function (x) { return profile.schoolType && (x.schoolType === profile.schoolType || (profile.schoolType === 'gesamtschule' && x.schoolType === 'gymnasium')) && (!profile.grade || x.grades.indexOf(profile.grade) >= 0); }).slice(0, 6);
+			var list = RC.templates.list.filter(function (x) { return profile.schoolType && RC.templates.fits(x, profile.schoolType, profile.grade, ''); });
+			list = list.sort(function () { return Math.random() - 0.5; }).slice(0, 8);
 			var teacher = profile.role === 'teacher';
 			var html = '<section class="rc-forclass"><div class="rc-forclass__head"><h2 class="rc-h2">' + (list.length ? '🎯 ' + esc(ct('lib.forYou')) : '✨ ' + esc(ct('lib'))) + '</h2><span class="rc-forclass__links">' +
 				'<a class="rc-chipx" href="#/library">' + esc(ct('lib.all')) + ' →</a>' + (teacher ? '<a class="rc-chipx rc-chipx--accent" href="#/classes">🏫 ' + esc(ct('classes')) + ' →</a>' : '') + '</span></div>' +
-				(list.length ? '<div class="rc-forclass__row">' + list.map(function (x) { return '<a class="rc-minitpl" style="--cc:' + SC.subjectColor(x.subject) + '" href="#/library?type=' + x.schoolType + '&grade=' + (x.grades[0] || '') + '&subject=' + x.subject + '"><span>' + SC.subjectEmoji(x.subject) + '</span><strong>' + esc(x.title) + '</strong></a>'; }).join('') + '</div>' : '') + '</section>';
+				(list.length ? '<div class="rc-forclass__row">' + list.map(function (x) { return '<a class="rc-minitpl" style="--cc:' + SC.subjectColor(x.subject) + '" href="#/library?type=' + (profile.schoolType || x.schoolType) + '&grade=' + (profile.grade || x.grades[0] || '') + '&subject=' + x.subject + '"><span>' + SC.subjectEmoji(x.subject) + '</span><strong>' + esc(x.title) + '</strong></a>'; }).join('') + '</div>' : '') + '</section>';
 			var hero = main_.querySelector('.rc-hero');
 			var host = document.createElement('div'); host.innerHTML = html;
 			if (hero && hero.nextSibling) { hero.parentNode.insertBefore(host.firstChild, hero.nextSibling); } else { main_.insertBefore(host.firstChild, main_.firstChild); }

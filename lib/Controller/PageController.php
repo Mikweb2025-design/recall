@@ -54,7 +54,7 @@ class PageController extends Controller {
 			$css .= '<link rel="stylesheet" href="' . $e($file('css', $n, 'css')) . '">' . "\n";
 		}
 		$js = '';
-		foreach (['rc-boot', 'rc-i18n', 'rc-core', 'rc-charts', 'rc-review', 'rc-fun', 'rc-qr', 'rc-live', 'rc-pwa', 'rc-games', 'rc-school', 'rc-templates', 'rc-classes', 'rc-import', 'rc-extras', 'rc-roles', 'rc-app'] as $n) {
+		foreach (['rc-boot', 'rc-i18n', 'rc-core', 'rc-charts', 'rc-review', 'rc-fun', 'rc-qr', 'rc-live', 'rc-pwa', 'rc-games', 'rc-school', 'rc-library', 'rc-templates', 'rc-classes', 'rc-import', 'rc-extras', 'rc-roles', 'rc-app'] as $n) {
 			$js .= '<script src="' . $e($file('js', $n, 'js')) . '"></script>' . "\n";
 		}
 		$html = '<!doctype html><html lang="' . $e($lang) . '"><head><meta charset="utf-8">'

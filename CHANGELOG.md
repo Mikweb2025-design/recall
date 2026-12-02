@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.8.0]
+
+### Added
+- Library covers every school type, grade and subject: 217 decks with 3,584 cards (Grundschule 1–4, Sekundarstufe I 5–10, Oberstufe 11–13, Berufsschule, Hochschule, Weiterbildung). Math decks are generated per grade with computed answers.
+- A deck fits all school types of its stage (e.g. Sek I decks for Haupt-, Real-, Gesamtschule, Gymnasium and Förderschule); university, vocational and adult decks fit every semester / year.
+- `bin/build-library.js`: builds `js/rc-library.js` from `library/*.json`, validates every deck and reports coverage gaps.
+
 ## [0.7.1]
 
 ### Added
