@@ -15,12 +15,14 @@ class Admin implements ISettings {
 	public function __construct(
 		private IAppManager $appManager,
 		private \OCP\IL10N $l10n,
+		private \OCP\IURLGenerator $url,
 	) {
 	}
 
 	public function getForm(): TemplateResponse {
 		return new TemplateResponse('recall', 'settings/admin', [
 			'recallVersion' => $this->appManager->getAppVersion('recall'),
+			'adminUrl' => $this->url->linkToRoute('recall.page.index') . '#/admin',
 		], '');
 	}
 
