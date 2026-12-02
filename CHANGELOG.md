@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.9.0]
+
+### Added
+- Four new games built from any deck, made for younger learners: Balloon Pop (pop the balloon with the right answer before it flies away), Rocket Race (beat the UFO to the moon), Letter Jumble (build the answer from shuffled letter tiles, with hints) and Whack-a-Mole (bonk the mole holding the right answer).
+- Hearts, particle bursts, stars and XP for every new game; reduced-motion friendly.
+
 ## [0.8.3]
 
 ### Added

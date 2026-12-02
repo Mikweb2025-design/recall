@@ -219,7 +219,7 @@
 	var ROUTES = [
 		{ re: /^\/$/, view: viewDecksFun, nav: 'decks', title: 'titles.decks' },
 		{ re: /^\/play$/, view: (RC.roles ? RC.roles.guard('games', function (m, r, p, c) { return RC.games ? RC.games.hub(m, r, p, c) : viewNotFound(m, r, p, c); }) : function (m, r, p, c) { return RC.games ? RC.games.hub(m, r, p, c) : viewNotFound(m, r, p, c); }), nav: 'play', title: 'titles.play' },
-		{ re: /^\/play\/(memory|lightning|boss)\/(\d+)$/, view: (RC.roles ? RC.roles.guard('games', function (m, r, p, c) { return RC.games ? RC.games.play(m, r, p, c) : viewNotFound(m, r, p, c); }) : function (m, r, p, c) { return RC.games ? RC.games.play(m, r, p, c) : viewNotFound(m, r, p, c); }), nav: 'play', title: 'titles.play' },
+		{ re: /^\/play\/(memory|lightning|boss|balloon|rocket|scramble|mole)\/(\d+)$/, view: (RC.roles ? RC.roles.guard('games', function (m, r, p, c) { return RC.games ? RC.games.play(m, r, p, c) : viewNotFound(m, r, p, c); }) : function (m, r, p, c) { return RC.games ? RC.games.play(m, r, p, c) : viewNotFound(m, r, p, c); }), nav: 'play', title: 'titles.play' },
 		{ re: /^\/achievements$/, view: function (m) { return RC.fun ? RC.fun.viewAchievements(m) : null; }, nav: 'achievements', title: 'titles.achievements' },
 		{ re: /^\/deck\/new$/, view: (RC.roles ? RC.roles.guard('createDecks', viewDeckForm) : viewDeckForm), nav: 'decks', title: 'titles.deckNew' },
 		{ re: /^\/deck\/(\d+)$/, view: viewDeck, nav: 'decks', title: 'titles.deck' },

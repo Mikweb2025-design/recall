@@ -4,7 +4,7 @@
  */
 'use strict';
 
-var VERSION = 'v8';
+var VERSION = 'v9';
 var SHELL_CACHE = 'recall-shell-' + VERSION;
 var ASSET_CACHE = 'recall-assets-' + VERSION;
 var API_CACHE = 'recall-api-' + VERSION;
