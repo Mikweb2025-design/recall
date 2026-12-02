@@ -31,17 +31,17 @@ class LiveController extends Controller {
 
 	#[NoAdminRequired]
 	public function get(string $code): JSONResponse {
-		return $this->respond(fn (): array => $this->live->get($code));
+		return $this->respond(fn (): array => $this->live->get($code, (bool)$this->request->getParam('play')));
 	}
 
 	#[NoAdminRequired]
 	public function join(string $code): JSONResponse {
-		return $this->respond(fn (): array => $this->live->join($code, (string)($this->request->getParam('nick') ?? '')));
+		return $this->respond(fn (): array => $this->live->join($code, (string)($this->request->getParam('nick') ?? ''), (bool)$this->request->getParam('play')));
 	}
 
 	#[NoAdminRequired]
 	public function answer(string $code): JSONResponse {
-		return $this->respond(fn (): array => $this->live->answer($code, $this->request->getParam('choice')));
+		return $this->respond(fn (): array => $this->live->answer($code, $this->request->getParam('choice'), (bool)$this->request->getParam('play')));
 	}
 
 	#[NoAdminRequired]

@@ -69,6 +69,8 @@
 		'err.not_found': ['No quiz with this code.', 'Kein Quiz mit diesem Code.', 'Nessun quiz con questo codice.'],
 		'err.forbidden': ['This quiz is only for the class group.', 'Dieses Quiz ist nur für die Klassengruppe.', 'Questo quiz è solo per il gruppo della classe.'],
 		'err.not_enough_cards': ['The deck needs at least 4 cards with different answers.', 'Das Deck braucht mindestens 4 Karten mit unterschiedlichen Antworten.', 'Il mazzo richiede almeno 4 carte con risposte diverse.'],
+		'playalong': ['Play along', 'Selbst mitspielen', 'Gioca anche tu'],
+		'hosthint': ['This screen is the board for the class (projector). Students answer on their own device – or open “Play along” in a second tab.', 'Dieser Bildschirm ist die Tafel für die Klasse (Beamer). Geantwortet wird am eigenen Gerät – oder „Selbst mitspielen“ in einem zweiten Tab öffnen.', 'Questa schermata è la lavagna per la classe (proiettore). Si risponde dal proprio dispositivo – oppure apri “Gioca anche tu” in una seconda scheda.'],
 		'err.no_players': ['Wait until at least one student has joined.', 'Warte, bis mindestens ein Schüler beigetreten ist.', 'Aspetta che almeno uno studente sia entrato.'],
 		'err.generic': ['Something went wrong.', 'Etwas ist schiefgelaufen.', 'Qualcosa è andato storto.'],
 		'xp': ['+{n} XP', '+{n} XP', '+{n} XP'],
@@ -153,7 +155,8 @@
 
 	/* ------------------------------------------------------------ session */
 
-	function run(main, code, forceHost) {
+	function run(main, code, forceHost, play) {
+		var qs = play ? '?play=1' : '';
 		setMain(main);
 		var S = { code: code, d: null, key: '', recvAt: 0, poll: null, tick: null, phase: '', stopped: false, host: false, rendered: null, xpDone: false };
 		var root = document.createElement('div');
@@ -182,7 +185,7 @@
 		function doPoll() {
 			if (S.stopped) { return; }
 			if (!root.isConnected) { stop(); return; }
-			RC.api.get('/api/live/' + S.code, { silent: true }).then(function (d) {
+			RC.api.get('/api/live/' + S.code + qs, { silent: true }).then(function (d) {
 				if (S.stopped) { return; }
 				if (forceHost && !d.isHost) { window.location.hash = '#/live/' + S.code; return; }
 				handle(d);
@@ -276,7 +279,7 @@
 				f.addEventListener('submit', function (ev) {
 					ev.preventDefault();
 					f.querySelector('button').disabled = true;
-					RC.api.post('/api/live/' + S.code + '/join', { nick: f.elements.nick.value }, { silent: true }).then(function (nd) { sfx('pop'); handle(nd); }).catch(function (e) { f.querySelector('button').disabled = false; RC.toast(errText(e), 'error'); });
+					RC.api.post('/api/live/' + S.code + '/join' + qs, { nick: f.elements.nick.value }, { silent: true }).then(function (nd) { sfx('pop'); handle(nd); }).catch(function (e) { f.querySelector('button').disabled = false; RC.toast(errText(e), 'error'); });
 				});
 				return;
 			}
@@ -299,7 +302,7 @@
 							var i = Number(b.getAttribute('data-i'));
 							Array.prototype.forEach.call(root.querySelectorAll('.rc-lv-opt'), function (x) { x.disabled = true; });
 							b.classList.add('is-chosen'); sfx('pop'); if (F && F.haptic) { F.haptic(15); }
-							RC.api.post('/api/live/' + S.code + '/answer', { choice: i }, { silent: true }).then(function () {
+							RC.api.post('/api/live/' + S.code + '/answer' + qs, { choice: i }, { silent: true }).then(function () {
 								var s = root.querySelector('[data-sent]'); if (s) { s.hidden = false; }
 							}).catch(function (e) {
 								if (e && e.code === 'already_answered') { var s2 = root.querySelector('[data-sent]'); if (s2) { s2.hidden = false; } return; }
@@ -386,7 +389,8 @@
 					'<div class="rc-lv-bigcode" aria-label="' + esc(lt('code')) + '">' + esc(d.code.slice(0, 3)) + ' ' + esc(d.code.slice(3)) + '</div>' +
 					'<div class="rc-lv-qr" data-qr></div><button type="button" class="rc-btn" data-copy>🔗 ' + esc(lt('copy')) + '</button></div>' +
 					'<div class="rc-lv-lobbyside"><p class="rc-lv-count-line" data-players>' + esc(lt('players', { n: d.players })) + '</p><div class="rc-lv-cloud" data-cloud></div>' +
-					'<div class="rc-lv-actions"><button type="button" class="rc-btn rc-btn--primary rc-btn--lg rc-btn--glow" data-start>🚀 ' + esc(lt('startgame')) + '</button><button type="button" class="rc-btn" data-end>' + esc(lt('cancel')) + '</button></div></div></div>';
+					'<div class="rc-lv-actions"><button type="button" class="rc-btn rc-btn--primary rc-btn--lg rc-btn--glow" data-start>🚀 ' + esc(lt('startgame')) + '</button><a class="rc-btn rc-btn--fun" target="_blank" rel="noopener" href="' + esc(window.location.pathname + '#/live/' + d.code + '?play=1') + '">🙋 ' + esc(lt('playalong')) + '</a><button type="button" class="rc-btn" data-end>' + esc(lt('cancel')) + '</button></div>' +
+					'<p class="rc-muted rc-lv-hosthint">' + esc(lt('hosthint')) + '</p></div></div>';
 				mountQr(root.querySelector('[data-qr]'), url);
 				cloud(d);
 				root.querySelector('[data-copy]').addEventListener('click', function () {
@@ -400,6 +404,7 @@
 			if (ph === 'question') {
 				root.innerHTML = top(d, '<span class="rc-lv-chip rc-lv-chip--time">⏱ <b data-time>' + Math.ceil(remaining(d, 'timeLeftMs') / 1000) + '</b></span>') +
 					'<div class="rc-lv-bar"><i data-bar></i></div><div class="rc-lv-q rc-lv-q--host"><p>' + esc(d.question.text) + '</p></div>' + optionsHtml(d, 'host') +
+					'<p class="rc-muted rc-lv-hosthint">🖥️ ' + esc(lt('hosthint')) + ' <a target="_blank" rel="noopener" href="' + esc(window.location.pathname + '#/live/' + d.code + '?play=1') + '">🙋 ' + esc(lt('playalong')) + '</a></p>' +
 					'<div class="rc-lv-hostfoot"><span class="rc-lv-chip" data-answered>' + esc(lt('answered', { a: d.answered || 0, b: d.players })) + '</span><button type="button" class="rc-btn" data-skip>' + esc(lt('skip')) + '</button></div>';
 				root.querySelector('[data-skip]').addEventListener('click', function () { advance(); });
 				return;
@@ -452,7 +457,7 @@
 
 	function joinView(main, route, params) {
 		var code = params && params[1] && /^\d{6}$/.test(params[1]) ? params[1] : '';
-		if (code) { return run(main, code, false); }
+		if (code) { return run(main, code, false, !!(route && route.query && route.query.play)); }
 		setMain(main);
 		main.innerHTML = '<div class="rc-live"><div class="rc-lv-center"><div class="rc-lv-card">' + mascot('happy', 110) + '<h1 class="rc-lv-big">' + esc(lt('enter')) + '</h1><p class="rc-muted">' + esc(lt('enter.sub')) + '</p>' +
 			'<form id="rc-lv-code"><input class="rc-input rc-lv-input rc-lv-input--code" name="code" inputmode="numeric" autocomplete="off" pattern="\\d{6}" maxlength="6" placeholder="000000" aria-label="' + esc(lt('code')) + '"><button class="rc-btn rc-btn--primary rc-btn--lg" type="submit">' + esc(lt('go')) + '</button></form></div></div></div>';

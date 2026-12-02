@@ -147,3 +147,5 @@
 .rc-lb__card b { font-size: 14px; font-weight: 600; }
 .rc-lb__card small { color: var(--rc-muted); font-size: 12.5px; }
 .rc-lv-build { margin-left: auto; }
+.rc-lv-hosthint { margin: 12px auto 0; max-width: 60ch; text-align: center; font-size: 14px; }
+.rc-lv-hosthint a { font-weight: 800; }

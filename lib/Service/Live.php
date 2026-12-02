@@ -143,11 +143,11 @@ class Live {
 
 	/* ---------------------------------------------------------------- players */
 
-	public function join(string $code, string $nick): array {
+	public function join(string $code, string $nick, bool $asPlayer = false): array {
 		$row = $this->load($code);
 		$uid = $this->access->uid();
-		if ((string)$row['uid'] === $uid) {
-			return $this->get($code);
+		if ((string)$row['uid'] === $uid && !$asPlayer) {
+			return $this->get($code, $asPlayer);
 		}
 		$id = (int)$row['id'];
 		$settings = $this->settings($row);
@@ -167,10 +167,10 @@ class Live {
 			$this->live->addPlayer($id, $uid, $name);
 			$this->live->touch($id);
 		}
-		return $this->get($code);
+		return $this->get($code, $asPlayer);
 	}
 
-	public function answer(string $code, mixed $choice): array {
+	public function answer(string $code, mixed $choice, bool $asPlayer = false): array {
 		$row = $this->tick($this->load($code));
 		$uid = $this->access->uid();
 		$id = (int)$row['id'];
@@ -207,11 +207,11 @@ class Live {
 
 	/* ------------------------------------------------------------------ state */
 
-	public function get(string $code): array {
+	public function get(string $code, bool $asPlayer = false): array {
 		$row = $this->tick($this->load($code));
 		$uid = $this->access->uid();
 		$id = (int)$row['id'];
-		$isHost = (string)$row['uid'] === $uid;
+		$isHost = (string)$row['uid'] === $uid && !$asPlayer;
 		$state = (string)$row['state'];
 		$qs = $this->questions($row);
 		$qi = (int)$row['q_index'];

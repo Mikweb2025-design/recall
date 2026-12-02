@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.8.3]
+
+### Added
+- Live quiz: the host can "play along" in a second tab (answering like a student) while the first tab stays the board; hint on the host screen that students answer on their own device.
+
+### Fixed
+- Live quiz starts without players, students can join late, identical toasts no longer stack.
+
 ## [0.8.1]
 
 ### Added
