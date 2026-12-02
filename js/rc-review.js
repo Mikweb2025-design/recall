@@ -705,7 +705,7 @@
 		refs.skeleton = container.querySelector('[data-skeleton]');
 		refs.card = container.querySelector('[data-card]');
 		refs.front = container.querySelector('[data-front]');
-		refs.back = container.querySelector('[data-back]');
+		refs.back = container.querySelector('.rc-card-back [data-back]');
 		refs.frontMedia = container.querySelector('[data-front-media]');
 		refs.backMedia = container.querySelector('[data-back-media]');
 		refs.tags = container.querySelector('[data-tags]');
@@ -815,7 +815,7 @@
 
 		function updateTitle() {
 			if (S.deckTitle) { refs.title.textContent = S.deckTitle; }
-			var back = container.querySelector('[data-back]');
+			var back = container.querySelector('a[data-back], .rc-back[data-back]');
 			if (back) { back.setAttribute('href', S.all ? '#/' : '#/deck/' + S.deckId); }
 		}
 
