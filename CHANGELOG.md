@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.7.1]
+
+### Added
+- Library: 34 ready-made decks with 545 cards (was 15 / 165). New: Der/die/das, Plus und Minus bis 100, Tiere und Pflanzen, Englisch Grundschule, Bundesländer, Irregular verbs, Flächen und Körper, Organe, Säuren und Basen, Das antike Rom, Grundgesetz, Spanisch A1, Ableitungsregeln, Genetik, Stylistic devices, Literaturepochen, Buchführung, Psychologie, Statistik. Einmaleins, Hauptstädte Europas, Elemente, Englisch 5 and Latein extended.
+
 ## [0.7.0]
 
 ### Added
