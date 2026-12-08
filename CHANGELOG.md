@@ -4,6 +4,33 @@ All notable changes to this project will be documented in this file.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.0] - 2026-12-08
+
+First App Store release. Full QA on Nextcloud 35 and 32, security review (`docs/SECURITY.md`), content and
+licence audit (`docs/LICENSES.md`, `library/README.md`).
+
+### Fixed
+- The year heatmap and the 30-day forecast never drew anything (SVG elements were created in the HTML namespace).
+- Anki `.apkg` import failed with an error for every package; a failed import no longer leaves an empty deck.
+- Deck page: stat numbers were tiny and the card phase dot was invisible.
+- Level-up and chest dialogs close with Escape; toasts no longer cover the bottom bar on phones; audio no longer
+  logs a browser warning before the first tap; file input has a label; no more duplicate Permissions/Feature-Policy header.
+- Default language is the server language (English) instead of German for users without a language setting.
+- Invalid app category in `info.xml` replaced (the store would have rejected `education`).
+
+### Security and privacy
+- Live-Quiz join codes: throttled lookups (429), question text only for joined players.
+- Share target search needs the share permission; shares validate user/group; class CSV is owner-only (formula-safe).
+- Strict rating validation, per-user idempotency key, race-safe review insert; deck and card limits.
+- Account deletion also removes Live-Quiz traces and shares; daily cleanup job (30-day purge of deleted decks).
+- Shared computers: offline caches, queue and local progress are wiped when another account signs in.
+- Tests: 52 unit/permission tests (Anki zip bomb and path traversal included).
+
+### Added
+- First-run onboarding with a one-tap demo deck; "review before classroom use" note in the library.
+- Friendly translated error messages (de/en/it).
+- Documentation: `docs/SECURITY.md`, `docs/LICENSES.md`, `library/README.md`, rewritten `docs/PRIVACY.md`.
+
 ## [0.9.0]
 
 ### Added
@@ -26,7 +53,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versio
 ## [0.8.0]
 
 ### Added
-- Library covers every school type, grade and subject: 217 decks with 3,584 cards (Grundschule 1–4, Sekundarstufe I 5–10, Oberstufe 11–13, Berufsschule, Hochschule, Weiterbildung). Math decks are generated per grade with computed answers.
+- Library covers every school type, grade and subject: 183 decks with 3,039 cards (Grundschule 1–4, Sekundarstufe I 5–10, Oberstufe 11–13, Berufsschule, Hochschule, Weiterbildung). Math decks are generated per grade with computed answers.
 - A deck fits all school types of its stage (e.g. Sek I decks for Haupt-, Real-, Gesamtschule, Gymnasium and Förderschule); university, vocational and adult decks fit every semester / year.
 - `bin/build-library.js`: builds `js/rc-library.js` from `library/*.json`, validates every deck and reports coverage gaps.
 

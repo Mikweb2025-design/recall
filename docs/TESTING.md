@@ -14,38 +14,40 @@ php tests/run.php Fsrs         # only classes matching "Fsrs"
 - Every test extends `tests/TestCase.php` with PHPUnit-like assertions.
 - The runner exits non-zero on failure, which is what `bin/pack.sh` relies on.
 
-## Frontend tests
+The suite has two parts: `tests/Domain` (pure logic: FSRS, scheduling, validation, Live-Quiz scoring, Anki
+packages including hostile archives) and `tests/Service` (the permission rules of decks, shares, reviews,
+statistics and roles, run against an in-memory store and tiny OCP stubs in `tests/stubs`).
+
+## Frontend
+
+`bin/pack.sh` runs `node --check` on every script. There are no unit tests for the browser code; it is covered by
+the end-to-end scripts below.
+
+## End-to-end (Playwright for Python)
+
+`tests/e2e/python/` holds the scripts used for the 1.0.0 QA (Python 3 with `playwright`, one Nextcloud in Docker):
 
 ```bash
-node tests/frontend/run.js
+docker run -d --name nc-recall -p 8135:80 nextcloud:35
+docker exec -u www-data nc-recall php occ maintenance:install --admin-user admin --admin-pass Admin-pass-123
+# unpack dist/recall-<version>.tar.gz into custom_apps/, occ app:enable recall,
+# create users alice (teacher), bob, carol (group klasse7a) and dave with the password Test-pass-12345
+NCPORT=8135 python3 tests/e2e/python/authz.py   # route-by-route authorization matrix, Live-Quiz code throttling
+NCPORT=8135 python3 tests/e2e/python/ui1.py     # deck/card/review/cram/stats/CSV/Anki import, XSS payloads
+NCPORT=8135 python3 tests/e2e/python/live.py    # Live-Quiz: host + two phone-sized students
+NCPORT=8135 python3 tests/e2e/python/offline.py # offline queue and sync without duplicates
+NCPORT=8135 python3 tests/e2e/python/resp.py    # 3 widths x light/dark, overflow and unnamed controls
 ```
 
-The runner parses the JavaScript files with `node --check`, verifies that the German, English and Italian
-translation maps have identical keys and no empty values, and checks the critical DOM structure of
-`templates/main.php`.
-
-## End-to-end
-
-Playwright specs live in `tests/e2e/playwright/`. They expect a Nextcloud instance with the app enabled:
-
-```bash
-docker run -d --name nc-recall -p 8080:80 nextcloud:35
-docker exec -u www-data nc-recall php occ maintenance:install --admin-user admin --admin-pass admin
-bin/deploy.sh local
-cd tests/e2e/playwright && npx playwright test
-```
-
-Mandatory scenarios (see DESIGN §15.2): create deck → 5 cards → review → summary; share with a group and
-review as a second user; offline answers without duplicates; `.apkg` import; card edited during review;
-403 for a missing permission; deleted deck yields 404 and leaves the local queue.
+`seed.py`, `shots.py`, `shots2.py` and `bin/finish-screenshots.py` rebuild the store screenshots from synthetic data.
 
 ## Accessibility
 
 ```bash
-npx playwright test tests/e2e/playwright/a11y.spec.ts
+# automated checks: tests/e2e/python/resp.py (unnamed controls, overflow, target size)
 ```
 
-Uses axe-core; the build is rejected on any `serious` or `critical` violation. Manual checks: VoiceOver
+Manual checks: VoiceOver
 on iOS, NVDA on Windows, keyboard only (Space/Enter flips, 1–4 rate, Esc pauses), 200 % zoom, dark theme.
 
 ## Performance
@@ -65,7 +67,6 @@ ORDER BY due_at LIMIT 100;
 ## Definition of done checklist
 
 - [ ] `php tests/run.php` green
-- [ ] `node tests/frontend/run.js` green
 - [ ] `php -l` on every PHP file, `node --check` on every JS file
 - [ ] German, English, Italian complete
 - [ ] light and dark theme checked at 390×844 and 1440×900

@@ -1,11 +1,12 @@
 """Generates computed (therefore exact) math decks for every stage and grade."""
 import json
 import math
+import os
 import random
 from fractions import Fraction
 
 R = random.Random(20261202)
-OUT = '/private/tmp/claude-501/-Users-daniele/16e98596-0773-4822-bcbd-a4a75b8d500d/scratchpad/library/math.json'
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'library', 'math.json')
 
 
 def de(x, nd=2):

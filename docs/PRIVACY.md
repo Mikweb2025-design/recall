@@ -1,65 +1,88 @@
-# Privacy and data protection (GDPR)
+# Privacy and data protection (GDPR / DSGVO)
 
-Recall is designed for schools. It stores the minimum needed to schedule reviews and to show a class
-dashboard, and it never sends data to a third party.
+Recall runs inside your own Nextcloud and sends nothing to anybody else: no analytics, no CDN, no fonts or
+scripts from outside, no AI service, no cookies of its own (it uses Nextcloud's session). This page says what is
+stored, who can see it, and what a school has to decide. It is technical documentation, not legal advice.
 
-## What is stored
+## What is stored on the server
 
 | Table | Content | Personal data |
 |---|---|---|
-| `recall_decks` | title, description, language, colour, topic | the owner's `uid` |
-| `recall_cards` | question and answer text, tags, optional image file id | none (content of the deck) |
-| `recall_states` | FSRS state per user and card | `uid` |
-| `recall_reviews` | rating, timestamps, intervals, idempotency key | `uid` |
-| `recall_shares` | group id or user id and role | group/user ids |
-| `recall_daily` | per-user daily aggregates (reviews, correct, minutes) | `uid` |
-| `recall_imports` | filename, counters, status | `uid` |
-| `recall_settings` | reminder time, theme, limits (JSON) | `uid` |
+| `recall_decks` | title, description, language, colour, school type/grade/subject | owner's user id |
+| `recall_cards` | question and answer text, tags | none (content) |
+| `recall_states` | FSRS state per user and card | user id |
+| `recall_reviews` | rating, time, intervals, an idempotency key | user id |
+| `recall_daily` | per-day counters (reviews, correct, minutes) | user id |
+| `recall_shares` | deck shared with a user id or group id, role | user/group ids |
+| `recall_classes` | a teacher's class: name, school type, grade, group id, study plan, settings | teacher's user id |
+| `recall_live*` | Live-Quiz session, players (nickname), answers | user ids, nickname |
+| `recall_imports` | file name and counters of an import | user id |
+| `recall_settings` | reminder time, theme, language, optional nickname, optional school type / grade / federal state | user id |
 
-There is **no** name, email address, date of birth, grade, photo or free-text profile. Nextcloud already
-knows the display name; Recall asks the server for it only when rendering a page, never stores it.
+There is no name, email address, birth date, photo or address. Nextcloud knows the display name; Recall asks for
+it only when it has to show it (see below) and does not store it, except when a Live-Quiz nickname is taken from it.
 
-## What the class dashboard shows
+**In the browser only** (never sent to the server): XP, level, streak, stickers and daily missions
+(`localStorage`), the unsent offline answers (IndexedDB) and the offline copy of the decks the user chose to keep
+on the device (service-worker cache). They are removed when another account signs in on the same browser.
 
-Only aggregates and the single fact "reviewed / not reviewed in the last seven days". Teachers do not
-see individual answers, ratings or card-level history of a student. The CSV export contains
-`uid, role, reviews, correct, last_review` — no content of answers.
+## Who sees what
 
-## Legal basis and retention
+| Person | Sees |
+|---|---|
+| The learner | their own decks, schedule, statistics and history |
+| The teacher (owner of a deck / class) | per learner of the class: **display name, weekly XP, number of reviews, accuracy**, and the CSV export per user id with review counts and retention for a deck; "hardest cards" as aggregates. Never the individual answers, ratings or timings. |
+| Other students of a class | the weekly class board: ranking with a **nickname or an animal alias** (default: aliases; the teacher can show names; the board can be switched off) |
+| Live-Quiz | players see nicknames (anonymous generated ones if the host chose "anonymous") |
+| The Nextcloud administrator | the database, like everything else on the server |
 
-- Legal basis: performance of the contract with the school (Art. 6(1)(b) GDPR) and, for the optional
-  reminder notification, consent that can be withdrawn in Settings at any time.
-- Review history is kept for **3 years**, then compacted into `recall_daily` and deleted by a nightly job.
-- Soft-deleted decks are purged after **30 days**.
-- Imported files are deleted immediately after parsing; only derived cards and media ≤ 2 MB remain.
+## Responsibility and legal basis
+
+The **school (or the organisation running the Nextcloud) is the controller**; Recall is software, the
+maintainers receive no data. The legal basis is therefore the school's own: typically a task in the public
+interest / the school's educational mandate or, for private use, the contract with the user (Art. 6(1)(e) or (b)
+GDPR; in Germany the school laws of the Land). Parental consent for minors may be required under local law for
+some uses (for example optional reminder notifications). Decide this with your data protection officer; Recall
+helps by keeping the data small and local:
+
+- no profiling, no advertising, no sharing with third parties, no automated decisions;
+- class statistics are for the teacher only; students can opt out of names on the board through the teacher's setting;
+- the optional reminders use Nextcloud notifications (no email) and can be switched off per user.
+
+Please also run a short data protection impact assessment if you use it with children across a whole school, and
+list Recall in your record of processing activities (Art. 30). A starting point: purpose "spaced-repetition
+learning and class progress overview", categories "user id, learning progress counters, optional nickname", recipients
+"the teacher of the class", retention "until the account or the data is deleted", technical measures "see
+`SECURITY.md`".
+
+## Retention and deletion
+
+- Reviews and learning states are kept **until the user, a teacher-admin or the administrator deletes them**;
+  there is no automatic expiry of history (it is what the schedule is built on).
+- Decks deleted by their owner disappear at once and are removed for good after **30 days** (daily background job).
+- Live-Quiz sessions are removed automatically a few hours after their last activity.
+- Deleting a Nextcloud account removes its decks, cards, states, reviews, daily counters, classes, settings,
+  imports, Live-Quiz traces and shares to that account (`UserDeletedEvent`).
+- On request: `occ recall:status --purge <uid>` does the same for one user; users can erase their own learning
+  data in *Settings → Delete my data*.
 
 ## Data subject rights
 
 | Right | How |
 |---|---|
-| Access / portability | Settings → *Export my data* (JSON with owned decks, states, reviews, settings) |
-| Erasure | Settings → *Delete my data*, or `occ recall:purge <uid>` by an administrator |
-| Rectification | edit or delete cards; user settings are editable |
-| Restriction | suspend cards, disable notifications |
-| Objection | stop using the app; no data is processed elsewhere |
+| Access / portability | *Settings → Export my data*: JSON with the user's decks, states, reviews and settings |
+| Erasure | *Settings → Delete my data*, account deletion, or `occ recall:status --purge <uid>` |
+| Rectification | edit cards and settings; nicknames can be changed any time |
+| Restriction / objection | suspend cards, switch off reminders, ask the teacher to hide names; stop using the app |
 
-`occ recall:purge <uid>` deletes `recall_states`, `recall_reviews`, `recall_daily` and `recall_settings`
-for that user. Decks owned by the user are transferred to the deletion workflow: their cards and shares
-are removed with the deck. Decks shared with the user stay with their owners.
+## Children
 
-## AI-assisted import (1.1, off by default)
+Recall asks children for nothing: no registration, no email, no free-text profile; the nickname is optional and
+limited to 20 letters/digits. The playful parts (XP, levels, mascot, games) have no purchases, no chat, no
+messages between users, no external links and no time pressure beyond the game timers; confetti and animations
+respect the system "reduce motion" setting. The Live-Quiz can run with generated anonymous nicknames.
 
-When an administrator enables it, PDF text is sent to the AI provider configured in Nextcloud
-(`OCP\TaskProcessing`). No provider key is stored by Recall. Without an enabled provider the feature is
-hidden, not broken. Generated cards are never written automatically: a human approves every card.
+## Contact
 
-## Cookies and tracking
-
-Recall sets no cookies of its own, uses no analytics, no fonts or scripts from a CDN, and works offline
-with a service worker storage that contains only the app shell and the unsent review queue.
-
-## Contact for the data protection officer
-
-The school or organisation running the Nextcloud instance is the data controller. Recall's source is
-public (AGPL-3.0-or-later); security reports go to the repository's issue tracker or the address in
-`appinfo/info.xml`.
+The school or organisation running the Nextcloud is the contact for data subjects. Security reports go to the
+issue tracker of the repository (`appinfo/info.xml`).

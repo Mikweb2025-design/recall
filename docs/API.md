@@ -173,7 +173,7 @@ error rate), inactive students, per-day activity.
 
 ### `GET /api/decks/{id}/class.csv` — owner/editor
 
-CSV export with `uid,role,reviews,correct,last_review` for the aggregate dashboard. No names or emails.
+CSV export (deck owner only) with `user,reviews,correct,retention,last_review`: one row per learner, user ids only, no names or emails, no answers.
 
 ## Import
 

@@ -1,6 +1,8 @@
 # Recall
 
-Spaced-repetition flashcards, natively inside Nextcloud.
+Spaced-repetition flashcards, natively inside Nextcloud. For schools, classes and self-learners.
+
+![Recall](docs/screenshots/recall-1-home.png)
 
 Recall turns a deck of flashcards into a daily review plan. Create a deck, add cards, open it on your
 phone and the [FSRS-6](https://github.com/open-spaced-repetition/fsrs4anki) scheduler decides what to
@@ -14,6 +16,8 @@ review today and when to show it again — 15 focused minutes a day instead of t
 - **Import** — CSV/TSV and Anki `.apkg` packages.
 - **Progress** — mastery rings per deck, a year heatmap, streaks, forecast for the next 30 days.
 - **Printable quiz** — pick the weakest cards, print an A4 sheet with answers at the end.
+- **Teachers and students** — the admin names the teachers; classes, study plan, dashboard, printable quiz and a **Live-Quiz** with a 6-digit code.
+- **Library and games** — 183 ready-made decks (generated and curated: review them before classroom use) and seven mini-games.
 - **Offline PWA** — installable, answers queued in IndexedDB and synced without duplicates.
 - **Private by design** — only the user id is stored next to a review, class statistics are aggregates,
   no external service, no AI unless you configure one in Nextcloud.
@@ -35,11 +39,14 @@ php occ upgrade
 
 Then open **Recall** in the Nextcloud app menu.
 
+## Documentation
+
+[`docs/INSTALL.md`](docs/INSTALL.md) · [`docs/PRIVACY.md`](docs/PRIVACY.md) (schools, GDPR) · [`docs/SECURITY.md`](docs/SECURITY.md) · [`docs/LICENSES.md`](docs/LICENSES.md) · [`library/README.md`](library/README.md)
+
 ## Development
 
 ```bash
 php tests/run.php            # unit tests (no dependencies)
-node tests/frontend/run.js   # frontend tests
 bin/pack.sh                  # build dist/recall-<version>.tar.gz
 ```
 

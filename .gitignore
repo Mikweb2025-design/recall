@@ -5,3 +5,7 @@ __pycache__/
 .DS_Store
 tests/e2e/playwright-report/
 tests/e2e/test-results/
+docs/screenshots/raw/
+tests/e2e/python/*.png
+tests/e2e/python/seed.json
+tests/e2e/python/__pycache__/

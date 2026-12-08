@@ -13,7 +13,8 @@ find lib appinfo -name '*.php' -print0 | xargs -0 -n1 php -l >/dev/null
 for f in js/*.js; do node --check "$f"; done
 php tests/run.php >/dev/null
 [ -f tests/frontend/run.js ] && node tests/frontend/run.js >/dev/null
-xmllint --noout appinfo/info.xml 2>/dev/null || true
+xmllint --noout appinfo/info.xml
+if [ -f /tmp/info.xsd ]; then xmllint --noout --schema /tmp/info.xsd appinfo/info.xml; fi
 
 STAGE="$(mktemp -d)"
 trap 'rm -rf "$STAGE"' EXIT
@@ -22,6 +23,8 @@ mkdir -p "$DEST" "$OUT"
 for item in appinfo lib l10n js css img templates LICENSE README.md CHANGELOG.md; do
 	[ -e "$item" ] && cp -R "$item" "$DEST/"
 done
+mkdir -p "$DEST/docs"
+cp docs/*.md "$DEST/docs/"   # notes only: no screenshots, no tests, no dev material
 find "$DEST" -name '.DS_Store' -delete
 
 # hygiene: no personal names, hosts or local paths in the package
