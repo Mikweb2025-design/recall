@@ -77,7 +77,13 @@ class Decks {
 		return $out;
 	}
 
+	public const MAX_CARDS_PER_DECK = 20000;
+	public const MAX_DECKS_PER_USER = 1000;
+
 	public function create(array $body): array {
+		if (count($this->store->ownedDecks($this->access->uid())) >= self::MAX_DECKS_PER_USER) {
+			throw new \RuntimeException('limit_reached');
+		}
 		$deck = [
 			'title' => Validator::title((string)($body['title'] ?? '')),
 			'description' => Validator::text((string)($body['description'] ?? ''), 2000),
@@ -167,6 +173,9 @@ class Decks {
 		if ($front === '' || $back === '') {
 			throw new \RuntimeException('empty_card');
 		}
+		if ($this->store->cardCount($deckId) >= self::MAX_CARDS_PER_DECK) {
+			throw new \RuntimeException('limit_reached');
+		}
 		return $this->store->insertCard($deckId, $front, $back, Validator::tags((string)($body['tags'] ?? '')), Validator::checksum($front), (string)($body['source'] ?? 'manual'));
 	}
 
@@ -177,7 +186,12 @@ class Decks {
 		}
 		$added = 0;
 		$skipped = 0;
+		$room = max(0, self::MAX_CARDS_PER_DECK - $this->store->cardCount($deckId));
 		foreach (Validator::bulk($raw) as $c) {
+			if ($added >= $room) {
+				$skipped++;
+				continue;
+			}
 			$id = $this->store->insertCard($deckId, $c['front'], $c['back'], '', Validator::checksum($c['front']), 'manual');
 			$id === null ? $skipped++ : $added++;
 		}
@@ -192,7 +206,12 @@ class Decks {
 		$parsed = CsvImport::parse($csv, $frontCol, $backCol, $tagCol);
 		$added = 0;
 		$skipped = $parsed['skipped'];
+		$room = max(0, self::MAX_CARDS_PER_DECK - $this->store->cardCount($deckId));
 		foreach ($parsed['cards'] as $c) {
+			if ($added >= $room) {
+				$skipped++;
+				continue;
+			}
 			$id = $this->store->insertCard($deckId, $c['front'], $c['back'], $c['tags'], Validator::checksum($c['front']), 'csv');
 			$id === null ? $skipped++ : $added++;
 		}

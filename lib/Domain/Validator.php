@@ -108,7 +108,7 @@ class Validator {
 	}
 
 	public static function clientId(string $raw): string {
-		return preg_match('/^[0-9a-fA-F-]{8,36}$/', $raw) ? $raw : bin2hex(random_bytes(16));
+		return preg_match('/^[A-Za-z0-9_-]{8,64}$/', $raw) ? $raw : bin2hex(random_bytes(16));
 	}
 
 	/** Splits a raw card list ("front | back" per line) for quick entry. */

@@ -29,6 +29,13 @@ class StandalonePageResponse extends Response {
 		$this->addHeader('Cache-Control', 'no-store');
 	}
 
+	/** Permissions-Policy replaces the legacy Feature-Policy header that Nextcloud adds; sending both makes browsers warn. */
+	public function getHeaders(): array {
+		$h = parent::getHeaders();
+		unset($h['Feature-Policy']);
+		return $h;
+	}
+
 	public function render(): string {
 		return $this->html;
 	}

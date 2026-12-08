@@ -12,7 +12,9 @@ namespace OCA\Recall\Domain;
  *
  * References: "Optimizing Spaced Repetition Scheduling with the FSRS algorithm"
  * (Free Spaced Repetition Scheduler, open source). The formulas are the ones used by
- * ts-fsrs 5.x / Anki 24.x with day granularity. All state is a plain array:
+ * ts-fsrs 5.x / Anki 24.x with day granularity. The default parameters (weights) are the published
+ * FSRS defaults of the open-spaced-repetition project (MIT licence, (c) the FSRS contributors);
+ * the code itself is an independent PHP implementation. All state is a plain array:
  *   ['stability' => float, 'difficulty' => float, 'reps' => int, 'lapses' => int,
  *    'phase' => int, 'lastReview' => int|null]
  * Phase: 0 new, 1 learning, 2 review, 3 relearning.

@@ -42,6 +42,9 @@ class QuizController extends Controller {
 			$quiz = $this->quiz->build($id, $options);
 			$response = new DataDisplayResponse($quiz['html'], 200);
 			$response->addHeader('Content-Type', 'text/html; charset=utf-8');
+			/* Deck text is escaped, and this CSP forbids scripts anyway: a printed sheet needs only inline styles. */
+			$response->addHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'self'");
+			$response->addHeader('X-Content-Type-Options', 'nosniff');
 			$response->addHeader('Content-Disposition', 'inline; filename="recall-quiz-' . $id . '.html"');
 			return $response;
 		} catch (\RuntimeException $e) {

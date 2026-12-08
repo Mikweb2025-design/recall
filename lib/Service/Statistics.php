@@ -152,13 +152,14 @@ class Statistics {
 			'forecast' => Mastery::forecast($forecastInput, time(), 30),
 			'weak' => array_slice($weak, 0, 10),
 			'learners' => $this->store->learnerCount($deckId, $from),
-			'classStats' => $this->access->canEdit($deckId),
+			'classStats' => $this->access->isOwner($deckId),
 		];
 	}
 
 	/** CSV for the teacher: one row per learner, aggregates only. */
 	public function classCsv(int $deckId): string {
-		if (!$this->access->canEdit($deckId)) {
+		/* Per-learner counters are for the deck owner (the teacher) only, not for co-editors. */
+		if (!$this->access->isOwner($deckId)) {
 			throw new \RuntimeException('forbidden');
 		}
 		$rows = $this->store->classRows($deckId, time() - 90 * 86400);
@@ -166,7 +167,7 @@ class Statistics {
 		foreach ($rows as $r) {
 			$out .= sprintf(
 				"%s,%d,%d,%.3f,%s\n",
-				$r['uid'],
+				preg_match('/^[=+\-@\t\r]/', (string)$r['uid']) ? "'" . $r['uid'] : $r['uid'],
 				$r['reviews'],
 				$r['correct'],
 				$r['reviews'] > 0 ? $r['correct'] / $r['reviews'] : 0,

@@ -44,9 +44,17 @@ class Imports {
 		if ((int)($file['size'] ?? 0) > self::MAX_CSV_BYTES) {
 			throw new \RuntimeException('file_too_large');
 		}
+		$raw = (string)file_get_contents($tmp);
+		/* Refuse before any deck is created: a zip/Anki file in the CSV box, or a file without a single usable row. */
+		if (str_starts_with($raw, "PK\x03\x04")) {
+			throw new \RuntimeException('wrong_type');
+		}
+		$probe = CsvImport::parse($raw, 0, 1, -1);
+		if ($probe['cards'] === []) {
+			throw new \RuntimeException('empty_import');
+		}
 		$deckId = $this->targetDeck($deckId, $title, $lang);
 		$importId = $this->store->createImport($uid, $deckId, 'csv', $name);
-		$raw = (string)file_get_contents($tmp);
 		try {
 			$mapped = $this->mapping($mapping);
 			$result = $this->decks->importCsv($deckId, $raw, $mapped['front'], $mapped['back'], $mapped['tags']);
@@ -85,17 +93,27 @@ class Imports {
 			throw new \RuntimeException('file_too_large');
 		}
 		$title = $title !== '' ? $title : (preg_replace('/\.apkg$/i', '', $name) ?: 'Anki import');
+		/* Read the package first: a broken file must not leave an empty deck behind. */
+		try {
+			$notes = (new AnkiPackage())->importNotes($tmp);
+		} catch (\Throwable $e) {
+			$this->store->finishImport($this->store->createImport($uid, $deckId, 'anki', $name), 'error', 0, 0, 0, $e->getMessage());
+			throw $e;
+		}
+		if (count($notes) > self::MAX_NOTES) {
+			throw new \RuntimeException('too_many_notes');
+		}
 		$deckId = $this->targetDeck($deckId, $title, $lang);
 		$importId = $this->store->createImport($uid, $deckId, 'anki', $name);
 		try {
-			$package = new AnkiPackage($tmp);
-			$notes = $package->importNotes();
-			if (count($notes) > self::MAX_NOTES) {
-				throw new \RuntimeException('too_many_notes');
-			}
 			$added = 0;
 			$skipped = 0;
+			$room = max(0, Decks::MAX_CARDS_PER_DECK - $this->store->cardCount($deckId));
 			foreach ($notes as $note) {
+				if ($added >= $room) {
+					$skipped++;
+					continue;
+				}
 				$front = Validator::text((string)($note['front'] ?? ''), Validator::MAX_FRONT);
 				$back = Validator::text((string)($note['back'] ?? ''), Validator::MAX_BACK);
 				if ($front === '' || $back === '') {
@@ -105,8 +123,7 @@ class Imports {
 				$id = $this->store->insertCard($deckId, $front, $back, Validator::tags((string)($note['tags'] ?? '')), Validator::checksum($front), 'anki');
 				$id === null ? $skipped++ : $added++;
 			}
-			$package->cleanup();
-			$message = $package->warnings() === [] ? '' : implode('; ', $package->warnings());
+			$message = '';
 			$this->store->finishImport($importId, 'done', count($notes), $added, $skipped, $message);
 		} catch (\Throwable $e) {
 			$this->store->finishImport($importId, 'error', 0, 0, 0, $e->getMessage());

@@ -39,6 +39,14 @@ class ShareController extends Controller {
 		$params = $this->request->getParams();
 		return $this->respond(function () use ($id, $params): array {
 			$this->roles->require('share');
+			$kind = (string)($params['kind'] ?? '');
+			$target = (string)($params['target'] ?? '');
+			if ($kind === 'user' && ($target === '' || $this->users->get($target) === null)) {
+				throw new \RuntimeException('invalid_share');
+			}
+			if ($kind === 'group' && ($target === '' || !$this->groups->groupExists($target))) {
+				throw new \RuntimeException('invalid_share');
+			}
 			return $this->decks->addShare(
 				$id,
 				(string)($params['kind'] ?? ''),
@@ -60,6 +68,8 @@ class ShareController extends Controller {
 	#[NoAdminRequired]
 	public function search(string $q = ''): JSONResponse {
 		return $this->respond(function () use ($q): array {
+			/* Looking up accounts and groups is a sharing feature: not for plain students (no user enumeration). */
+			$this->roles->require('share');
 			$q = trim($q);
 			if (mb_strlen($q) < 1) {
 				return ['users' => [], 'groups' => []];

@@ -11,6 +11,8 @@ use OCA\Recall\Db\LiveStore;
 use OCA\Recall\Db\Store;
 use OCA\Recall\Domain\LiveLogic;
 use OCP\IUserManager;
+use OCP\IUserSession;
+use OCP\Security\RateLimiting\ILimiter;
 
 /**
  * Live-Quiz: the server is the only authority on time, correctness and score.
@@ -19,12 +21,16 @@ use OCP\IUserManager;
  */
 class Live {
 	private const TTL = 6 * 3600;
+	private const MISS_LIMIT = 12;
+	private const MISS_PERIOD = 600;
 
 	public function __construct(
 		private LiveStore $live,
 		private Store $store,
 		private Access $access,
 		private IUserManager $users,
+		private ILimiter $limiter,
+		private IUserSession $session,
 	) {
 	}
 
@@ -219,8 +225,10 @@ class Live {
 		$started = (int)$row['q_started_at'];
 		$totalMs = (int)$row['q_seconds'] * 1000;
 		$count = $this->live->playerCount($id);
+		/* Somebody who only knows the code sees the lobby state; questions and names are for the host and joined players. */
+		$joined = $isHost || $this->live->player($id, $uid) !== null;
 		$board = [];
-		foreach ($this->live->top($id, 10) as $i => $p) {
+		foreach ($joined ? $this->live->top($id, 10) : [] as $i => $p) {
 			$board[] = ['rank' => $i + 1, 'nick' => (string)$p['nick'], 'score' => (int)$p['score'], 'streak' => (int)$p['streak'], 'you' => (string)$p['uid'] === $uid];
 		}
 		$out = [
@@ -237,10 +245,10 @@ class Live {
 			'serverNow' => $now,
 			'leaderboard' => $board,
 		];
-		if ($state === 'lobby') {
+		if ($state === 'lobby' && $joined) {
 			$out['nicks'] = $this->live->nicks($id, 80);
 		}
-		if ($state === 'question' || $state === 'reveal') {
+		if (($state === 'question' || $state === 'reveal') && $joined) {
 			$q = $qs[$qi] ?? ['q' => '', 'options' => [], 'correct' => 0];
 			$out['question'] = ['text' => $q['q'], 'options' => $q['options']];
 			if ($state === 'question') {
@@ -286,20 +294,39 @@ class Live {
 
 	/* ---------------------------------------------------------------- helpers */
 
+	/**
+	 * The 6-digit code is the only secret of a classless session, so wrong guesses are throttled per account:
+	 * a student cannot walk through the 1,000,000 codes. Correct lookups (polling) are never counted.
+	 */
+	private function miss(): never {
+		$user = $this->session->getUser();
+		if ($user !== null) {
+			try {
+				$this->limiter->registerUserRequest('recall-live-miss', self::MISS_LIMIT, self::MISS_PERIOD, $user);
+			} catch (\Exception $e) {
+				if ($e instanceof \OCP\Security\RateLimiting\IRateLimitExceededException) {
+					throw new \RuntimeException('rate_limited');
+				}
+				throw $e;
+			}
+		}
+		throw new \RuntimeException('not_found');
+	}
+
 	private function load(string $code): array {
 		if (!preg_match('/^\d{6}$/', $code)) {
-			throw new \RuntimeException('not_found');
+			$this->miss();
 		}
 		$row = $this->live->byCode($code);
 		if ($row === null || $this->access->uid() === '') {
-			throw new \RuntimeException('not_found');
+			$this->miss();
 		}
 		$uid = $this->access->uid();
 		if ((string)$row['uid'] !== $uid && $row['class_id'] !== null) {
 			$cls = $this->store->classRow((int)$row['class_id']);
 			$gid = $cls === null ? '' : (string)($cls['group_id'] ?? '');
 			if ($gid !== '' && !in_array($gid, $this->access->groupsOf($uid), true)) {
-				throw new \RuntimeException('forbidden');
+				$this->miss();
 			}
 		}
 		return $row;

@@ -9,9 +9,11 @@ declare(strict_types=1);
  */
 
 require_once __DIR__ . '/bootstrap.php';
+require_once __DIR__ . '/stubs/ocp.php';
+require_once __DIR__ . '/Service/Fakes.php';
 
 $filter = $argv[1] ?? '';
-$files = glob(__DIR__ . '/Domain/*Test.php') ?: [];
+$files = array_merge(glob(__DIR__ . '/Domain/*Test.php') ?: [], glob(__DIR__ . '/Service/*Test.php') ?: []);
 sort($files);
 
 $totalAssertions = 0;
@@ -28,7 +30,7 @@ foreach ($files as $file) {
 		continue;
 	}
 	require_once $file;
-	$class = 'OCA\\Recall\\Tests\\Domain\\' . $base;
+	$class = 'OCA\\Recall\\Tests\\' . (str_contains($file, '/Service/') ? 'Service' : 'Domain') . '\\' . $base;
 	if (!class_exists($class)) {
 		echo "  ! $base: class not found\n";
 		$failedClasses++;

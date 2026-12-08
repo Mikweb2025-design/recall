@@ -136,7 +136,10 @@ class Reviews {
 		if (!$this->access->canRead($deckId)) {
 			throw new \RuntimeException('forbidden');
 		}
-		$rating = Validator::rating($body['rating'] ?? 0);
+		if (!is_numeric($body['rating'] ?? null) || (int)$body['rating'] < 1 || (int)$body['rating'] > 4) {
+			throw new \RuntimeException('invalid_rating');
+		}
+		$rating = Validator::rating($body['rating']);
 		$clientId = Validator::clientId((string)($body['clientId'] ?? ''));
 		$cram = !empty($body['cram']);
 		$now = time();
@@ -221,6 +224,9 @@ class Reviews {
 		$uid = $this->access->uid();
 		$today = strtotime('today 00:00:00');
 		$now = time();
+		if ($deckId !== null && !$this->access->canRead($deckId)) {
+			throw new \RuntimeException('forbidden');
+		}
 		$decks = $deckId !== null ? [$deckId] : $this->access->readableDeckIds();
 		$reviews = 0;
 		$correct = 0;

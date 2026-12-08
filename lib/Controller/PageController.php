@@ -35,10 +35,11 @@ class PageController extends Controller {
 	public function index(): StandalonePageResponse {
 		$user = $this->userSession->getUser();
 		$uid = $user?->getUID() ?? '';
-		$lang = $user !== null ? $this->config->getUserValue($uid, 'core', 'lang', 'de') : 'de';
+		$fallback = (string)$this->config->getSystemValue('default_language', 'en');
+		$lang = $user !== null ? $this->config->getUserValue($uid, 'core', 'lang', $fallback) : $fallback;
 		$lang = strtolower(substr($lang, 0, 2));
 		if (!in_array($lang, ['de', 'en', 'it'], true)) {
-			$lang = 'de';
+			$lang = 'en';
 		}
 		$e = static fn (string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
 		$app = Application::APP_ID;

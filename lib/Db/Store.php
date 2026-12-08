@@ -7,6 +7,7 @@ declare(strict_types=1);
 
 namespace OCA\Recall\Db;
 
+use OCP\DB\Exception as DbException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 
@@ -501,6 +502,8 @@ class Store {
 	/* ------------------------------------------------------------------ reviews */
 
 	public function insertReview(string $uid, int $cardId, int $deckId, int $rating, int $elapsedMs, int $prevInterval, int $nextInterval, float $stability, float $difficulty, string $clientId, int $reviewedAt): ?int {
+		/* The idempotency key is scoped to the user: another account sending the same id can never swallow this answer. */
+		$clientId = substr(sha1($uid . '|' . $clientId), 0, 36);
 		$q = $this->db->getQueryBuilder();
 		$q->select('id')->from('recall_reviews')
 			->where($q->expr()->eq('client_id', $q->createNamedParameter($clientId)));
@@ -520,7 +523,14 @@ class Store {
 			->setValue('difficulty', $q->createNamedParameter($difficulty, IQueryBuilder::PARAM_STR))
 			->setValue('client_id', $q->createNamedParameter($clientId))
 			->setValue('reviewed_at', $q->createNamedParameter($reviewedAt, IQueryBuilder::PARAM_INT));
-		$q->executeStatement();
+		try {
+			$q->executeStatement();
+		} catch (DbException $e) {
+			if ($e->getReason() === DbException::REASON_UNIQUE_CONSTRAINT_VIOLATION) {
+				return null; /* two requests with the same key raced: the other one won */
+			}
+			throw $e;
+		}
 		return (int)$q->getLastInsertId();
 	}
 
@@ -978,6 +988,41 @@ class Store {
 		return $out;
 	}
 
+	/** Final deletion of decks that were soft-deleted before $cutoff: cards, shares, states, reviews, class link. @return int decks removed */
+	public function purgeDeletedDecks(int $cutoff): int {
+		$q = $this->db->getQueryBuilder();
+		$q->select('id')->from('recall_decks')
+			->where($q->expr()->isNotNull('deleted_at'))
+			->andWhere($q->expr()->lt('deleted_at', $q->createNamedParameter($cutoff, IQueryBuilder::PARAM_INT)));
+		$res = $q->executeQuery();
+		$ids = [];
+		while ($row = $res->fetch()) {
+			$ids[] = (int)$row['id'];
+		}
+		$res->closeCursor();
+		foreach (array_chunk($ids, 200) as $chunk) {
+			$cardIds = [];
+			$c = $this->db->getQueryBuilder();
+			$c->select('id')->from('recall_cards')->where($c->expr()->in('deck_id', $c->createNamedParameter($chunk, IQueryBuilder::PARAM_INT_ARRAY)));
+			$r = $c->executeQuery();
+			while ($row = $r->fetch()) {
+				$cardIds[] = (int)$row['id'];
+			}
+			$r->closeCursor();
+			foreach (array_chunk($cardIds, 500) as $cc) {
+				$d = $this->db->getQueryBuilder();
+				$d->delete('recall_states')->where($d->expr()->in('card_id', $d->createNamedParameter($cc, IQueryBuilder::PARAM_INT_ARRAY)));
+				$d->executeStatement();
+			}
+			foreach (['recall_reviews' => 'deck_id', 'recall_cards' => 'deck_id', 'recall_shares' => 'deck_id', 'recall_decks' => 'id'] as $table => $col) {
+				$d = $this->db->getQueryBuilder();
+				$d->delete($table)->where($d->expr()->in($col, $d->createNamedParameter($chunk, IQueryBuilder::PARAM_INT_ARRAY)));
+				$d->executeStatement();
+			}
+		}
+		return count($ids);
+	}
+
 	/** Removes everything belonging to a user (GDPR erasure). */
 	public function purgeUser(string $uid): void {
 		/* Decks owned by the user, with their cards and shares. */
@@ -1001,6 +1046,33 @@ class Store {
 			$delShares->delete('recall_shares')
 				->where($delShares->expr()->in('deck_id', $delShares->createNamedParameter($chunk, IQueryBuilder::PARAM_INT_ARRAY)));
 			$delShares->executeStatement();
+		}
+
+		/* Shares that point at this user, and Live-Quiz traces (sessions hosted, nicknames, answers). */
+		$q = $this->db->getQueryBuilder();
+		$q->delete('recall_shares')
+			->where($q->expr()->eq('kind', $q->createNamedParameter('user')))
+			->andWhere($q->expr()->eq('target', $q->createNamedParameter($uid)));
+		$q->executeStatement();
+		foreach (['recall_live_answers', 'recall_live_players'] as $t) {
+			$q = $this->db->getQueryBuilder();
+			$q->delete($t)->where($q->expr()->eq('uid', $q->createNamedParameter($uid)));
+			$q->executeStatement();
+		}
+		$q = $this->db->getQueryBuilder();
+		$q->select('id')->from('recall_live')->where($q->expr()->eq('uid', $q->createNamedParameter($uid)));
+		$res = $q->executeQuery();
+		$liveIds = [];
+		while ($row = $res->fetch()) {
+			$liveIds[] = (int)$row['id'];
+		}
+		$res->closeCursor();
+		foreach (array_chunk($liveIds, 200) as $chunk) {
+			foreach (['recall_live_answers', 'recall_live_players', 'recall_live'] as $t) {
+				$d = $this->db->getQueryBuilder();
+				$d->delete($t)->where($d->expr()->in($t === 'recall_live' ? 'id' : 'live_id', $d->createNamedParameter($chunk, IQueryBuilder::PARAM_INT_ARRAY)));
+				$d->executeStatement();
+			}
 		}
 
 		foreach (['recall_states', 'recall_reviews', 'recall_settings', 'recall_daily', 'recall_imports', 'recall_classes'] as $t) {

@@ -68,7 +68,10 @@ class Access {
 			$ids[] = (int)$d['id'];
 		}
 		foreach ($this->store->sharedDeckIds($uid, $this->groupsOf($uid)) as $id) {
-			$ids[] = $id;
+			$deck = $this->store->deck((int)$id);
+			if ($deck !== null && $deck['deleted_at'] === null) {
+				$ids[] = (int)$id;
+			}
 		}
 		return array_values(array_unique($ids));
 	}

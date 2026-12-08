@@ -24,6 +24,7 @@ trait ApiTrait {
 				'forbidden', 'forbidden_role' => Http::STATUS_FORBIDDEN,
 				'not_found' => Http::STATUS_NOT_FOUND,
 				'already_answered', 'already_started' => Http::STATUS_CONFLICT,
+				'rate_limited' => Http::STATUS_TOO_MANY_REQUESTS,
 				'empty_card', 'invalid_share', 'duplicate_card' => Http::STATUS_BAD_REQUEST,
 				default => Http::STATUS_BAD_REQUEST,
 			};

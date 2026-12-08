@@ -291,7 +291,7 @@ class ClassController extends Controller {
 		return [
 			'dailyLimit' => max(5, min(300, (int)($s['dailyLimit'] ?? 50))),
 			'newPerDay' => max(0, min(100, (int)($s['newPerDay'] ?? 10))),
-			'goal' => in_array($s['goal'] ?? 'steady', ['steady', 'exam', 'light'], true) ? (string)$s['goal'] : 'steady',
+			'goal' => in_array($s['goal'] ?? 'steady', ['steady', 'exam', 'light'], true) ? (string)($s['goal'] ?? 'steady') : 'steady',
 			'notes' => Validator::text((string)($s['notes'] ?? ''), 500),
 			'weeklyGoal' => max(0, min(20000, (int)($s['weeklyGoal'] ?? 0))),
 			'anonymous' => (bool)($s['anonymous'] ?? true),
@@ -382,7 +382,7 @@ class ClassController extends Controller {
 			'settings' => [
 				'dailyLimit' => max(5, min(300, (int)($in['dailyLimit'] ?? 50))),
 				'newPerDay' => max(0, min(100, (int)($in['newPerDay'] ?? 10))),
-				'goal' => in_array($in['goal'] ?? 'steady', ['steady', 'exam', 'light'], true) ? (string)$in['goal'] : 'steady',
+				'goal' => in_array($in['goal'] ?? 'steady', ['steady', 'exam', 'light'], true) ? (string)($in['goal'] ?? 'steady') : 'steady',
 				'notes' => Validator::text((string)($in['notes'] ?? ''), 500),
 				'weeklyGoal' => max(0, min(20000, (int)($in['weeklyGoal'] ?? 0))),
 				'anonymous' => array_key_exists('anonymous', $in) ? (bool)$in['anonymous'] : true,

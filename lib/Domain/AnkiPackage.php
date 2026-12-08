@@ -337,9 +337,9 @@ class AnkiPackage {
 				$decompressed = $dir . '/collection.decompressed';
 				$this->zstdDecompress($raw, $decompressed);
 				$this->copyFromMagic($decompressed, $dbPath);
-				@unlink($decompressed);
+				if (is_file($decompressed)) { unlink($decompressed); }
 			}
-			@unlink($raw);
+			if (is_file($raw)) { unlink($raw); }
 
 			return ['zip' => $zip, 'dir' => $dir, 'db' => $dbPath, 'format' => $format];
 		} catch (\Throwable $e) {
@@ -481,7 +481,7 @@ class AnkiPackage {
 		if (!$found) {
 			fclose($src);
 			fclose($dst);
-			@unlink($out);
+			if (is_file($out)) { unlink($out); }
 			throw new AnkiPackageException('unsupported_collection');
 		}
 		while (!feof($src)) {
@@ -507,7 +507,7 @@ class AnkiPackage {
 			if ($item->isDir()) {
 				@rmdir($item->getPathname());
 			} else {
-				@unlink($item->getPathname());
+				if (is_file($item->getPathname())) { unlink($item->getPathname()); }
 			}
 		}
 		@rmdir($dir);
