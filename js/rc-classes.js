@@ -67,6 +67,7 @@
 		'c.shared': ['and shared with the group', 'und mit der Gruppe geteilt', 'e condiviso con il gruppo'],
 		'c.nodecks': ['You have no deck to assign yet.', 'Du hast noch kein Deck zum Zuweisen.', 'Non hai ancora mazzi da assegnare.'],
 		'lib': ['Library', 'Bibliothek', 'Biblioteca'],
+		'lib.review': ['Review before classroom use: these decks are generated and curated, not copied from textbooks, and may contain mistakes. Copies are yours to edit.', 'Vor dem Einsatz im Unterricht prüfen: Die Decks sind erzeugt und kuratiert, nicht aus Schulbüchern kopiert, und können Fehler enthalten. Kopien kannst du frei bearbeiten.', 'Da verificare prima di usarli in classe: i mazzi sono generati e curati, non copiati da libri di testo, e possono contenere errori. Le copie sono modificabili.'],
 		'lib.sub': ['Ready-made decks for German schools and universities. Copy, adapt, teach.', 'Fertige Decks für deutsche Schulen und Hochschulen. Kopieren, anpassen, unterrichten.', 'Mazzi pronti per scuole e università tedesche. Copia, adatta, insegna.'],
 		'lib.add': ['Add to my decks', 'Zu meinen Decks', 'Aggiungi ai miei mazzi'],
 		'lib.added': ['Added: {t}', 'Hinzugefügt: {t}', 'Aggiunto: {t}'],
@@ -384,6 +385,7 @@
 			if (cls && !q.type && !prof.schoolType) { cur.schoolType = cls.schoolType; cur.grade = cls.grade; cur.subject = cls.subject; cascade = SC.cascade(cur, 'rc-lib'); }
 			m.innerHTML = head(esc(ct('lib')), ct('lib.sub'), classId ? '#/classes/' + classId : '', '', '✨ Recall') +
 				(cls ? '<p class="rc-note">🏫 ' + esc(ct('lib.toClass', { n: cls.name })) + '</p>' : '') +
+				'<p class="rc-note rc-note--review" role="note">📝 ' + esc(ct('lib.review')) + '</p>' +
 				'<div class="rc-panel rc-panel--glass rc-libfilter"><form id="rc-libform">' + cascade.html + '</form></div><div id="rc-libgrid" class="rc-libgrid"></div>';
 			var form = m.querySelector('#rc-libform');
 			var grid = m.querySelector('#rc-libgrid');

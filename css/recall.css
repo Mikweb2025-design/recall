@@ -1919,12 +1919,12 @@ kbd {
 
 .rc-heat-wrap { overflow-x: auto; padding-bottom: 4px; }
 .rc-legend { display: flex; align-items: center; gap: 4px; margin-top: 10px; color: var(--rc-muted); font-size: 10.5px; }
-.rc-heat-c { display: inline-block; width: 11px; height: 11px; border-radius: 3px; background: var(--rc-bg-soft); }
-.rc-heat-l0 { background: var(--rc-bg-soft); }
-.rc-heat-l1 { background: color-mix(in srgb, var(--rc-accent) 25%, transparent); }
-.rc-heat-l2 { background: color-mix(in srgb, var(--rc-accent) 50%, transparent); }
-.rc-heat-l3 { background: color-mix(in srgb, var(--rc-accent) 75%, transparent); }
-.rc-heat-l4 { background: var(--rc-accent); }
+i.rc-heat-c { display: inline-block; width: 11px; height: 11px; border-radius: 3px; background: var(--rc-bg-soft); }
+i.rc-heat-l0 { background: var(--rc-bg-soft); }
+i.rc-heat-l1 { background: color-mix(in srgb, var(--rc-accent) 25%, transparent); }
+i.rc-heat-l2 { background: color-mix(in srgb, var(--rc-accent) 50%, transparent); }
+i.rc-heat-l3 { background: color-mix(in srgb, var(--rc-accent) 75%, transparent); }
+i.rc-heat-l4 { background: var(--rc-accent); }
 
 .rc-months { display: flex; flex-direction: column; gap: 7px; }
 .rc-months__row { display: grid; grid-template-columns: 58px 1fr 48px; align-items: center; gap: 10px; font-size: 12px; }

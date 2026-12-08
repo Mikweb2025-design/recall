@@ -40,6 +40,25 @@
 	};
 	RC.config = config;
 
+	/* Shared computers: when another account opens Recall in this browser, forget what the previous one left
+	 * behind (cached decks, unsent offline answers, local XP), so nothing leaks or lands on the wrong account. */
+	(function guardAccountSwitch() {
+		if (!config.user) { return; }
+		try {
+			var last = window.localStorage.getItem('rc.user');
+			if (last !== null && last !== config.user) {
+				window.localStorage.removeItem('rc.fun.v1');
+				if (window.indexedDB) { window.indexedDB.deleteDatabase('recall'); }
+				if (window.caches) {
+					window.caches.keys().then(function (keys) {
+						keys.forEach(function (k) { if (k.indexOf('recall-') === 0) { window.caches.delete(k); } });
+					});
+				}
+			}
+			window.localStorage.setItem('rc.user', config.user);
+		} catch (e) { /* storage blocked: nothing to protect */ }
+	})();
+
 	function apiUrl(path) {
 		var p = String(path || '');
 		if (/^https?:/i.test(p)) {
@@ -86,8 +105,11 @@
 
 	/* ------------------------------------------------------------- elements */
 
+	/* SVG needs its own namespace: an HTML-namespaced <svg>/<rect> draws nothing (heatmap, forecast bars). */
+	var SVG_TAGS = { svg: 1, g: 1, rect: 1, circle: 1, line: 1, path: 1, text: 1, title: 1, polyline: 1, polygon: 1, ellipse: 1 };
 	function el(tag, attrs, children) {
-		var node = document.createElement(tag);
+		var isSvg = SVG_TAGS[tag] === 1;
+		var node = isSvg ? document.createElementNS('http://www.w3.org/2000/svg', tag) : document.createElement(tag);
 		if (attrs) {
 			for (var key in attrs) {
 				if (!Object.prototype.hasOwnProperty.call(attrs, key)) {
@@ -98,7 +120,7 @@
 					continue;
 				}
 				if (key === 'className' || key === 'class') {
-					node.className = value;
+					if (isSvg) { node.setAttribute('class', value); } else { node.className = value; }
 				} else if (key === 'text') {
 					node.textContent = value;
 				} else if (key === 'html') {
@@ -353,6 +375,9 @@
 					if (!opts.silent) {
 						statusToast(res.status);
 					}
+					/* Known server codes become a sentence in the user's language. */
+					var friendly = RC.t ? RC.t('err.' + code) : '';
+					if (friendly && friendly !== 'err.' + code) { message = friendly; }
 					throw new ApiError(res.status, code, message, data);
 				});
 			})

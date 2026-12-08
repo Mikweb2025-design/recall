@@ -339,6 +339,35 @@
 		return parts.join('');
 	}
 
+	/** First-run help: three steps and a one-tap demo deck, so the first review is a minute away. */
+	function onboarding() {
+		var box = document.createElement('section');
+		box.className = 'rc-onboard';
+		box.setAttribute('aria-labelledby', 'rc-onb-title');
+		box.innerHTML = '<h2 class="rc-h2" id="rc-onb-title">' + esc(t('onb.title')) + '</h2>' +
+			'<ol class="rc-onboard__steps">' +
+			'<li><span class="rc-onboard__n" aria-hidden="true">1</span><span>' + esc(t('onb.s1')) + '</span></li>' +
+			'<li><span class="rc-onboard__n" aria-hidden="true">2</span><span>' + esc(t('onb.s2')) + '</span></li>' +
+			'<li><span class="rc-onboard__n" aria-hidden="true">3</span><span>' + esc(t('onb.s3')) + '</span></li>' +
+			'</ol>' +
+			'<button type="button" class="rc-btn rc-btn--fun" data-demo>' + esc(t('onb.demo')) + '</button>' +
+			'<p class="rc-muted rc-onboard__note" data-demo-note hidden></p>';
+		var btn = box.querySelector('[data-demo]');
+		btn.addEventListener('click', function () {
+			if (!RC.templates || !RC.templates.get('hauptstaedte')) { window.location.hash = '#/library'; return; }
+			btn.disabled = true;
+			box.querySelector('[data-demo-note]').hidden = false;
+			box.querySelector('[data-demo-note]').textContent = t('onb.creating');
+			RC.templates.install('hauptstaedte', {}).then(function (deck) {
+				window.location.hash = '#/review/' + deck.id;
+			}).catch(function (err) {
+				btn.disabled = false;
+				box.querySelector('[data-demo-note]').textContent = (err && err.message) || t('common.error');
+			});
+		});
+		return box;
+	}
+
 	function viewFailure(main, err, retry) {
 		main.removeAttribute('aria-busy');
 		var status = err && err.status;
@@ -461,6 +490,7 @@
 					actionLabel: t('decks.empty.cta'),
 					actionHref: '#/deck/new'
 				}));
+				body.appendChild(onboarding());
 			} else {
 				body.replaceChildren(RC.ui.empty({
 					icon: 'search',
@@ -1759,7 +1789,7 @@
 			'<div class="rc-dropzone" data-drop>' +
 			icon('upload', 26) +
 			'<p class="rc-dropzone__title">' + esc(t('import.drop')) + '</p>' +
-			'<input type="file" name="file" accept=".csv,.tsv,.txt,.apkg" required>' +
+			'<input type="file" name="file" accept=".csv,.tsv,.txt,.apkg" required aria-label="' + esc(t('import.file', 'File')) + '">' +
 			'</div>' +
 			'<div class="rc-form__grid">' +
 			fieldBlock(t('import.target'), 'rc-import-deck',
@@ -1796,6 +1826,10 @@
 			if (label) {
 				label.textContent = name || t('import.drop');
 			}
+			/* Pick the matching tab so an .apkg is never sent as CSV (and the other way round). */
+			var want = /\.apkg$/i.test(name) ? 'anki' : (name ? 'csv' : '');
+			var radio = want ? form.querySelector('input[name="kind"][value="' + want + '"]') : null;
+			if (radio && !radio.checked) { radio.checked = true; radio.dispatchEvent(new Event('change', { bubbles: true })); }
 		});
 
 		form.addEventListener('submit', function (ev) {

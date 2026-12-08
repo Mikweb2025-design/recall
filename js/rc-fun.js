@@ -209,6 +209,8 @@
 	var actx = null;
 	function ctx() {
 		if (!P.sound) { return null; }
+		/* Browsers only allow audio after a tap or key press; before that stay silent instead of logging warnings. */
+		if (!actx && navigator.userActivation && !navigator.userActivation.hasBeenActive) { return null; }
 		try {
 			actx = actx || new (window.AudioContext || window.webkitAudioContext)();
 			if (actx.state === 'suspended') { actx.resume(); }
@@ -382,7 +384,7 @@
 		sound('level'); confetti({ count: 220, power: 14 });
 		var wrap = document.createElement('div');
 		wrap.className = 'rc-overlay';
-		wrap.innerHTML = '<div class="rc-overlay__card" role="dialog" aria-modal="true">' + mascot('cheer', 140) +
+		wrap.innerHTML = '<div class="rc-overlay__card" role="dialog" aria-modal="true" aria-label="' + esc(ft('levelup')) + '">' + mascot('cheer', 140) +
 			'<p class="rc-overlay__eyebrow">' + esc(ft('levelup')) + '</p>' +
 			'<h2 class="rc-overlay__title">' + esc(ft('level', { n: l })) + '</h2>' +
 			'<p class="rc-overlay__sub">' + esc(titleOf(l)) + '</p>' +
@@ -390,7 +392,10 @@
 		document.body.appendChild(wrap);
 		var btn = wrap.querySelector('button');
 		btn.focus();
-		btn.addEventListener('click', function () { wrap.classList.add('is-out'); window.setTimeout(function () { if (wrap.parentNode) { wrap.parentNode.removeChild(wrap); } }, 250); });
+		function close() { document.removeEventListener('keydown', onKey); wrap.classList.add('is-out'); window.setTimeout(function () { if (wrap.parentNode) { wrap.parentNode.removeChild(wrap); } }, 250); }
+		function onKey(e) { if (e.key === 'Escape') { close(); } }
+		document.addEventListener('keydown', onKey);
+		btn.addEventListener('click', close);
 	}
 
 	var comboEl = null;
@@ -490,7 +495,7 @@
 		var xp = 15 + ((Math.random() * 26) | 0);
 		var wrap = document.createElement('div');
 		wrap.className = 'rc-overlay';
-		wrap.innerHTML = '<div class="rc-overlay__card rc-chest" role="dialog" aria-modal="true"><div class="rc-chest__box" id="rc-chestbox">🎁</div>' +
+		wrap.innerHTML = '<div class="rc-overlay__card rc-chest" role="dialog" aria-modal="true" aria-label="' + esc(ft('chest')) + '"><div class="rc-chest__box" id="rc-chestbox">🎁</div>' +
 			'<p class="rc-overlay__eyebrow">' + esc(ft('chest')) + '</p><h2 class="rc-chest__title" id="rc-chestt">…</h2><button type="button" class="rc-btn rc-btn--primary rc-btn--lg" disabled>' + esc(ft('levelup.cta')) + '</button></div>';
 		document.body.appendChild(wrap);
 		var box = wrap.querySelector('#rc-chestbox'), title = wrap.querySelector('#rc-chestt'), btn = wrap.querySelector('button');
@@ -505,7 +510,10 @@
 			var l = levelOf(xpTotal()); if (l > (P.level || 1)) { window.setTimeout(function () { levelUp(l); }, 500); }
 			refreshSidebar();
 		}, 1100);
-		btn.addEventListener('click', function () { wrap.classList.add('is-out'); window.setTimeout(function () { if (wrap.parentNode) { wrap.parentNode.removeChild(wrap); } if (RC.app) { RC.app.route(); } }, 250); });
+		function closeChest() { if (btn.disabled) { return; } document.removeEventListener('keydown', onChestKey); wrap.classList.add('is-out'); window.setTimeout(function () { if (wrap.parentNode) { wrap.parentNode.removeChild(wrap); } if (RC.app) { RC.app.route(); } }, 250); }
+		function onChestKey(e) { if (e.key === 'Escape') { closeChest(); } }
+		document.addEventListener('keydown', onChestKey);
+		btn.addEventListener('click', closeChest);
 	}
 	function stickerAlbum() {
 		var pool = stickerPool();
