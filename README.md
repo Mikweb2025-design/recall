@@ -11,6 +11,7 @@ review today and when to show it again — 15 focused minutes a day instead of t
 ## Features (1.0)
 
 - **Exam Runway** *(new in 1.1)* — pick an exam date: Recall simulates every day in between with FSRS and tells you how much of the deck you would still remember that morning, the smallest daily pace of new cards that gets you there, total reviews/minutes and the busiest day — with the honest “stop now” decay next to it.
+- **Deck Doctor** *(new in 1.2)* — a check-up of one deck: leeches, duplicates, giveaways, overlong questions, unseen cards and a 0–100 health score, each finding one click from the editor.
 - **Daily review** — due and new cards mixed, four ratings (*Again / Hard / Good / Easy*) with the next
   interval previewed on every button.
 - **Decks for classes** — share a deck with a Nextcloud group or a single user, read-only or editable.

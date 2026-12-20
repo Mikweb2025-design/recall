@@ -4,6 +4,15 @@ All notable changes to this project will be documented in this file.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-12-20
+
+### Added
+- **Deck Doctor** (Deck-Arzt / Dottore del mazzo): a check-up of one deck. Finds leeches (cards that keep
+  coming back), duplicate questions, giveaways (the answer repeats the question), overlong fronts and
+  unseen cards, condenses them into a 0–100 health score with a grade, and links every finding to the
+  card editor. New `GET /api/doctor?deck=ID`, `lib/Domain/DeckDoctor.php`, `js/rc-doctor.js`,
+  `css/doctor.css`, `tests/Domain/DeckDoctorTest.php`.
+
 ## [1.1.1] - 2026-12-20
 
 ### Changed

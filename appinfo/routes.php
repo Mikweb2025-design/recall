@@ -35,6 +35,7 @@ return [
 
 		['name' => 'stats#me', 'url' => '/api/stats', 'verb' => 'GET'],
 		['name' => 'exam#run', 'url' => '/api/exam', 'verb' => 'GET'],
+		['name' => 'doctor#run', 'url' => '/api/doctor', 'verb' => 'GET'],
 		['name' => 'stats#deck', 'url' => '/api/decks/{id}/stats', 'verb' => 'GET', 'requirements' => ['id' => '\d+']],
 		['name' => 'stats#classCsv', 'url' => '/api/decks/{id}/class.csv', 'verb' => 'GET', 'requirements' => ['id' => '\d+']],
 

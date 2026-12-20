@@ -89,6 +89,7 @@
 			navbarLink('settings', '#/settings', 'settings', 'nav.settings') +
 			'</nav>' +
 			'<nav class="rc-nav rc-nav--secondary" aria-label="' + esc(t('nav.secondary')) + '">' +
+			navbarLink('doctor', '#/doctor', 'info', 'nav.doctor') +
 			navbarLink('app', '#/app', 'offline', 'nav.app') +
 			navbarLink('import', '#/import', 'upload', 'nav.import') +
 			navbarLink('admin', '#/admin', 'settings', 'nav.admin') +
@@ -241,6 +242,7 @@
 		{ re: /^\/classes\/(new|\d+)$/, view: (RC.roles ? RC.roles.guard('classes', function (m, r, p, c) { return RC.classes ? RC.classes.page(m, r, p, c) : viewNotFound(m, r, p, c); }) : function (m, r, p, c) { return RC.classes ? RC.classes.page(m, r, p, c) : viewNotFound(m, r, p, c); }), nav: 'classes', title: 'titles.classes' },
 		{ re: /^\/app$/, view: function (m, r, p, c) { return RC.pwa ? RC.pwa.view(m, r, p, c) : viewNotFound(m, r, p, c); }, nav: 'app', title: 'titles.app' },
 		{ re: /^\/exam$/, view: function (m, r, p, c) { return RC.exam ? RC.exam.view(m, r, p, c) : viewNotFound(m, r, p, c); }, nav: 'exam', title: 'titles.exam' },
+		{ re: /^\/doctor$/, view: function (m, r, p, c) { return RC.doctor ? RC.doctor.view(m, r, p, c) : viewNotFound(m, r, p, c); }, nav: 'doctor', title: 'titles.doctor' },
 		{ re: /^\/stats$/, view: viewStats, nav: 'stats', title: 'titles.stats' },
 		{ re: /^\/import$/, view: (RC.roles ? RC.roles.guard('import', viewImport) : viewImport), nav: 'import', title: 'titles.import' },
 		{ re: /^\/settings$/, view: viewSettings, nav: 'settings', title: 'titles.settings' }
@@ -725,6 +727,7 @@
 			out.push('<button type="button" class="rc-btn" data-act="share">' + icon('share', 18) + '<span>' + esc(t('deck.actions.share')) + '</span></button>');
 		}
 		out.push('<a class="rc-btn" href="#/stats?deck=' + id + '">' + icon('stats', 18) + '<span>' + esc(t('deck.actions.stats')) + '</span></a>');
+		out.push('<a class="rc-btn" href="#/doctor?deck=' + id + '">' + icon('info', 18) + '<span>' + esc(t('deck.actions.doctor')) + '</span></a>');
 		if (canEdit) {
 			out.push('<a class="rc-btn rc-btn--quiet" href="#/deck/' + id + '/class">' + icon('users', 18) + '<span>' + esc(t('deck.actions.class')) + '</span></a>');
 			out.push('<a class="rc-btn rc-btn--quiet" href="#/deck/' + id + '/quiz">' + icon('printer', 18) + '<span>' + esc(t('deck.actions.quiz')) + '</span></a>');

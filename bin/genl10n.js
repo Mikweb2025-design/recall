@@ -25,6 +25,7 @@ setRO('document', {
 });
 setRO('localStorage', { getItem: () => null, setItem: () => { }, removeItem: () => { } });
 global.window = global;
+global.addEventListener = () => { };
 setRO('fetch', () => Promise.resolve({ ok: false }));
 
 const ROOT = path.join(__dirname, '..');

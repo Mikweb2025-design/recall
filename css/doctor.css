@@ -1,0 +1,50 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* Deck Doctor view */
+
+.rc-dr { display: grid; gap: 16px; max-width: 860px; margin: 0 auto; }
+.rc-dr-head h1 { margin-bottom: 4px; }
+.rc-dr-controls { display: flex; flex-wrap: wrap; gap: 14px; align-items: end; padding: 16px; border: 1px solid var(--rc-line); border-radius: var(--rc-radius); background: var(--rc-bg); box-shadow: var(--rc-shadow); }
+.rc-dr-controls label { display: grid; gap: 6px; font-size: 13px; font-weight: 650; color: var(--rc-muted); }
+.rc-dr-controls select { min-height: 44px; min-width: 220px; padding: 8px 12px; border-radius: var(--rc-radius-sm); border: 1px solid var(--rc-line); background: var(--rc-bg); color: var(--rc-text); font: inherit; font-size: 15px; }
+.rc-dr-controls select:focus-visible { outline: 3px solid var(--rc-accent); outline-offset: 2px; }
+.rc-dr-result { display: grid; gap: 16px; }
+.rc-dr-hero { display: flex; gap: 22px; align-items: center; flex-wrap: wrap; padding: 18px 22px; border-radius: 24px; border: 1px solid color-mix(in srgb, var(--rc-accent) 30%, transparent); background: linear-gradient(135deg, color-mix(in srgb, var(--rc-accent) 14%, var(--rc-bg)), var(--rc-bg)); }
+.rc-dr-hero--great { border-color: color-mix(in srgb, var(--rc-good) 40%, transparent); background: linear-gradient(135deg, color-mix(in srgb, var(--rc-good) 16%, var(--rc-bg)), var(--rc-bg)); }
+.rc-dr-hero--good { border-color: color-mix(in srgb, var(--rc-accent) 35%, transparent); }
+.rc-dr-hero--fair { border-color: color-mix(in srgb, var(--rc-hard) 40%, transparent); background: linear-gradient(135deg, color-mix(in srgb, var(--rc-hard) 15%, var(--rc-bg)), var(--rc-bg)); }
+.rc-dr-hero--poor { border-color: color-mix(in srgb, var(--rc-again) 45%, transparent); background: linear-gradient(135deg, color-mix(in srgb, var(--rc-again) 16%, var(--rc-bg)), var(--rc-bg)); }
+.rc-dr-ring { position: relative; width: 112px; height: 112px; flex: none; }
+.rc-dr-ring svg { transform: rotate(-90deg); }
+.rc-dr-ring__bg { fill: none; stroke: color-mix(in srgb, var(--rc-text) 12%, transparent); stroke-width: 9; }
+.rc-dr-ring__fg { fill: none; stroke: var(--rc-accent); stroke-width: 9; stroke-linecap: round; transition: stroke-dasharray .6s ease; }
+.rc-dr-hero--great .rc-dr-ring__fg { stroke: var(--rc-good); }
+.rc-dr-hero--fair .rc-dr-ring__fg { stroke: var(--rc-hard); }
+.rc-dr-hero--poor .rc-dr-ring__fg { stroke: var(--rc-again); }
+.rc-dr-ring strong { position: absolute; inset: 0; display: grid; place-items: center; font-size: 26px; font-weight: 800; }
+.rc-dr-hero__txt { flex: 1; min-width: 220px; }
+.rc-dr-grade { margin: 0 0 4px; font-size: clamp(19px, 2.3vw, 25px); font-weight: 800; letter-spacing: -.02em; }
+.rc-dr-stats { display: flex; flex-wrap: wrap; gap: 14px; margin: 10px 0 4px; color: var(--rc-muted); font-size: 13px; }
+.rc-dr-stats b { color: var(--rc-text); font-variant-numeric: tabular-nums; }
+.rc-dr-cta { margin: 12px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.rc-dr-sec { padding: 16px 18px; border: 1px solid var(--rc-line); border-radius: var(--rc-radius); background: var(--rc-bg); box-shadow: var(--rc-shadow); }
+.rc-dr-sec__head { margin-bottom: 8px; }
+.rc-dr-sec__title { margin: 0 0 4px; font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+.rc-dr-badge { display: inline-grid; place-items: center; min-width: 24px; height: 22px; padding: 0 7px; border-radius: 999px; background: color-mix(in srgb, var(--rc-accent) 18%, transparent); color: var(--rc-text); font-size: 12px; font-variant-numeric: tabular-nums; }
+.rc-dr-row { display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 8px 10px; border-radius: var(--rc-radius-sm); border: 1px solid transparent; color: inherit; text-decoration: none; }
+.rc-dr-row:hover, .rc-dr-row:focus-visible { background: var(--rc-bg-soft); border-color: var(--rc-line); outline: none; }
+.rc-dr-row__txt { flex: 1; min-width: 0; font-size: 14px; overflow-wrap: anywhere; }
+.rc-dr-row__go { color: var(--rc-muted); flex: none; }
+.rc-dr-meta { margin: -4px 0 6px 10px; font-size: 12px; color: var(--rc-muted); }
+.rc-dr-ok { margin: 4px 0 0; font-size: 13px; color: color-mix(in srgb, var(--rc-good) 80%, var(--rc-text)); font-weight: 650; }
+.rc-dr-more { margin: 6px 10px 0; font-size: 12px; color: var(--rc-muted); }
+.rc-dr-method { margin: 0; }
+@media (prefers-reduced-motion: reduce) {
+	.rc-dr-ring__fg { transition: none; }
+}
+@media (max-width: 560px) {
+	.rc-dr-hero { justify-content: center; text-align: center; }
+	.rc-dr-hero__txt { min-width: 0; }
+	.rc-dr-stats, .rc-dr-cta { justify-content: center; }
+	.rc-dr-controls select { min-width: 0; width: 100%; }
+	.rc-dr-controls label { width: 100%; }
+}

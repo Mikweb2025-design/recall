@@ -26,7 +26,7 @@ Made for schools and for self-learners, with a playful side for children (XP, le
 **Requirements:** Nextcloud 31 to 35, PHP 8.1 or newer, the PHP `zip` extension for Anki import (included in the official images). German, English and Italian are included; light and dark theme follow Nextcloud.
 
 **Using Recall with children?** Read the data protection notes in the repository (docs/PRIVACY.md): the school is the controller, there is no profiling, and class statistics are visible to the teacher only.]]></description>
-    <version>1.1.1</version>
+    <version>1.2.0</version>
     <licence>agpl</licence>
     <author>Recall contributors</author>
     <namespace>Recall</namespace>
