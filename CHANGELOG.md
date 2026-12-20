@@ -4,6 +4,21 @@ All notable changes to this project will be documented in this file.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-20
+
+### Added
+- **Exam Runway** (Exam Runway / Prüfungs-Rampe / Pista d'esame): pick a deck and an exam date, and Recall
+  plays the days forwards with the real FSRS-6 model — new cards introduced each morning, everything due
+  reviewed as "Good". It reports how much of the deck you would still remember on the exam morning, the
+  smallest daily pace of new cards that reaches your target retention (80/90/95%), the total reviews and
+  focused minutes, the busiest day, and a memory curve next to the "stop now" decay. Verdicts are honest:
+  ready, tight, or not realistic. Nothing is stored; the plan is computed on request (`GET /api/exam`).
+
+### Changed
+- Home hero redesigned: the due count is now one big number, the accuracy ring sits on the right, the daily
+  quests became a foot strip, and an Exam Runway chip shows the days left to your exam date. All store
+  screenshots regenerated in the same style, plus a new Exam Runway shot.
+
 ## [1.0.0] - 2026-12-08
 
 First App Store release. Full QA on Nextcloud 35 and 32, security review (`docs/SECURITY.md`), content and

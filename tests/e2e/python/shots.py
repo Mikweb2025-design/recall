@@ -16,6 +16,7 @@ with sync_playwright() as p:
     pg.goto('/index.php/apps/recall/#/'); pg.wait_for_timeout(2500); clean(pg); pg.screenshot(path=f'{OUT}/1-home.png')
     pg.goto(f'/index.php/apps/recall/#/deck/{ids["cap"]}'); pg.wait_for_timeout(1800); clean(pg); pg.screenshot(path=f'{OUT}/2-deck.png')
     pg.goto('/index.php/apps/recall/#/stats'); pg.wait_for_timeout(2500); clean(pg); pg.screenshot(path=f'{OUT}/3-stats.png')
+    pg.goto('/index.php/apps/recall/#/exam'); pg.wait_for_timeout(3000); clean(pg); pg.screenshot(path=f'{OUT}/6-exam.png')
     pg.goto(f'/index.php/apps/recall/#/review/{ids["cap"]}'); pg.wait_for_timeout(1500); pg.keyboard.press('Space'); pg.wait_for_timeout(900); clean(pg); pg.screenshot(path=f'{OUT}/0-review.png')
     we=login(b,'weber',viewport=VP); pw=we.new_page()
     pw.add_init_script("try{localStorage.setItem('rc.pwa.dismissed',String(Date.now()))}catch(e){}")

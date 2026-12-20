@@ -51,11 +51,11 @@ class PageController extends Controller {
 		$root = rtrim($this->url->getWebroot(), '/');
 
 		$css = '';
-		foreach (['standalone', 'recall', 'fun', 'school', 'pwa', 'qr', 'live', 'polish'] as $n) {
+		foreach (['standalone', 'recall', 'fun', 'school', 'pwa', 'qr', 'live', 'exam', 'polish'] as $n) {
 			$css .= '<link rel="stylesheet" href="' . $e($file('css', $n, 'css')) . '">' . "\n";
 		}
 		$js = '';
-		foreach (['rc-boot', 'rc-i18n', 'rc-core', 'rc-charts', 'rc-review', 'rc-fun', 'rc-qr', 'rc-live', 'rc-livebuilder', 'rc-pwa', 'rc-games', 'rc-school', 'rc-library', 'rc-templates', 'rc-classes', 'rc-import', 'rc-extras', 'rc-roles', 'rc-app'] as $n) {
+		foreach (['rc-boot', 'rc-i18n', 'rc-core', 'rc-charts', 'rc-review', 'rc-fun', 'rc-qr', 'rc-live', 'rc-livebuilder', 'rc-pwa', 'rc-games', 'rc-school', 'rc-library', 'rc-templates', 'rc-classes', 'rc-import', 'rc-extras', 'rc-roles', 'rc-exam', 'rc-app'] as $n) {
 			$js .= '<script src="' . $e($file('js', $n, 'js')) . '"></script>' . "\n";
 		}
 		$html = '<!doctype html><html lang="' . $e($lang) . '"><head><meta charset="utf-8">'

@@ -85,6 +85,7 @@
 			navbarLink('library', '#/library', 'book', 'nav.library') +
 			navbarLink('classes', '#/classes', 'group', 'nav.classes') +
 			navbarLink('stats', '#/stats', 'stats', 'nav.stats') +
+			navbarLink('exam', '#/exam', 'clock', 'nav.exam') +
 			navbarLink('settings', '#/settings', 'settings', 'nav.settings') +
 			'</nav>' +
 			'<nav class="rc-nav rc-nav--secondary" aria-label="' + esc(t('nav.secondary')) + '">' +
@@ -239,6 +240,7 @@
 		{ re: /^\/classes$/, view: (RC.roles ? RC.roles.guard('classes', function (m, r, p, c) { return RC.classes ? RC.classes.list(m, r, p, c) : viewNotFound(m, r, p, c); }) : function (m, r, p, c) { return RC.classes ? RC.classes.list(m, r, p, c) : viewNotFound(m, r, p, c); }), nav: 'classes', title: 'titles.classes' },
 		{ re: /^\/classes\/(new|\d+)$/, view: (RC.roles ? RC.roles.guard('classes', function (m, r, p, c) { return RC.classes ? RC.classes.page(m, r, p, c) : viewNotFound(m, r, p, c); }) : function (m, r, p, c) { return RC.classes ? RC.classes.page(m, r, p, c) : viewNotFound(m, r, p, c); }), nav: 'classes', title: 'titles.classes' },
 		{ re: /^\/app$/, view: function (m, r, p, c) { return RC.pwa ? RC.pwa.view(m, r, p, c) : viewNotFound(m, r, p, c); }, nav: 'app', title: 'titles.app' },
+		{ re: /^\/exam$/, view: function (m, r, p, c) { return RC.exam ? RC.exam.view(m, r, p, c) : viewNotFound(m, r, p, c); }, nav: 'exam', title: 'titles.exam' },
 		{ re: /^\/stats$/, view: viewStats, nav: 'stats', title: 'titles.stats' },
 		{ re: /^\/import$/, view: (RC.roles ? RC.roles.guard('import', viewImport) : viewImport), nav: 'import', title: 'titles.import' },
 		{ re: /^\/settings$/, view: viewSettings, nav: 'settings', title: 'titles.settings' }

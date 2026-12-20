@@ -58,3 +58,4 @@ if __name__ == '__main__':
     save(Image.open(RAW / '3-stats.png'), 'recall-3-stats.png')
     save(Image.open(RAW / '4-class.png'), 'recall-4-class.png')
     save(phones(), 'recall-5-live.png')
+    save(Image.open(RAW / '6-exam.png'), 'recall-6-exam.png')

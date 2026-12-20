@@ -133,6 +133,15 @@ Applies FSRS-6, writes the append-only review row and updates the daily aggregat
 Aggregates the reviews since `since` (default: today) for the session summary: total, correct, again,
 average interval, time spent, per-deck breakdown, current streak.
 
+## Exam Runway
+
+### `GET /api/exam?deck={id}&date={YYYY-MM-DD}&retention={0.80|0.90|0.95}`
+Simulates the days until the morning of `date` (08:00 UTC) for one deck with FSRS-6 and returns numbers only:
+the recommended new-cards-per-day pace, predicted retention at the target, coverage, total reviews, focused
+minutes, peak day, the per-day curve, what pure decay ("do nothing") would leave, and a verdict
+(`ready` / `tight` / `unrealistic`). `status` is `nodata` for an empty deck and `invalid` for a past date or
+more than 366 days ahead. Computed on request, never stored.
+
 ## Shares
 
 ### `GET /api/decks/{id}/shares` — owner

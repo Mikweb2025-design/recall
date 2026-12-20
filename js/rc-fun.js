@@ -28,6 +28,9 @@
 		'hero.none': ['All caught up! Time for a game?', 'Alles erledigt! Lust auf ein Spiel?', 'Tutto fatto! Facciamo una partita?'],
 		'hero.review': ['Start review', 'Wiederholung starten', 'Inizia il ripasso'],
 		'hero.play': ['Play a game', 'Spiel starten', 'Gioca'],
+		'hero.dueN': ['cards waiting for you', 'Karten warten auf dich', 'carte ti aspettano'],
+		'hero.runway': ['Exam Runway', 'Prüfungs-Rampe', 'Pista d’esame'],
+		'hero.examIn': ['{title} in {n} days', '{title} in {n} Tagen', '{title} tra {n} giorni'],
 		'level': ['Level {n}', 'Level {n}', 'Livello {n}'],
 		'toNext': ['{n} XP to level {l}', 'Noch {n} XP bis Level {l}', 'Ancora {n} XP al livello {l}'],
 		'streak': ['{n}-day streak', '{n} Tage in Folge', '{n} giorni di fila'],
@@ -606,18 +609,36 @@
 				'<span class="rc-quest__n">' + i[3] + '/' + i[4] + '</span></li>';
 		}).join('') + '</ul>';
 	}
+	function examTeaser() {
+		try {
+			var e = JSON.parse(window.localStorage.getItem('rc.exam.v1') || '{}');
+			if (e && e.date) {
+				var days = Math.round((new Date(e.date + 'T00:00:00') - new Date(today() + 'T00:00:00')) / 86400000);
+				if (days >= 0) {
+					return '<a class="rc-chipfun rc-chipfun--exam" href="#/exam">🏁 ' + esc(ft('hero.examIn', { title: e.title || ft('hero.runway'), n: days })) + '</a>';
+				}
+			}
+		} catch (err) { /* ignore */ }
+		return '<a class="rc-chipfun" href="#/exam">🏁 ' + esc(ft('hero.runway')) + '</a>';
+	}
 	function heroHtml(dueTotal) {
 		var li_ = levelInfo();
 		var mood = dueTotal > 0 ? 'happy' : 'cheer';
 		var streak = stats.streak > 0 ? '<span class="rc-chipfun rc-chipfun--fire"><span class="rc-flame">🔥</span>' + esc(stats.streak === 1 ? ft('streak.one') : ft('streak', { n: stats.streak })) + '</span>' : '<span class="rc-chipfun">' + esc(ft('streak0')) + '</span>';
-		return '<section class="rc-hero" aria-label="' + esc(greeting()) + '">' +
+		var acc = stats.reviews ? Math.round(stats.correct / stats.reviews * 100) : 0;
+		var dueHtml = dueTotal > 0
+			? '<p class="rc-hero__due"><strong>' + esc(num(dueTotal)) + '</strong><span>' + esc(ft('hero.dueN')) + '</span></p>'
+			: '<h2 class="rc-hero__title">' + esc(ft('hero.none')) + '</h2>';
+		return '<section class="rc-hero rc-hero--v2" aria-label="' + esc(greeting()) + '">' +
 			'<div class="rc-hero__blob rc-hero__blob--a"></div><div class="rc-hero__blob rc-hero__blob--b"></div>' +
-			'<div class="rc-hero__mascot">' + mascot(mood, 118) + '</div>' +
+			'<div class="rc-hero__main">' +
+			'<div class="rc-hero__mascot">' + mascot(mood, 96) + '</div>' +
 			'<div class="rc-hero__body">' +
 			'<p class="rc-hero__hi">' + esc(greeting()) + (RC.config.user ? (/[?!]$/.test(greeting()) ? ' ' : ', ') + '<b>' + esc(RC.config.user) + '</b>' : '') + '</p>' +
-			'<h2 class="rc-hero__title">' + esc(dueTotal > 0 ? ft('hero.due', { n: num(dueTotal) }) : ft('hero.none')) + '</h2>' +
+			dueHtml +
 			'<div class="rc-hero__chips">' + streak +
-			'<a class="rc-chipfun rc-chipfun--lvl" href="#/achievements">⭐ ' + esc(ft('level', { n: li_.level })) + ' · ' + esc(li_.title) + '</a></div>' +
+			'<a class="rc-chipfun rc-chipfun--lvl" href="#/achievements">⭐ ' + esc(ft('level', { n: li_.level })) + ' · ' + esc(li_.title) + '</a>' +
+			examTeaser() + '</div>' +
 			'<div class="rc-xpbar" title="' + esc(num(li_.xp) + ' XP') + '"><i style="width:' + Math.round(li_.pct * 100) + '%"></i></div>' +
 			'<p class="rc-xpbar__txt">' + esc(num(li_.xp) + ' XP · ' + ft('toNext', { n: num(li_.next), l: li_.level + 1 })) + '</p>' +
 			'<div class="rc-hero__cta">' +
@@ -625,6 +646,8 @@
 			(worldOf() === 'pro' ? '<button type="button" class="rc-btn rc-btn--lg" data-focus>🎯 ' + esc(ft('focus.start')) + '</button>' : '') +
 			(dueTotal > 0 ? '<a class="rc-btn rc-btn--primary rc-btn--lg rc-btn--glow" href="#/review/all">' + esc(ft('hero.review')) + '</a>' : '') +
 			'<a class="rc-btn rc-btn--lg rc-btn--fun" href="#/play">🎮 ' + esc(ft('hero.play')) + '</a></div>' +
+			'</div>' +
+			'<div class="rc-hero__ring">' + ring(acc / 100, acc + '%', 104) + '<small>' + esc(ft('stat.accuracy')) + '</small></div>' +
 			'</div>' +
 			'<aside class="rc-hero__quests"><h3>' + esc(ft('quests')) + '</h3>' + questList() + '</aside>' +
 			'</section>';
