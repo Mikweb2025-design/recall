@@ -26,7 +26,7 @@ Made for schools and for self-learners, with a playful side for children (XP, le
 **Requirements:** Nextcloud 31 to 35, PHP 8.1 or newer, the PHP `zip` extension for Anki import (included in the official images). German, English and Italian are included; light and dark theme follow Nextcloud.
 
 **Using Recall with children?** Read the data protection notes in the repository (docs/PRIVACY.md): the school is the controller, there is no profiling, and class statistics are visible to the teacher only.]]></description>
-    <version>1.1.0</version>
+    <version>1.1.1</version>
     <licence>agpl</licence>
     <author>Recall contributors</author>
     <namespace>Recall</namespace>
@@ -39,12 +39,12 @@ Made for schools and for self-learners, with a playful side for children (XP, le
     <website>https://github.com/Mikweb2025-design/recall</website>
     <bugs>https://github.com/Mikweb2025-design/recall/issues</bugs>
     <repository type="git">https://github.com/Mikweb2025-design/recall.git</repository>
-    <screenshot small-thumbnail="https://github.com/Mikweb2025-design/recall/raw/main/docs/screenshots/recall-1-home.png">https://github.com/Mikweb2025-design/recall/raw/main/docs/screenshots/recall-1-home.png</screenshot>
+    <screenshot small-thumbnail="https://github.com/Mikweb2025-design/recall/raw/main/docs/screenshots/store-hero.png">https://github.com/Mikweb2025-design/recall/raw/main/docs/screenshots/store-hero.png</screenshot>
+    <screenshot>https://github.com/Mikweb2025-design/recall/raw/main/docs/screenshots/recall-6-exam.png</screenshot>
+    <screenshot>https://github.com/Mikweb2025-design/recall/raw/main/docs/screenshots/recall-1-home.png</screenshot>
     <screenshot>https://github.com/Mikweb2025-design/recall/raw/main/docs/screenshots/recall-2-deck.png</screenshot>
     <screenshot>https://github.com/Mikweb2025-design/recall/raw/main/docs/screenshots/recall-3-stats.png</screenshot>
     <screenshot>https://github.com/Mikweb2025-design/recall/raw/main/docs/screenshots/recall-4-class.png</screenshot>
-    <screenshot>https://github.com/Mikweb2025-design/recall/raw/main/docs/screenshots/recall-5-live.png</screenshot>
-    <screenshot>https://github.com/Mikweb2025-design/recall/raw/main/docs/screenshots/recall-6-exam.png</screenshot>
     <dependencies>
         <php min-version="8.1"/>
         <nextcloud min-version="31" max-version="35"/>

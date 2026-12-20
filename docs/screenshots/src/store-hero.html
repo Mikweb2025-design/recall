@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Recall store hero</title>
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{width:1600px;height:900px;overflow:hidden;background:#0b0a1f;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif;color:#f1efff}
+.stage{position:relative;width:1600px;height:900px;overflow:hidden;background:radial-gradient(1100px 700px at 78% 6%,#3a2480 0%,transparent 60%),radial-gradient(900px 600px at 0% 100%,#6b2a1a 0%,transparent 60%),#0b0a1f}
+.blob{position:absolute;border-radius:50%;filter:blur(100px)}
+.b1{width:520px;height:520px;left:-140px;top:-160px;background:#7c5cff;opacity:.45}
+.b2{width:480px;height:480px;left:560px;top:420px;background:#f59e0b;opacity:.16}
+.b3{width:520px;height:420px;right:-140px;bottom:-140px;background:#ec4899;opacity:.3}
+.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(70% 70% at 50% 50%,#000,transparent)}
+h1{position:absolute;left:84px;top:62px;font-size:96px;line-height:1.02;font-weight:850;letter-spacing:-.04em;background:linear-gradient(95deg,#fff 5%,#c4b5fd 52%,#fcd34d);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{position:absolute;left:88px;top:288px;font-size:29px;font-weight:500;color:#c9c0f5;max-width:880px;line-height:1.38}
+.sub b{color:#fff}
+.badge{position:absolute;right:84px;top:70px;display:flex;align-items:center;gap:12px;padding:11px 20px;border-radius:999px;background:rgba(251,191,36,.14);border:1px solid rgba(252,211,77,.5);font-size:20px;font-weight:650;color:#fde68a}
+.badge svg{width:22px;height:22px}
+svg.art{position:absolute;left:0;top:0;width:1600px;height:900px;pointer-events:none}
+.fc{position:absolute;width:225px;height:132px;border-radius:20px;padding:16px 18px;background:linear-gradient(135deg,rgba(255,255,255,.18),rgba(255,255,255,.06));border:1px solid rgba(255,255,255,.28);box-shadow:0 22px 44px rgba(0,0,0,.45);backdrop-filter:blur(10px)}
+.fc small{display:block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#a78bfa;margin-bottom:7px}
+.fc b{font-size:21px;line-height:1.25;font-weight:750}
+.fc.back{background:linear-gradient(135deg,rgba(124,92,255,.55),rgba(236,72,153,.35))}
+.fc.back small{color:#fde68a}
+.card{position:absolute;left:1010px;width:510px;height:100px;border-radius:22px;padding:15px 22px;background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(14px);box-shadow:0 20px 40px rgba(0,0,0,.35);display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center}
+.ico{width:48px;height:48px;border-radius:15px;display:grid;place-items:center}
+.ico svg{width:26px;height:26px}
+.card .t{font-size:21px;font-weight:700;line-height:1.2}
+.card .d{font-size:15px;color:#b7acf0;margin-top:3px}
+.card .r{text-align:right;font-size:34px;font-weight:850;font-variant-numeric:tabular-nums;line-height:1}
+.card .r small{display:block;font-size:14px;font-weight:650;margin-top:5px}
+.chips{position:absolute;left:84px;right:84px;bottom:46px;display:flex;gap:14px;flex-wrap:wrap}
+.chip{padding:11px 20px;border-radius:999px;font-size:21px;font-weight:650;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.2);color:#e4defc;display:flex;gap:9px;align-items:center}
+.chip i{width:10px;height:10px;border-radius:50%}
+</style></head><body>
+<div class="stage">
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="grid"></div>
+
+  <h1>Remember it.<br>Pass it.</h1>
+  <div class="sub"><b>Flashcards that know your exam date.</b> Spaced repetition on your own Nextcloud - daily reviews, class decks, offline.</div>
+  <div class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-5"/></svg>Private · runs on your own Nextcloud</div>
+
+  <svg class="art" viewBox="0 0 1600 900">
+    <defs>
+      <linearGradient id="curve" x1="0" x2="1"><stop offset="0" stop-color="#f472b6"/><stop offset=".5" stop-color="#a78bfa"/><stop offset="1" stop-color="#fcd34d"/></linearGradient>
+      <linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a78bfa" stop-opacity=".4"/><stop offset="1" stop-color="#a78bfa" stop-opacity="0"/></linearGradient>
+      <filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    </defs>
+    <!-- memory curve: each review lifts the memory and flattens the forgetting -->
+    <g transform="translate(0 -62)">
+      <line x1="90" y1="800" x2="970" y2="800" stroke="rgba(255,255,255,.18)" stroke-width="2"/>
+      <line x1="90" y1="640" x2="970" y2="640" stroke="rgba(255,255,255,.1)" stroke-dasharray="4 8"/>
+      <text x="838" y="622" fill="#c9c0f5" font-size="16" font-weight="650">90% target</text>
+      <path d="M120 800 L120 640 C150 700 190 740 240 760 L240 640 C300 690 360 730 450 748 L450 640 C560 676 680 712 800 722 L800 640 C860 650 920 656 960 650 L960 800 L120 800Z" fill="url(#fill)"/>
+      <path d="M120 800 L120 640 C150 700 190 740 240 760 L240 640 C300 690 360 730 450 748 L450 640 C560 676 680 712 800 722 L800 640 C860 650 920 656 960 650" fill="none" stroke="url(#curve)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)"/>
+      <g fill="#fff"><circle cx="120" cy="640" r="7"/><circle cx="240" cy="640" r="7"/><circle cx="450" cy="640" r="7"/><circle cx="800" cy="640" r="7"/></g>
+      <g fill="#c9c0f5" font-size="15" font-weight="650" text-anchor="middle"><text x="120" y="828">day 1</text><text x="240" y="828">day 2</text><text x="450" y="828">day 5</text><text x="800" y="828">day 12</text></g>
+      <!-- exam flag -->
+      <line x1="960" y1="500" x2="960" y2="800" stroke="#fcd34d" stroke-width="3" stroke-dasharray="6 6"/>
+      <path d="M960 500 L1000 516 L960 534Z" fill="#fcd34d"/>
+      <text x="880" y="486" fill="#fde68a" font-size="19" font-weight="750">EXAM</text>
+    </g>
+    <path d="M980 640 C1000 600 1000 520 1010 480" fill="none" stroke="#fcd34d" stroke-width="3" opacity=".0"/>
+  </svg>
+
+  <!-- fan of flashcards -->
+  <div class="fc" style="left:90px;top:418px;transform:rotate(-7deg)"><small>Question</small><b>What does FSRS stand for?</b></div>
+  <div class="fc back" style="left:340px;top:404px;transform:rotate(5deg)"><small>Answer</small><b>Free Spaced Repetition Scheduler</b></div>
+  <div class="fc" style="left:590px;top:420px;transform:rotate(-3deg);width:215px;height:122px"><small>Cloze</small><b>Mitochondria make [...]</b></div>
+
+  <div class="card" style="top:200px"><div class="ico" style="background:rgba(167,139,250,.22);color:#c4b5fd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/></svg></div><div><div class="t">Due today</div><div class="d">Biology · 3 decks</div></div><div class="r" style="color:#c4b5fd">38<small style="color:#ddd6fe">cards · 9 min</small></div></div>
+  <div class="card" style="top:340px"><div class="ico" style="background:rgba(244,114,182,.22);color:#f9a8d4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v5l3 2"/><circle cx="12" cy="12" r="9"/></svg></div><div><div class="t">Exam runway</div><div class="d">Simulated day by day with FSRS</div></div><div class="r" style="color:#f9a8d4">92%<small style="color:#fbcfe8">ready on exam day</small></div></div>
+  <div class="card" style="top:480px"><div class="ico" style="background:rgba(252,211,77,.22);color:#fcd34d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></div><div><div class="t">Your pace</div><div class="d">6 new cards a day · 14 min</div></div><div class="r" style="color:#fcd34d">21<small style="color:#fde68a">days to go</small></div></div>
+  <div class="card" style="top:620px"><div class="ico" style="background:rgba(74,222,128,.2);color:#86efac"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.500 3-5.500 6-5.500s6 2 6 5.500M15 20c0-2 1.500-3.500 3.500-3.500S22 18 22 20"/></svg></div><div><div class="t">Class 10B</div><div class="d">Shared deck · live quiz</div></div><div class="r" style="color:#86efac">24<small style="color:#bbf7d0">students</small></div></div>
+
+  <div class="chips">
+    <span class="chip"><i style="background:#a78bfa"></i>FSRS-6</span>
+    <span class="chip"><i style="background:#f472b6"></i>Exam runway</span>
+    <span class="chip"><i style="background:#fcd34d"></i>Class decks</span>
+    <span class="chip"><i style="background:#86efac"></i>Live quiz</span>
+    <span class="chip"><i style="background:#93c5fd"></i>183 ready-made decks</span>
+    <span class="chip"><i style="background:#f0abfc"></i>Offline PWA</span>
+    <span class="chip"><i style="background:#fdba74"></i>Anki import</span>
+  </div>
+</div>
+</body></html>

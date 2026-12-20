@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.1] - 2026-12-20
+
+### Changed
+- New headline picture for the Nextcloud App Store ("Remember it. Pass it.": flashcards, memory curve to the exam date and
+  the exam-runway, due-today, pace and class cards) and a fresh screenshot order. No code changes. Source in
+  `docs/screenshots/src/store-hero.html`.
+
 ## [1.1.0] - 2026-12-20
 
 ### Added
