@@ -64,6 +64,30 @@ class Scheduler {
 	}
 
 	/**
+	 * "Water the garden": due cards only, the most forgotten first.
+	 *
+	 * @param array<int, array{id:int,dueAt:int,stability:float,lastReview:?int}> $due
+	 * @return int[] card ids in review order
+	 */
+	public function wilted(array $due, int $now, ?Fsrs $fsrs = null): array {
+		$fsrs ??= new Fsrs();
+		$rows = [];
+		foreach ($due as $c) {
+			$last = $c['lastReview'] ?? null;
+			if ((int)$c['dueAt'] > $now || !empty($c['suspended']) || $last === null) {
+				continue; /* without a review there is nothing to forget: that is a seed, not a thirsty plant */
+			}
+			$rows[] = [
+				'id' => (int)$c['id'],
+				'dueAt' => (int)$c['dueAt'],
+				'r' => $fsrs->retrievability(($now - (int)$last) / 86400, (float)$c['stability']),
+			];
+		}
+		usort($rows, static fn (array $a, array $b): int => ($a['r'] <=> $b['r']) ?: ($a['dueAt'] <=> $b['dueAt']) ?: ($a['id'] <=> $b['id']));
+		return array_column($rows, 'id');
+	}
+
+	/**
 	 * Counts for the "today" widget.
 	 *
 	 * @return array{due:int,new:int,done:int}

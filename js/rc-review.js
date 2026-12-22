@@ -670,6 +670,9 @@
 			deckTitle: params.title || (isAll ? ({ de: 'Alle fälligen Karten', it: 'Tutte le carte da ripassare', en: 'All due cards' }[(RC.i18n && RC.i18n.lang && RC.i18n.lang()) || 'de'] || 'All due cards') : ''),
 			deckCards: 0,
 			cram: isCramParam(params),
+			/* from the Memory Garden: one chosen card, or due cards with the most forgotten first */
+			focusCard: parseInt(params.card, 10) || 0,
+			focus: parseInt(params.card, 10) ? 'card' : params.focus === 'wilted' ? 'wilted' : '',
 			cards: [],
 			current: null,
 			preview: null,
@@ -816,7 +819,7 @@
 		function updateTitle() {
 			if (S.deckTitle) { refs.title.textContent = S.deckTitle; }
 			var back = container.querySelector('a[data-back], .rc-back[data-back]');
-			if (back) { back.setAttribute('href', S.all ? '#/' : '#/deck/' + S.deckId); }
+			if (back) { back.setAttribute('href', S.all ? '#/' : (S.focus ? '#/garden?deck=' : '#/deck/') + S.deckId); }
 		}
 
 		function normaliseCard(card) {
@@ -984,6 +987,7 @@
 				deckId: S.deckId
 			};
 			if (S.cram) { payload.cram = 1; }
+			if (S.focus) { payload.focus = S.focus; }
 			var record = {
 				cardId: card.id,
 				front: plain(card.front).slice(0, 300),
@@ -1059,6 +1063,8 @@
 			if (S.cram && S.current && S.current.id) {
 				query += '&exclude=' + encodeURIComponent(S.current.id);
 			}
+			if (S.focusCard) { query += '&card=' + S.focusCard; }
+			else if (S.focus) { query += '&focus=' + S.focus; }
 			return http('GET', query);
 		}
 
@@ -1081,12 +1087,13 @@
 			http('GET', 'api/decks/' + encodeURIComponent(S.deckId) + '/cards').then(function (res) {
 				var rows = Array.isArray(res) ? res : (res && Array.isArray(res.cards) ? res.cards : []);
 				if (S.destroyed || !rows.length) { return; }
-				S.pool = rows.map(normaliseCard).filter(function (card) { return card.id; });
+				S.pool = rows.map(normaliseCard).filter(function (card) { return card.id && (!S.focusCard || Number(card.id) === S.focusCard); });
 			}).catch(function () { /* optional */ });
 		}
 
 		function loadNext(fromOffline) {
 			if (S.destroyed || S.finished) { return; }
+			if (S.focusCard && S.cards.length) { noCards(); return; }
 			if (fromOffline) { nextLocal(); return; }
 			setLoading(true);
 			fetchNext().then(function (payload) {
@@ -1324,6 +1331,7 @@
 				deckId: S.deckId,
 				deckTitle: S.deckTitle,
 				cram: S.cram,
+				garden: !!S.focus,
 				cards: cards.length,
 				good: cards.filter(function (card) { return card.rating >= 2; }).length,
 				again: cards.filter(function (card) { return card.rating === 1; }).length,
@@ -1559,8 +1567,12 @@
 				'</div>' +
 				list +
 				'<div class="rc-done-actions">' +
+					(summary.garden
+						? '<button type="button" class="rc-btn rc-btn--primary" data-nav="#/garden?deck=' + esc(summary.deckId || deckId || '') + '">' +
+							esc(t('review.backToGarden', 'Back to the garden')) + '</button>'
+						: '') +
 					(summary.againCards && summary.againCards.length
-						? '<button type="button" class="rc-btn rc-btn--primary" data-review-again>' + esc(t('review.done.againBtn', 'Review again')) + '</button>'
+						? '<button type="button" class="rc-btn ' + (summary.garden ? 'rc-btn--ghost' : 'rc-btn--primary') + '" data-review-again>' + esc(t('review.done.againBtn', 'Review again')) + '</button>'
 						: '') +
 					'<button type="button" class="rc-btn rc-btn--ghost" data-nav="#/deck/' + esc(summary.deckId || deckId || '') + '">' +
 						esc(t('review.backToDeck', 'Back to deck')) + '</button>' +

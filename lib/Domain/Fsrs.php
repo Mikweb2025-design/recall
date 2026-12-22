@@ -63,6 +63,14 @@ class Fsrs {
 		return (1.0 + self::FACTOR * $days / $stability) ** self::DECAY;
 	}
 
+	/**
+	 * The constants of the forgetting curve, for a client that draws it: (1 + factor * days / stability) ^ decay.
+	 * @return array{factor:float,decay:float}
+	 */
+	public static function curve(): array {
+		return ['factor' => self::FACTOR, 'decay' => self::DECAY];
+	}
+
 	/** Interval in days for a target retention (0.9 by default). */
 	public function interval(float $stability, float $retention = 0.9): float {
 		$retention = min(0.99, max(0.7, $retention));

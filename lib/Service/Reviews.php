@@ -31,8 +31,12 @@ class Reviews {
 		];
 	}
 
-	/** Next card for the deck, or for any deck when $deckId is null. */
-	public function next(?int $deckId, bool $cram = false, ?int $exclude = null): array {
+	/**
+	 * Next card for the deck, or for any deck when $deckId is null.
+	 * $focus narrows a normal session: 'card' = just this one card ($focusCard), whenever it is due;
+	 * 'wilted' = only cards that are due, the most forgotten first (Memory Garden).
+	 */
+	public function next(?int $deckId, bool $cram = false, ?int $exclude = null, string $focus = '', ?int $focusCard = null): array {
 		$uid = $this->access->uid();
 		$settings = $this->settings();
 		$now = time();
@@ -67,7 +71,26 @@ class Reviews {
 			}
 		}
 
-		if ($cardId === null) {
+		if (!$cram && $focus === 'card') {
+			$card = $focusCard !== null ? $this->store->card($focusCard) : null;
+			if ($card === null || ($deckId !== null && (int)$card['deck_id'] !== $deckId)) {
+				throw new \RuntimeException('not_found');
+			}
+			if (!$this->access->canRead((int)$card['deck_id'])) {
+				throw new \RuntimeException('forbidden');
+			}
+			$cardId = $focusCard;
+			$chosen = (int)$card['deck_id'];
+		} elseif (!$cram && $focus === 'wilted') {
+			foreach ($candidates as $id) {
+				$queue = (new Scheduler())->wilted($this->store->dueCards($uid, $id, $now, 5000), $now);
+				if ($queue !== []) {
+					$cardId = $queue[0];
+					$chosen = $id;
+					break;
+				}
+			}
+		} elseif ($cardId === null) {
 			foreach ($candidates as $id) {
 				$deck = $this->store->deck($id);
 				if ($deck === null || $deck['deleted_at'] !== null) {
@@ -100,7 +123,10 @@ class Reviews {
 		$fsrsState = $this->fsrsState($state);
 		$fsrs = new Fsrs();
 		$today = strtotime('today 00:00:00');
-		$counts = $this->store->todayCounts($uid, $chosen, $today, $now);
+		$counts = $focus === 'card' ? ['due' => 1, 'new' => 0, 'done' => 0] : $this->store->todayCounts($uid, $chosen, $today, $now);
+		if ($focus === 'wilted') {
+			$counts['new'] = 0;
+		}
 		return [
 			'done' => false,
 			'deckId' => $chosen,
@@ -142,6 +168,7 @@ class Reviews {
 		$rating = Validator::rating($body['rating']);
 		$clientId = Validator::clientId((string)($body['clientId'] ?? ''));
 		$cram = !empty($body['cram']);
+		$focus = (string)($body['focus'] ?? '');
 		$now = time();
 		$state = $this->store->state($uid, $cardId);
 		$current = $this->fsrsState($state);
@@ -169,7 +196,7 @@ class Reviews {
 			);
 			if ($reviewId === null) {
 				$counts = $this->store->todayCounts($uid, $deckId, $today, $now);
-				$next = $this->safeNext($deckId);
+				$next = $this->safeNext($deckId, $focus);
 				return [
 					'ok' => true,
 					'duplicate' => true,
@@ -194,7 +221,10 @@ class Reviews {
 		}
 
 		$counts = $this->store->todayCounts($uid, $deckId, $today, $now);
-		$next = $cram ? $this->next($deckId, true, $cardId) : $this->safeNext($deckId);
+		$next = $cram ? $this->next($deckId, true, $cardId) : $this->safeNext($deckId, $focus);
+		if ($focus === 'wilted') {
+			$counts['new'] = 0;
+		}
 		return [
 			'ok' => true,
 			'cardId' => $cardId,
@@ -211,9 +241,12 @@ class Reviews {
 		];
 	}
 
-	private function safeNext(int $deckId): array {
+	private function safeNext(int $deckId, string $focus = ''): array {
+		if ($focus === 'card') {
+			return ['done' => true, 'card' => null]; /* a single card was asked for, and it is answered */
+		}
 		try {
-			return $this->next($deckId);
+			return $this->next($deckId, false, null, $focus);
 		} catch (\Throwable) {
 			return ['done' => true, 'card' => null];
 		}

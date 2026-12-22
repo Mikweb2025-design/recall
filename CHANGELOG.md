@@ -4,6 +4,21 @@ All notable changes to this project will be documented in this file.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0] - 2026-12-22
+
+### Added
+- **Memory Garden** (Gedächtnisgarten / Giardino della memoria): every deck is a garden and every card a plant drawn
+  from its real FSRS state. Stability decides the stage (seed, sprout, flower, bush, tree), today's chance of
+  remembering decides how fresh it looks, and a stake with ties marks cards that were forgotten before. A plant keeps
+  its look, because it is derived from the card id.
+- A time slider and a time-lapse show the next 90 days, either without any further review or with daily reviews, each
+  with the expected number of remembered cards and the reviews it takes. The model is the one of Exam Runway.
+- Tap a plant for its card, its chance today, its next review and a button to review just that card. "Water the
+  garden" reviews the due cards, the most forgotten first. A list view shows the same information as a table.
+- `GET /api/garden?deck=ID`; `GET /api/review/next` accepts `card` and `focus=wilted`. Only your own review states are
+  used, also in shared decks. Nothing is stored and there is no database change.
+- `tests/frontend/run.js`: first unit tests for browser code, run by `bin/pack.sh`.
+
 ## [1.2.0] - 2026-12-20
 
 ### Added

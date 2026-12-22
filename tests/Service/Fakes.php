@@ -128,8 +128,15 @@ class FakeStore extends Store {
 		return $this->settingsByUid[$uid] ?? [];
 	}
 
+	/** @var array<string,array<int,array>> uid => card id => row of recall_states */
+	public array $states = [];
+
 	public function statesForDeck(string $uid, int $deckId): array {
-		return [];
+		return array_filter($this->states[$uid] ?? [], fn (int $id): bool => ($this->cards[$id]['deck_id'] ?? 0) === $deckId, ARRAY_FILTER_USE_KEY);
+	}
+
+	public function cardFronts(int $deckId, int $limit): array {
+		return array_slice($this->cards($deckId), 0, $limit);
 	}
 
 	public function cards(int $deckId, string $search = '', int $limit = 500, int $offset = 0): array {
@@ -149,7 +156,7 @@ class FakeStore extends Store {
 	}
 
 	public function state(string $uid, int $cardId): ?array {
-		return null;
+		return $this->states[$uid][$cardId] ?? null;
 	}
 
 	public array $inserted = [];
@@ -174,7 +181,13 @@ class FakeStore extends Store {
 	}
 
 	public function dueCards(string $uid, int $deckId, int $now, int $limit = 500): array {
-		return [];
+		$out = [];
+		foreach ($this->statesForDeck($uid, $deckId) as $id => $s) {
+			if ($s['due_at'] <= $now && !$s['suspended']) {
+				$out[] = ['id' => $id, 'dueAt' => $s['due_at'], 'phase' => $s['phase'], 'stability' => $s['stability'], 'lastReview' => $s['last_review']];
+			}
+		}
+		return $out;
 	}
 
 	public function newCards(string $uid, int $deckId, int $limit = 500): array {

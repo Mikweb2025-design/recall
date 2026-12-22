@@ -22,11 +22,13 @@ class ReviewController extends Controller {
 	}
 
 	#[NoAdminRequired]
-	public function next(?int $deck = null, ?int $cram = null, ?int $exclude = null): JSONResponse {
+	public function next(?int $deck = null, ?int $cram = null, ?int $exclude = null, string $focus = '', ?int $card = null): JSONResponse {
 		return $this->respond(fn (): array => $this->reviews->next(
 			$deck && $deck > 0 ? $deck : null,
 			$cram === 1,
-			$exclude && $exclude > 0 ? $exclude : null
+			$exclude && $exclude > 0 ? $exclude : null,
+			$card && $card > 0 ? 'card' : $focus,
+			$card && $card > 0 ? $card : null
 		));
 	}
 

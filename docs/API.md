@@ -142,6 +142,21 @@ minutes, peak day, the per-day curve, what pure decay ("do nothing") would leave
 (`ready` / `tight` / `unrealistic`). `status` is `nodata` for an empty deck and `invalid` for a past date or
 more than 366 days ahead. Computed on request, never stored.
 
+## Memory Garden
+
+### `GET /api/garden?deck={id}`
+The signed-in learner's own FSRS states for one deck (also when the deck is shared), as numbers for the garden: per card
+`stability`, `age` (days since the last review), `dueAt`, `lapses`, `reps`, `seed` (never reviewed) and `plan`, the
+reviews of the next 90 days if every due card is answered "Good" on time and new cards start at the learner's daily pace,
+as `[slider day, moment in days from now, stability, reviews]`. `outlook.stop` / `outlook.tend` hold the expected number
+of remembered cards for day 0 to 90, `outlook.reviews` the reviews behind the second one, `curve` the constants of the
+forgetting curve. At most 3,000 cards in deck order (`totalCards` has the real size); answers are never included;
+`status` is `nodata` for an empty deck. `403` without access. Computed on request, never stored.
+
+Two options narrow a normal review: `GET /api/review/next?deck={id}&card={cardId}` offers one chosen card, and
+`&focus=wilted` only due cards with the lowest retrievability first. Send the same `focus` (`card` / `wilted`) with
+`POST /api/review` to get a matching `next`.
+
 ## Shares
 
 ### `GET /api/decks/{id}/shares` — owner

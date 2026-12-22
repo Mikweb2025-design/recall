@@ -20,8 +20,9 @@ statistics and roles, run against an in-memory store and tiny OCP stubs in `test
 
 ## Frontend
 
-`bin/pack.sh` runs `node --check` on every script. There are no unit tests for the browser code; it is covered by
-the end-to-end scripts below.
+`bin/pack.sh` runs `node --check` on every script and `node tests/frontend/run.js`, which covers the pure half of the
+Memory Garden (forgetting curve, growth stages, layout, look per card id, complete translations). The rest of the browser
+code is covered by the end-to-end scripts below.
 
 ## End-to-end (Playwright for Python)
 

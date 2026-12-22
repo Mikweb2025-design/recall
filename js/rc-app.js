@@ -85,6 +85,7 @@
 			navbarLink('library', '#/library', 'book', 'nav.library') +
 			navbarLink('classes', '#/classes', 'group', 'nav.classes') +
 			navbarLink('stats', '#/stats', 'stats', 'nav.stats') +
+			navbarLink('garden', '#/garden', 'leaf', 'nav.garden') +
 			navbarLink('exam', '#/exam', 'clock', 'nav.exam') +
 			navbarLink('settings', '#/settings', 'settings', 'nav.settings') +
 			'</nav>' +
@@ -242,6 +243,7 @@
 		{ re: /^\/classes\/(new|\d+)$/, view: (RC.roles ? RC.roles.guard('classes', function (m, r, p, c) { return RC.classes ? RC.classes.page(m, r, p, c) : viewNotFound(m, r, p, c); }) : function (m, r, p, c) { return RC.classes ? RC.classes.page(m, r, p, c) : viewNotFound(m, r, p, c); }), nav: 'classes', title: 'titles.classes' },
 		{ re: /^\/app$/, view: function (m, r, p, c) { return RC.pwa ? RC.pwa.view(m, r, p, c) : viewNotFound(m, r, p, c); }, nav: 'app', title: 'titles.app' },
 		{ re: /^\/exam$/, view: function (m, r, p, c) { return RC.exam ? RC.exam.view(m, r, p, c) : viewNotFound(m, r, p, c); }, nav: 'exam', title: 'titles.exam' },
+		{ re: /^\/garden$/, view: function (m, r, p, c) { return RC.garden ? RC.garden.view(m, r, p, c) : viewNotFound(m, r, p, c); }, nav: 'garden', title: 'titles.garden' },
 		{ re: /^\/doctor$/, view: function (m, r, p, c) { return RC.doctor ? RC.doctor.view(m, r, p, c) : viewNotFound(m, r, p, c); }, nav: 'doctor', title: 'titles.doctor' },
 		{ re: /^\/stats$/, view: viewStats, nav: 'stats', title: 'titles.stats' },
 		{ re: /^\/import$/, view: (RC.roles ? RC.roles.guard('import', viewImport) : viewImport), nav: 'import', title: 'titles.import' },
@@ -727,6 +729,7 @@
 			out.push('<button type="button" class="rc-btn" data-act="share">' + icon('share', 18) + '<span>' + esc(t('deck.actions.share')) + '</span></button>');
 		}
 		out.push('<a class="rc-btn" href="#/stats?deck=' + id + '">' + icon('stats', 18) + '<span>' + esc(t('deck.actions.stats')) + '</span></a>');
+		out.push('<a class="rc-btn" href="#/garden?deck=' + id + '">' + icon('leaf', 18) + '<span>' + esc(t('deck.actions.garden')) + '</span></a>');
 		out.push('<a class="rc-btn" href="#/doctor?deck=' + id + '">' + icon('info', 18) + '<span>' + esc(t('deck.actions.doctor')) + '</span></a>');
 		if (canEdit) {
 			out.push('<a class="rc-btn rc-btn--quiet" href="#/deck/' + id + '/class">' + icon('users', 18) + '<span>' + esc(t('deck.actions.class')) + '</span></a>');
@@ -1596,7 +1599,7 @@
 		var node = document.createElement('div');
 		node.className = 'rc-review-host';
 		main.appendChild(node);
-		RC.mountReview(node, { deckId: id, cram: route.query && route.query.cram === '1' });
+		RC.mountReview(node, { deckId: id, cram: route.query && route.query.cram === '1', focus: route.query && route.query.focus, card: route.query && route.query.card });
 		finish(main);
 	}
 

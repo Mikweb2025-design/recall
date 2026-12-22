@@ -1,0 +1,83 @@
+#!/usr/bin/env node
+/**
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ * Pure browser code without a browser: node tests/frontend/run.js
+ */
+'use strict';
+const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+
+const js = (f) => fs.readFileSync(path.join(__dirname, '..', '..', 'js', f), 'utf8');
+const win = { RC: {} };
+const box = vm.createContext({ window: win, Math, console });
+vm.runInContext(js('rc-garden-art.js'), box);
+const A = win.RC.gardenArt;
+const curve = { factor: 19 / 81, decay: -0.5 };
+const near = (a, b, d) => assert.ok(Math.abs(a - b) <= d, `${a} is not ${b} ± ${d}`);
+const plain = (v) => JSON.parse(JSON.stringify(v));
+const plant = (o) => Object.assign({ id: 1, seed: false, stability: 10, age: 0, lapses: 0, plan: [] }, o);
+
+const tests = {
+	'the curve matches the server: 90 % when stability days have passed'() {
+		near(A.retrievability(10, 10, curve), 0.9, 1e-9);
+		assert.strictEqual(A.retrievability(5, 0, curve), 0);
+	},
+	'stop mode ignores the plan, tend mode follows it, today is equal'() {
+		const p = plant({ age: 3, plan: [[1, 0, 25, 1], [26, 25.4, 80, 1]] });
+		assert.deepStrictEqual(plain(A.stateAt(p, 0, 'stop', curve)), plain(A.stateAt(p, 0, 'tend', curve)));
+		assert.strictEqual(A.stateAt(p, 30, 'stop', curve).stability, 10);
+		assert.strictEqual(A.stateAt(p, 1, 'tend', curve).stability, 25);
+		assert.strictEqual(A.stateAt(p, 25, 'tend', curve).stability, 25);
+		assert.strictEqual(A.stateAt(p, 26, 'tend', curve).stability, 80);
+		near(A.stateAt(p, 26, 'tend', curve).r, A.retrievability(0.6, 80, curve), 1e-9);
+	},
+	'a seed stays a seed until its first review'() {
+		const p = plant({ seed: true, stability: 0, plan: [[3, 2, 2.3, 1]] });
+		assert.ok(A.stateAt(p, 90, 'stop', curve).seed);
+		assert.ok(A.stateAt(p, 2, 'tend', curve).seed);
+		assert.strictEqual(A.stateAt(p, 3, 'tend', curve).stage, 1);
+	},
+	'stages and wilting'() {
+		assert.deepStrictEqual([0, 0.1, 3.99, 4, 20.9, 21, 89, 90, 9999].map(A.stageOf), [0, 1, 1, 2, 2, 3, 3, 4, 4]);
+		assert.strictEqual(A.wilt(1), 0);
+		assert.strictEqual(A.wilt(0.1), 1);
+		assert.ok(A.wilt(0.8) < A.wilt(0.6));
+		assert.deepStrictEqual([1, 0.9, 0.89, 0.6, 0.3].map(A.mood), ['fresh', 'fresh', 'thirsty', 'droopy', 'withered']);
+		[0, 0.01, 4, 21, 90, 1e6].forEach((s) => assert.ok(A.growth(s) >= 0 && A.growth(s) <= 1));
+	},
+	'a card keeps its look, neighbours differ'() {
+		assert.deepStrictEqual(plain(A.traits(42)), plain(A.traits(42)));
+		const kinds = new Set();
+		for (let i = 1; i <= 60; i++) { kinds.add(A.traits(i).bloom); }
+		assert.ok(kinds.size >= 7, 'species are mixed for consecutive ids: ' + kinds.size);
+	},
+	'every garden size fits the canvas'() {
+		[[1000, 460], [358, 376]].forEach(([W, H]) => {
+			[0, 1, 2, 5, 13, 60, 400, 2000, 3000].forEach((n) => {
+				const list = Array.from({ length: n }, (_, i) => ({ traits: A.traits(i + 1) }));
+				const lay = A.layout(list, W, H);
+				assert.strictEqual(lay.spots.length, n);
+				assert.strictEqual(lay.rows.reduce((s, r) => s + r.count, 0), n);
+				lay.spots.forEach((s) => assert.ok(s.x > 0 && s.x < W && s.y > H * 0.3 && s.y < H && s.u > 3, `${n}: ${JSON.stringify(s)}`));
+			});
+		});
+	},
+	'three languages with the same placeholders'() {
+		const w = { RC: { core: {}, gardenArt: A } };
+		vm.runInContext(js('rc-garden.js'), vm.createContext({ window: w }));
+		Object.entries(w.RC.garden.TT).forEach(([k, row]) => {
+			assert.strictEqual(row.length, 3, k);
+			const marks = row.map((s) => { assert.ok(s, k); return (s.match(/\{\w+\}/g) || []).sort().join(); });
+			assert.ok(marks[0] === marks[1] && marks[1] === marks[2], k + ': ' + marks.join(' / '));
+		});
+	}
+};
+
+let failed = 0;
+for (const [name, fn] of Object.entries(tests)) {
+	try { fn(); console.log('  ✓ ' + name); } catch (e) { failed++; console.log('  ✗ ' + name + '\n      ' + e.message); }
+}
+console.log(`${Object.keys(tests).length} tests, ${failed} failed`);
+process.exit(failed ? 1 : 0);

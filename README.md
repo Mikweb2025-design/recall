@@ -8,8 +8,9 @@ Recall turns a deck of flashcards into a daily review plan. Create a deck, add c
 phone and the [FSRS-6](https://github.com/open-spaced-repetition/fsrs4anki) scheduler decides what to
 review today and when to show it again — 15 focused minutes a day instead of two hours the night before.
 
-## Features (1.0)
+## Features
 
+- **Memory Garden** *(new in 1.3)* — every deck is a garden, every card a plant grown from its real FSRS state. Move time up to 90 days ahead: what wilts if you stop, what blooms if you review daily, and how many cards you would still remember.
 - **Exam Runway** *(new in 1.1)* — pick an exam date: Recall simulates every day in between with FSRS and tells you how much of the deck you would still remember that morning, the smallest daily pace of new cards that gets you there, total reviews/minutes and the busiest day — with the honest “stop now” decay next to it.
 - **Deck Doctor** *(new in 1.2)* — a check-up of one deck: leeches, duplicates, giveaways, overlong questions, unseen cards and a 0–100 health score, each finding one click from the editor.
 - **Daily review** — due and new cards mixed, four ratings (*Again / Hard / Good / Easy*) with the next

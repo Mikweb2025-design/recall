@@ -314,6 +314,19 @@ class Store {
 		return $out;
 	}
 
+	/** Id and question of the first cards in deck order (Memory Garden); answers are not loaded. */
+	public function cardFronts(int $deckId, int $limit): array {
+		$q = $this->db->getQueryBuilder();
+		$q->select('id', 'front')->from('recall_cards')
+			->where($q->expr()->eq('deck_id', $q->createNamedParameter($deckId, IQueryBuilder::PARAM_INT)))
+			->orderBy('position', 'ASC')->addOrderBy('id', 'ASC')
+			->setMaxResults(max(1, $limit));
+		$res = $q->executeQuery();
+		$out = $res->fetchAll();
+		$res->closeCursor();
+		return $out;
+	}
+
 	public function card(int $id): ?array {
 		$q = $this->db->getQueryBuilder();
 		$q->select('*')->from('recall_cards')
@@ -417,7 +430,7 @@ class Store {
 
 	public function dueCards(string $uid, int $deckId, int $now, int $limit = 500): array {
 		$q = $this->db->getQueryBuilder();
-		$q->select('s.card_id', 's.due_at', 's.phase')->from('recall_states', 's')
+		$q->select('s.card_id', 's.due_at', 's.phase', 's.stability', 's.last_review')->from('recall_states', 's')
 			->innerJoin('s', 'recall_cards', 'c', $q->expr()->eq('c.id', 's.card_id'))
 			->where($q->expr()->eq('s.uid', $q->createNamedParameter($uid)))
 			->andWhere($q->expr()->eq('c.deck_id', $q->createNamedParameter($deckId, IQueryBuilder::PARAM_INT)))
@@ -428,7 +441,13 @@ class Store {
 		$res = $q->executeQuery();
 		$out = [];
 		while ($r = $res->fetch()) {
-			$out[] = ['id' => (int)$r['card_id'], 'dueAt' => (int)$r['due_at'], 'phase' => (int)$r['phase']];
+			$out[] = [
+				'id' => (int)$r['card_id'],
+				'dueAt' => (int)$r['due_at'],
+				'phase' => (int)$r['phase'],
+				'stability' => (float)$r['stability'],
+				'lastReview' => (int)$r['last_review'] > 0 ? (int)$r['last_review'] : null,
+			];
 		}
 		$res->closeCursor();
 		return $out;
