@@ -19,6 +19,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versio
   used, also in shared decks. Nothing is stored and there is no database change.
 - `tests/frontend/run.js`: first unit tests for browser code, run by `bin/pack.sh`.
 
+### Fixed
+- Deck Doctor: tapping a card now opens that card in its deck (the link used the card id as the deck id).
+- Session complete: numbers and labels in the tiles no longer run together.
+
 ## [1.2.0] - 2026-12-20
 
 ### Added

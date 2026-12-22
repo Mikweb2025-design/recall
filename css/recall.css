@@ -1887,8 +1887,8 @@ kbd {
 .rc-weaklist__meta { flex: 0 0 auto; color: var(--rc-muted); font-size: 11.5px; white-space: nowrap; }
 
 .rc-stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; }
-.rc-stat-value { font-size: 22px; font-weight: 700; }
-.rc-stat-label { font-size: 11px; color: var(--rc-muted); text-transform: uppercase; letter-spacing: .04em; }
+.rc-stat .rc-stat-value { display: block; font-size: 22px; font-weight: 700; color: inherit; }
+.rc-stat .rc-stat-label { display: block; font-size: 11px; color: var(--rc-muted); text-transform: uppercase; letter-spacing: .04em; }
 
 /* ---------------------------------------------------------------- quiz */
 

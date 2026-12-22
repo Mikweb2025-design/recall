@@ -80,8 +80,8 @@
 		var s = Number(score) || 0;
 		return s >= 85 ? 'great' : s >= 70 ? 'good' : s >= 55 ? 'fair' : 'poor';
 	}
-	function rowCard(cardId, text) {
-		return '<a class="rc-dr-row" href="#/deck/' + cardId + '/edit">' +
+	function rowCard(deckId, cardId, text) {
+		return '<a class="rc-dr-row" href="#/deck/' + deckId + '/edit?card=' + (Number(cardId) || 0) + '">' +
 			'<span class="rc-dr-row__txt">' + esc(text || '') + '</span>' +
 			'<span class="rc-dr-row__go" aria-hidden="true">→</span></a>';
 	}
@@ -110,16 +110,16 @@
 		var deckId = Number(d.deckId) || 0;
 
 		var leeches = (d.leeches || []).map(function (l) {
-			return rowCard(l.id, l.front) +
+			return rowCard(deckId, l.id, l.front) +
 				'<p class="rc-dr-meta">' + esc(xt('leeches.meta', { lapses: num(l.lapses), reps: num(l.reps) })) + (l.heavy ? ' · ⚠️' : '') + '</p>';
 		}).join('');
 		var dupes = (d.duplicates || []).map(function (g) {
-			return rowCard((g.ids && g.ids[0]) || 0, g.front) +
+			return rowCard(deckId, (g.ids && g.ids[0]) || 0, g.front) +
 				'<p class="rc-dr-meta">' + esc(xt('dupes.meta', { n: num(g.count) })) + '</p>';
 		}).join('');
-		var giveaways = (d.giveaways || []).map(function (g) { return rowCard(g.id, g.front); }).join('');
+		var giveaways = (d.giveaways || []).map(function (g) { return rowCard(deckId, g.id, g.front); }).join('');
 		var long = (d.long || []).map(function (l) {
-			return rowCard(l.id, l.front) + '<p class="rc-dr-meta">' + esc(xt('long.meta', { n: num(l.length) })) + '</p>';
+			return rowCard(deckId, l.id, l.front) + '<p class="rc-dr-meta">' + esc(xt('long.meta', { n: num(l.length) })) + '</p>';
 		}).join('');
 
 		box.innerHTML =
