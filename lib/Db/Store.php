@@ -335,6 +335,50 @@ class Store {
 		return $r === false ? null : $r;
 	}
 
+	/**
+	 * Both sides of the cards of several decks (Reading Lens).
+	 * @param int[] $deckIds
+	 */
+	public function lensCards(array $deckIds, int $limit): array {
+		$out = [];
+		foreach (array_chunk(array_values($deckIds), 900) as $chunk) {
+			if (count($out) >= $limit) {
+				break;
+			}
+			$q = $this->db->getQueryBuilder();
+			$q->select('id', 'deck_id', 'front', 'back')->from('recall_cards')
+				->where($q->expr()->in('deck_id', $q->createNamedParameter($chunk, IQueryBuilder::PARAM_INT_ARRAY)))
+				->orderBy('id', 'ASC')
+				->setMaxResults($limit - count($out));
+			$res = $q->executeQuery();
+			while ($r = $res->fetch()) {
+				$out[] = $r;
+			}
+			$res->closeCursor();
+		}
+		return $out;
+	}
+
+	/**
+	 * One learner's states for the given cards, keyed by card id.
+	 * @param int[] $cardIds
+	 */
+	public function statesForCards(string $uid, array $cardIds): array {
+		$out = [];
+		foreach (array_chunk(array_values($cardIds), 900) as $chunk) {
+			$q = $this->db->getQueryBuilder();
+			$q->select('card_id', 'stability', 'last_review', 'suspended')->from('recall_states')
+				->where($q->expr()->eq('uid', $q->createNamedParameter($uid)))
+				->andWhere($q->expr()->in('card_id', $q->createNamedParameter($chunk, IQueryBuilder::PARAM_INT_ARRAY)));
+			$res = $q->executeQuery();
+			while ($r = $res->fetch()) {
+				$out[(int)$r['card_id']] = $r;
+			}
+			$res->closeCursor();
+		}
+		return $out;
+	}
+
 	public function cardsByIds(array $ids): array {
 		$ids = array_values(array_filter(array_map('intval', $ids)));
 		if ($ids === []) {

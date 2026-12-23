@@ -26,6 +26,9 @@ it only when it has to show it (see below) and does not store it, except when a 
 (`localStorage`), the unsent offline answers (IndexedDB) and the offline copy of the decks the user chose to keep
 on the device (service-worker cache). They are removed when another account signs in on the same browser.
 
+**Reading Lens:** a pasted text is sent to your own Nextcloud, analysed in memory and not stored (no table, no log
+entry by the app). Only the signed-in learner's review states are used.
+
 ## Who sees what
 
 | Person | Sees |

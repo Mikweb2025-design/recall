@@ -160,6 +160,7 @@
 	/* ----------------------------------------------------------------- icon */
 
 	var ICONS = {
+		lens: '<path d="M3 5h11"/><path d="M3 10h5"/><path d="M3 15h4"/><path d="M3 20h9"/><circle cx="15" cy="13" r="5"/><path d="m19 17 3 3"/>',
 		dial: '<circle cx="12" cy="12" r="3"/><path d="M12 2v4"/><path d="M19 5l-3 3"/><path d="M22 12h-3"/><path d="M17 17l-1.5-1.5"/><path d="M12 22v-5"/><path d="M5 19l3-3"/><path d="M2 12h5"/><path d="M6.5 6.5 8.5 8.5"/>',
 		leaf: '<path d="M12 21v-9"/><path d="M12 14C12 9 8.5 6 3 6c0 5 3.5 8 9 8Z"/><path d="M12 11c0-4.5 3-7.5 9-8 0 5.5-3.5 8.5-9 8Z"/>',
 		layers: '<path d="M12 3 21 8l-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 16 9 5 9-5"/>',

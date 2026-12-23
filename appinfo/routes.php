@@ -38,6 +38,7 @@ return [
 		['name' => 'doctor#run', 'url' => '/api/doctor', 'verb' => 'GET'],
 		['name' => 'garden#run', 'url' => '/api/garden', 'verb' => 'GET'],
 		['name' => 'clock#run', 'url' => '/api/clock', 'verb' => 'GET'],
+		['name' => 'lens#run', 'url' => '/api/lens', 'verb' => 'POST'],
 		['name' => 'stats#deck', 'url' => '/api/decks/{id}/stats', 'verb' => 'GET', 'requirements' => ['id' => '\d+']],
 		['name' => 'stats#classCsv', 'url' => '/api/decks/{id}/class.csv', 'verb' => 'GET', 'requirements' => ['id' => '\d+']],
 

@@ -72,6 +72,21 @@ class FakeStore extends Store {
 		return $this->cards[$id] ?? null;
 	}
 
+	public function decksByIds(array $ids): array {
+		return array_filter(array_intersect_key($this->decks, array_flip($ids)), static fn (array $d): bool => $d['deleted_at'] === null);
+	}
+
+	public function lensCards(array $deckIds, int $limit): array {
+		$rows = array_values(array_filter($this->cards, static fn (array $c): bool => in_array($c['deck_id'], $deckIds, true)));
+		return array_slice($rows, 0, $limit);
+	}
+
+	public array $lensStates = [];
+
+	public function statesForCards(string $uid, array $cardIds): array {
+		return array_intersect_key($this->lensStates[$uid] ?? [], array_flip($cardIds));
+	}
+
 	public function cardsByIds(array $ids): array {
 		return array_values(array_intersect_key($this->cards, array_flip($ids)));
 	}

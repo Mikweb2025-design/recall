@@ -10,6 +10,7 @@ review today and when to show it again — 15 focused minutes a day instead of t
 
 ## Features
 
+- **Reading Lens** *(new in 1.5)* — paste any text: every term of your cards lights up by your chance of remembering it, fades as you move time ahead, and can be refreshed on the spot; unknown words become cards.
 - **Memory Clock** *(new in 1.4)* — when does your memory work best? A 24-hour dial of your own answers, each compared with what FSRS expected, plus how many cards in a row you can learn before recall drops.
 - **Memory Garden** *(new in 1.3)* — every deck is a garden, every card a plant grown from its real FSRS state. Move time up to 90 days ahead: what wilts if you stop, what blooms if you review daily, and how many cards you would still remember.
 - **Exam Runway** *(new in 1.1)* — pick an exam date: Recall simulates every day in between with FSRS and tells you how much of the deck you would still remember that morning, the smallest daily pace of new cards that gets you there, total reviews/minutes and the busiest day — with the honest “stop now” decay next to it.

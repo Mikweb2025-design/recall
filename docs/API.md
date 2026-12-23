@@ -250,3 +250,13 @@ The signed-in learner's own review log of the last 365 days (newest 20 000 answe
 `tests`, `recalled`, `expected`, 24 `hours` (`n`, `all`, `recalled`, `expected`, `lift` in points against the learner's
 own usual, `recent` answers), `best` and `worst` three-hour windows with `level` (`clear`, `tendency`, `none`),
 `stretches` of a sitting and `fade`. `403` for a deck you cannot read.
+
+## Reading Lens
+
+### `POST /api/lens`
+
+Body: `text` (at most 20 000 characters are read), optional `deck`. Needs the CSRF token. Analyses the text against the
+cards of one readable deck or all readable decks (at most 20 000 cards) with the signed-in learner's own states; nothing
+is stored. Returns `status` (`ok`, `nomatch`, `nocards`), `now`, `curve`, `parts` (the text as strings and marked words
+`{t, i}` for a term or `{t, u}` for a word without a card), `terms`, `unknown`, `decks`, `words`, `textCut`, `cardsCut`.
+`403` for a deck you cannot read, `400` for an empty text.

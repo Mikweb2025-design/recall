@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.0] - 2026-12-23
+
+### Added
+- **Reading Lens** (Leselupe / Lente di lettura): paste any text and every short term of your cards (and every cloze
+  answer) lights up by the chance FSRS gives for remembering it today. A slider and a time-lapse show how the page fades
+  over 90 days without reviews. A warm-up refreshes the weak terms on the spot (saved as normal reviews) and the page
+  brightens with each answer. Words without a card can be turned into cards, with their sentence as an example.
+- Honest by design: the percentage is about your card terms only, never about the whole text; other word forms are
+  matched by common endings and said so; words without a card are listed as unknown to Recall, not to you.
+- `POST /api/lens` (CSRF protected, rate limited): readable decks and your own review states only, at most 20,000
+  characters and 20,000 cards. The text is analysed in memory and never stored. No database change.
+
 ## [1.4.0] - 2026-12-23
 
 ### Added

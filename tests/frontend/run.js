@@ -81,6 +81,28 @@ const tests = {
 			assert.ok(marks[0] === marks[1] && marks[1] === marks[2], k + ': ' + marks.join(' / '));
 		});
 	},
+	'reading lens: recall of terms, warm-up order, escaped page, three languages'() {
+		const w = { RC: { core: {}, esc: (x) => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;') } };
+		vm.runInContext(js('rc-lens.js'), vm.createContext({ window: w, Math }));
+		const P = w.RC.lens._pure;
+		const curve = { factor: 19 / 81, decay: -0.5 };
+		const term = (card, days, stability) => ({ card, stability, last: days === null ? null : 1000000 - days * 86400 });
+		const d = { curve, now: 1000000, terms: [term(1, 10, 10), term(2, null, null), term(3, 100, 5), term(1, 10, 10), term(4, 0, 50)] };
+		assert.strictEqual(+P.chance(d.terms[0], curve, d.now, 0).toFixed(2), 0.9);
+		assert.ok(P.chance(d.terms[0], curve, d.now, 90) < 0.9);
+		assert.strictEqual(P.chance(d.terms[1], curve, d.now, 0), null);
+		assert.deepStrictEqual(plain([null, 0.95, 0.8, 0.3].map(P.level)), ['new', 'solid', 'fading', 'faint']);
+		assert.strictEqual(P.tally({ curve, now: 0, terms: [] }, 0).pct, 0);
+		assert.strictEqual(P.tally(d, 0).new, 1);
+		assert.deepStrictEqual(plain(P.weak(d).filter((i) => i === 2 || i === 1)), [2, 1]);
+		assert.ok(!P.weak(d).includes(4));
+		assert.ok(!P.pageHtml({ parts: ['<img>', { t: '<b>', i: 0 }] }).includes('<img'));
+		Object.entries(w.RC.lens.TT).forEach(([k, row]) => {
+			assert.strictEqual(row.length, 3, k);
+			const marks = row.map((s) => { assert.ok(s, k); return (s.match(/\{\w+\}/g) || []).sort().join(); });
+			assert.ok(marks[0] === marks[1] && marks[1] === marks[2], k + ': ' + marks.join(' / '));
+		});
+	},
 	'three languages with the same placeholders'() {
 		const w = { RC: { core: {}, gardenArt: A } };
 		vm.runInContext(js('rc-garden.js'), vm.createContext({ window: w }));
