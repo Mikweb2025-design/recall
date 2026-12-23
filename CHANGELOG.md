@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.0] - 2026-12-23
+
+### Added
+- **Memory Clock** (Gedächtnisuhr / Orologio della memoria): a 24-hour dial of your own memory. Every answer given
+  after a pause of at least half a day is compared with the chance FSRS had predicted for that card, so easy and hard
+  cards count fairly. It names your strongest and weakest hours, shows the latest answers behind each hour, and tells
+  after how many cards in a row your recall drops. One tap sets the daily reminder to the strongest hour.
+- Honest by design: no verdict below 60 memory tests, "no measurable difference" when that is the result, and answers
+  uploaded later from offline use are left out because their real time is unknown.
+- `GET /api/clock?deck=ID&tz=ZONE`, only your own reviews of decks you can still read, last 365 days. Nothing is stored
+  and there is no database change.
+
 ## [1.3.0] - 2026-12-22
 
 ### Added

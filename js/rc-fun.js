@@ -29,6 +29,7 @@
 		'hero.review': ['Start review', 'Wiederholung starten', 'Inizia il ripasso'],
 		'hero.play': ['Play a game', 'Spiel starten', 'Gioca'],
 		'hero.dueN': ['cards waiting for you', 'Karten warten auf dich', 'carte ti aspettano'],
+		'hero.clock': ['Memory Clock', 'Gedächtnisuhr', 'Orologio della memoria'],
 		'hero.garden': ['Memory Garden', 'Gedächtnisgarten', 'Giardino della memoria'],
 		'hero.runway': ['Exam Runway', 'Prüfungs-Rampe', 'Pista d’esame'],
 		'hero.examIn': ['{title} in {n} days', '{title} in {n} Tagen', '{title} tra {n} giorni'],
@@ -639,7 +640,7 @@
 			dueHtml +
 			'<div class="rc-hero__chips">' + streak +
 			'<a class="rc-chipfun rc-chipfun--lvl" href="#/achievements">⭐ ' + esc(ft('level', { n: li_.level })) + ' · ' + esc(li_.title) + '</a>' +
-			examTeaser() + '<a class="rc-chipfun" href="#/garden">' + RC.icon('leaf', 16) + ' ' + esc(ft('hero.garden')) + '</a></div>' +
+			examTeaser() + '<a class="rc-chipfun" href="#/clock">' + RC.icon('dial', 16) + ' ' + esc(ft('hero.clock')) + '</a><a class="rc-chipfun" href="#/garden">' + RC.icon('leaf', 16) + ' ' + esc(ft('hero.garden')) + '</a></div>' +
 			'<div class="rc-xpbar" title="' + esc(num(li_.xp) + ' XP') + '"><i style="width:' + Math.round(li_.pct * 100) + '%"></i></div>' +
 			'<p class="rc-xpbar__txt">' + esc(num(li_.xp) + ' XP · ' + ft('toNext', { n: num(li_.next), l: li_.level + 1 })) + '</p>' +
 			'<div class="rc-hero__cta">' +

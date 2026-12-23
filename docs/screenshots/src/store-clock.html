@@ -1,0 +1,46 @@
+<!doctype html>
+<!-- Store picture "Memory Clock", 1600x900. Synthetic demo learner: the numbers are what /api/clock returned for it,
+     the dial is drawn by the app's own js/rc-clock.js. Open and take a 1600x900 screenshot. -->
+<html lang="en"><head><meta charset="utf-8"><title>Recall store clock</title>
+<link rel="stylesheet" href="../../../css/clock.css">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{width:1600px;height:900px;overflow:hidden;background:#0b0a1f;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif;color:#f1efff}
+.stage{--rc-accent:#14b8a6;--rc-hard:#f59e0b;--rc-easy:#6d8dff;--rc-text:#f1efff;--rc-muted:#c9c0f5;--rc-line:rgba(255,255,255,.18);--rc-bg:#14122e;position:relative;width:1600px;height:900px;background:radial-gradient(1000px 620px at 80% 40%,#163f52 0%,transparent 62%),radial-gradient(900px 520px at 4% 0%,#3a2480 0%,transparent 60%),#0b0a1f}
+h1{position:absolute;left:72px;top:64px;width:720px;font-size:70px;line-height:1.06;font-weight:850;letter-spacing:-.04em;background:linear-gradient(95deg,#fff 5%,#99f6e4 55%,#fcd34d);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{position:absolute;left:76px;top:268px;width:650px;font-size:27px;font-weight:500;color:#c9c0f5;line-height:1.42}
+.sub b{color:#fff}
+.box{position:absolute;left:72px;width:640px;padding:24px 30px;border-radius:26px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18)}
+.box small{display:block;font-size:19px;font-weight:700;color:#c9c0f5}
+.box strong{display:block;font-size:60px;line-height:1.12;font-weight:850;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.box span{display:block;font-size:22px;color:#e4dfff}
+.a{top:452px}.a strong{color:#5eead4}.b{top:632px}.b strong{color:#fcd34d}
+.face{position:absolute;right:104px;top:66px;width:728px}
+.face .rc-mc-dial{max-width:none;width:728px}
+.face .rc-mc-hit{display:none}
+.face .rc-mc-petals{animation:none}
+.key{position:absolute;right:104px;width:728px;top:816px;display:flex;justify-content:center;gap:34px;font-size:20px;font-weight:600;color:#c9c0f5}
+.key span::before{content:"";display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:9px;background:#14b8a6}
+.key span+span::before{background:#f59e0b}.key span+span+span::before{background:#6d8dff}
+.foot{position:absolute;left:76px;bottom:28px;font-size:20px;font-weight:600;color:#c9c0f5}
+</style></head><body><div class="stage">
+<h1>When is your memory at its best?</h1>
+<div class="sub"><b>Memory Clock:</b> your own answers, hour by hour, compared with what was expected for exactly those cards.</div>
+<div class="box a"><small>Your strongest hours</small><strong id="bt"></strong><span id="bl"></span></div>
+<div class="box b"><small>How long should you sit?</small><strong id="ft"></strong><span id="fl"></span></div>
+<div class="face"></div>
+<div class="key"><span>better than your usual</span><span>weaker</span><span>how much you study</span></div>
+<div class="foot">Demo data. Computed on your own Nextcloud, visible only to you.</div>
+</div>
+<script>window.RC={core:{},i18n:{lang:function(){return 'en'}},esc:function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}};</script>
+<script src="../../../js/rc-clock.js"></script>
+<script>
+var D={"status":"ok","tests":2836,"needed":60,"answers":2953,"skippedSynced":0,"days":109,"sittings":110,"recalled":0.919,"expected":0.949,"hours":[{"n":0,"hits":0,"recalled":null,"expected":null,"lift":null,"hour":0,"all":0,"seconds":null,"recent":[]},{"n":0,"hits":0,"recalled":null,"expected":null,"lift":null,"hour":1,"all":0,"seconds":null,"recent":[]},{"n":0,"hits":0,"recalled":null,"expected":null,"lift":null,"hour":2,"all":0,"seconds":null,"recent":[]},{"n":0,"hits":0,"recalled":null,"expected":null,"lift":null,"hour":3,"all":0,"seconds":null,"recent":[]},{"n":0,"hits":0,"recalled":null,"expected":null,"lift":null,"hour":4,"all":0,"seconds":null,"recent":[]},{"n":0,"hits":0,"recalled":null,"expected":null,"lift":null,"hour":5,"all":0,"seconds":null,"recent":[]},{"n":24,"hits":22,"recalled":0.917,"expected":0.936,"lift":1.1,"hour":6,"all":28,"seconds":6.1,"recent":[]},{"n":216,"hits":178,"recalled":0.824,"expected":0.947,"lift":-9.2,"hour":7,"all":268,"seconds":6.5,"recent":[]},{"n":133,"hits":114,"recalled":0.857,"expected":0.949,"lift":-6.2,"hour":8,"all":162,"seconds":6.1,"recent":[]},{"n":110,"hits":96,"recalled":0.873,"expected":0.939,"lift":-3.6,"hour":9,"all":114,"seconds":5.8,"recent":[]},{"n":84,"hits":81,"recalled":0.964,"expected":0.976,"lift":1.8,"hour":10,"all":84,"seconds":5.4,"recent":[]},{"n":68,"hits":61,"recalled":0.897,"expected":0.968,"lift":-4.1,"hour":11,"all":68,"seconds":6.6,"recent":[]},{"n":73,"hits":66,"recalled":0.904,"expected":0.988,"lift":-5.4,"hour":12,"all":73,"seconds":6.1,"recent":[]},{"n":239,"hits":205,"recalled":0.858,"expected":0.931,"lift":-4.3,"hour":13,"all":251,"seconds":6.2,"recent":[]},{"n":66,"hits":60,"recalled":0.909,"expected":0.983,"lift":-4.4,"hour":14,"all":66,"seconds":5.5,"recent":[]},{"n":266,"hits":256,"recalled":0.962,"expected":0.954,"lift":3.8,"hour":15,"all":266,"seconds":5.8,"recent":[]},{"n":185,"hits":181,"recalled":0.978,"expected":0.919,"lift":9,"hour":16,"all":189,"seconds":5.9,"recent":[]},{"n":244,"hits":241,"recalled":0.988,"expected":0.955,"lift":6.3,"hour":17,"all":244,"seconds":5.7,"recent":[]},{"n":203,"hits":195,"recalled":0.961,"expected":0.939,"lift":5.2,"hour":18,"all":211,"seconds":5.8,"recent":[]},{"n":276,"hits":262,"recalled":0.949,"expected":0.951,"lift":2.8,"hour":19,"all":276,"seconds":5.9,"recent":[]},{"n":331,"hits":314,"recalled":0.949,"expected":0.957,"lift":2.2,"hour":20,"all":331,"seconds":6,"recent":[]},{"n":211,"hits":192,"recalled":0.91,"expected":0.956,"lift":-1.6,"hour":21,"all":211,"seconds":6.3,"recent":[]},{"n":68,"hits":55,"recalled":0.809,"expected":0.912,"lift":-7.3,"hour":22,"all":72,"seconds":6.6,"recent":[]},{"n":39,"hits":27,"recalled":0.692,"expected":0.958,"lift":-23.5,"hour":23,"all":39,"seconds":6.7,"recent":[]}],"best":{"z":9.92,"n":632,"recalled":0.976,"expected":0.939,"restN":2204,"restRecalled":0.902,"restExpected":0.952,"from":16,"to":19,"level":"clear","lift":8.7},"worst":{"z":-8.74,"n":459,"recalled":0.845,"expected":0.945,"restN":2377,"restRecalled":0.933,"restExpected":0.95,"from":7,"to":10,"level":"clear","lift":-8.4},"stretches":[{"n":1030,"hits":905,"recalled":0.879,"expected":0.894,"lift":1.5,"from":1,"to":10},{"n":948,"hits":908,"recalled":0.958,"expected":0.979,"lift":0.9,"from":11,"to":20},{"n":588,"hits":546,"recalled":0.929,"expected":0.983,"lift":-2.4,"from":21,"to":30},{"n":270,"hits":247,"recalled":0.915,"expected":0.981,"lift":-3.6,"from":31,"to":45},{"n":0,"hits":0,"recalled":null,"expected":null,"lift":null,"from":46,"to":60},{"n":0,"hits":0,"recalled":null,"expected":null,"lift":null,"from":61,"to":0}],"fade":{"level":"none","after":null,"reached":45},"deckId":0,"timezone":"Europe/Berlin","periodDays":365};
+var P=RC.clock._pure,b=D.best,f=D.fade;
+document.querySelector('.face').innerHTML=P.dial(D);
+document.getElementById('bt').textContent=P.span(b.from,b.to);
+document.getElementById('bl').textContent=P.signed(b.lift)+' points above your other hours, '+D.tests.toLocaleString('en')+' memory tests';
+var drop=f&&(f.level==='clear'||f.level==='tendency');
+document.getElementById('ft').textContent=drop?'About '+f.after+' cards':'Up to '+f.reached+' cards';
+document.getElementById('fl').textContent=drop?'after that your recall drops':'no measurable drop';
+</script></body></html>

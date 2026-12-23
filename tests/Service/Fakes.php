@@ -72,6 +72,10 @@ class FakeStore extends Store {
 		return $this->cards[$id] ?? null;
 	}
 
+	public function cardsByIds(array $ids): array {
+		return array_values(array_intersect_key($this->cards, array_flip($ids)));
+	}
+
 	public function cardCount(int $deckId): int {
 		return count(array_filter($this->cards, static fn (array $c): bool => $c['deck_id'] === $deckId));
 	}
@@ -147,6 +151,14 @@ class FakeStore extends Store {
 	}
 
 	/* Reviews::summary / answer paths */
+	public array $log = [];
+
+	public function reviewLog(string $uid, array $deckIds, int $fromTs, int $limit): array {
+		$rows = array_values(array_filter($this->log, static fn (array $r): bool => $r['uid'] === $uid && in_array($r['deck_id'], $deckIds, true) && $r['reviewed_at'] >= $fromTs));
+		usort($rows, static fn (array $a, array $b): int => $a['reviewed_at'] <=> $b['reviewed_at']);
+		return array_slice($rows, -$limit);
+	}
+
 	public function reviewsForDeckSince(string $uid, int $deckId, int $fromTs): array {
 		return [];
 	}

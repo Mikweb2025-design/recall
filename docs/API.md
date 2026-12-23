@@ -240,3 +240,13 @@ Accepts any subset of the fields above.
 - Idempotency is guaranteed by `clientId`; the client may retry indefinitely.
 - `404` on a queued answer means the deck or card was deleted: the answer is dropped and the user is told
   once, not on every retry.
+
+## Memory Clock
+
+### `GET /api/clock?deck=&tz=`
+
+The signed-in learner's own review log of the last 365 days (newest 20 000 answers), for one readable deck or, without
+`deck`, all readable decks. `tz` is an IANA time zone, otherwise UTC. Returns `status` (`nodata`, `thin`, `ok`),
+`tests`, `recalled`, `expected`, 24 `hours` (`n`, `all`, `recalled`, `expected`, `lift` in points against the learner's
+own usual, `recent` answers), `best` and `worst` three-hour windows with `level` (`clear`, `tendency`, `none`),
+`stretches` of a sitting and `fade`. `403` for a deck you cannot read.

@@ -64,6 +64,23 @@ const tests = {
 			});
 		});
 	},
+	'memory clock: the dial geometry and its three languages'() {
+		const w = { RC: { core: {} } };
+		vm.runInContext(js('rc-clock.js'), vm.createContext({ window: w, Math }));
+		const P = w.RC.clock._pure;
+		assert.deepStrictEqual(plain([P.point(220, 100, 0), P.point(220, 100, 6), P.point(220, 100, 12)]), [[220, 120], [320, 220], [220, 320]]);
+		assert.strictEqual(P.span(23, 1), '23:00–01:00');
+		assert.deepStrictEqual(plain([6.6, -6.6, 0.2].map(P.signed)), ['+7', '−7', '±0']);
+		assert.deepStrictEqual(plain([P.reach(99, 48), P.reach(-99, 48), P.reach(0, 48), P.reach(-0.1, 48)]), [48, -48, 3, -3]);
+		assert.strictEqual(P.reach(4, 48, 8), 24);
+		assert.ok(P.weight(1) < P.weight(10) && P.weight(500) === 1);
+		assert.ok(!/NaN/.test(P.sector(220, 76, 180, 21, 6)));
+		Object.entries(w.RC.clock.TT).forEach(([k, row]) => {
+			assert.strictEqual(row.length, 3, k);
+			const marks = row.map((s) => { assert.ok(s, k); return (s.match(/\{\w+\}/g) || []).sort().join(); });
+			assert.ok(marks[0] === marks[1] && marks[1] === marks[2], k + ': ' + marks.join(' / '));
+		});
+	},
 	'three languages with the same placeholders'() {
 		const w = { RC: { core: {}, gardenArt: A } };
 		vm.runInContext(js('rc-garden.js'), vm.createContext({ window: w }));

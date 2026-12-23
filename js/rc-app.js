@@ -85,6 +85,7 @@
 			navbarLink('library', '#/library', 'book', 'nav.library') +
 			navbarLink('classes', '#/classes', 'group', 'nav.classes') +
 			navbarLink('stats', '#/stats', 'stats', 'nav.stats') +
+			navbarLink('clock', '#/clock', 'dial', 'nav.clock') +
 			navbarLink('garden', '#/garden', 'leaf', 'nav.garden') +
 			navbarLink('exam', '#/exam', 'clock', 'nav.exam') +
 			navbarLink('settings', '#/settings', 'settings', 'nav.settings') +
@@ -244,6 +245,7 @@
 		{ re: /^\/app$/, view: function (m, r, p, c) { return RC.pwa ? RC.pwa.view(m, r, p, c) : viewNotFound(m, r, p, c); }, nav: 'app', title: 'titles.app' },
 		{ re: /^\/exam$/, view: function (m, r, p, c) { return RC.exam ? RC.exam.view(m, r, p, c) : viewNotFound(m, r, p, c); }, nav: 'exam', title: 'titles.exam' },
 		{ re: /^\/garden$/, view: function (m, r, p, c) { return RC.garden ? RC.garden.view(m, r, p, c) : viewNotFound(m, r, p, c); }, nav: 'garden', title: 'titles.garden' },
+		{ re: /^\/clock$/, view: function (m, r, p, c) { return RC.clock ? RC.clock.view(m, r, p, c) : viewNotFound(m, r, p, c); }, nav: 'clock', title: 'titles.clock' },
 		{ re: /^\/doctor$/, view: function (m, r, p, c) { return RC.doctor ? RC.doctor.view(m, r, p, c) : viewNotFound(m, r, p, c); }, nav: 'doctor', title: 'titles.doctor' },
 		{ re: /^\/stats$/, view: viewStats, nav: 'stats', title: 'titles.stats' },
 		{ re: /^\/import$/, view: (RC.roles ? RC.roles.guard('import', viewImport) : viewImport), nav: 'import', title: 'titles.import' },

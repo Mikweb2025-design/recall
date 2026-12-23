@@ -722,6 +722,32 @@ class Store {
 		return $out;
 	}
 
+	/** The newest $limit answers of one user in these decks, returned oldest first. */
+	public function reviewLog(string $uid, array $deckIds, int $fromTs, int $limit): array {
+		if ($deckIds === []) {
+			return [];
+		}
+		$out = [];
+		foreach (array_chunk(array_values($deckIds), 900) as $chunk) {
+			$q = $this->db->getQueryBuilder();
+			$q->select('id', 'card_id', 'deck_id', 'rating', 'prev_interval', 'stability', 'reviewed_at', 'elapsed_ms')
+				->from('recall_reviews')
+				->where($q->expr()->eq('uid', $q->createNamedParameter($uid)))
+				->andWhere($q->expr()->gte('reviewed_at', $q->createNamedParameter($fromTs, IQueryBuilder::PARAM_INT)))
+				->andWhere($q->expr()->in('deck_id', $q->createNamedParameter($chunk, IQueryBuilder::PARAM_INT_ARRAY)))
+				->orderBy('reviewed_at', 'DESC')
+				->addOrderBy('id', 'DESC')
+				->setMaxResults($limit);
+			$res = $q->executeQuery();
+			while ($r = $res->fetch()) {
+				$out[] = $r;
+			}
+			$res->closeCursor();
+		}
+		usort($out, static fn (array $a, array $b): int => [(int)$a['reviewed_at'], (int)$a['id']] <=> [(int)$b['reviewed_at'], (int)$b['id']]);
+		return array_slice($out, -$limit);
+	}
+
 	/* ------------------------------------------------------------------ shares */
 
 	public function shares(int $deckId): array {
