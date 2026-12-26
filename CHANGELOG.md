@@ -4,6 +4,19 @@ All notable changes to this project will be documented in this file.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.0] - 2026-12-26
+
+### Added
+- **Twin Cards** (Zwillingskarten / Carte gemelle): finds the cards you are likely to mix up, because their questions
+  or answers look almost the same (affect / effect, pero / perro, 476 / 467). Families of two to four are shown side by
+  side with the differing letters lit, your chance of remembering each one today and how often you forgot it; families
+  that already tripped you come first. A duel asks which answer belongs to which question and shows at once what you
+  mixed up. Reachable from the navigation and from every deck.
+- Honest by design: found by spelling inside one deck only (words that most cards share are ignored), similar meanings
+  are not detected, and the duel is multiple choice, so it never changes the review schedule.
+- `GET /api/twins?deck=ID`: readable decks and your own review states only, at most 8,000 cards and 40 families.
+  Nothing is stored and there is no database change.
+
 ## [1.5.0] - 2026-12-23
 
 ### Added

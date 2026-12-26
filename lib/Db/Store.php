@@ -367,7 +367,7 @@ class Store {
 		$out = [];
 		foreach (array_chunk(array_values($cardIds), 900) as $chunk) {
 			$q = $this->db->getQueryBuilder();
-			$q->select('card_id', 'stability', 'last_review', 'suspended')->from('recall_states')
+			$q->select('card_id', 'stability', 'lapses', 'last_review', 'suspended')->from('recall_states')
 				->where($q->expr()->eq('uid', $q->createNamedParameter($uid)))
 				->andWhere($q->expr()->in('card_id', $q->createNamedParameter($chunk, IQueryBuilder::PARAM_INT_ARRAY)));
 			$res = $q->executeQuery();

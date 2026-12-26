@@ -1,0 +1,53 @@
+<!doctype html>
+<!-- Store picture "Twin Cards", 1600x900. Synthetic demo data, drawn by the app's own js/rc-twins.js and
+     css/twins.css. Open and take a 1600x900 screenshot. -->
+<html lang="en"><head><meta charset="utf-8"><title>Recall store twins</title>
+<link rel="stylesheet" href="../../../css/twins.css">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{width:1600px;height:900px;overflow:hidden;background:#070d1c;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif;color:#eef6ff}
+.rc-tw{display:block;max-width:none;position:relative;width:1600px;height:900px;--rc-again:#fb7185;--rc-hard:#fbbf24;--rc-easy:#7c9cff;--rc-accent:#2dd4bf;--rc-accent-soft:rgba(45,212,191,.14);--rc-text:#eef6ff;--rc-muted:#a9bbd6;--rc-line:rgba(255,255,255,.16);--rc-bg:#0f1a30;background:radial-gradient(900px 640px at 74% 40%,#12404f 0%,transparent 64%),radial-gradient(820px 520px at 0% 0%,#26206b 0%,transparent 62%),#070d1c}
+h1{position:absolute;left:72px;top:76px;width:500px;font-size:76px;line-height:1.05;font-weight:850;letter-spacing:-.025em;background:linear-gradient(95deg,#fff 8%,#99f6e4 55%,#fbbf24);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{position:absolute;left:76px;top:330px;width:470px;font-size:27px;line-height:1.45;color:#a9bbd6}
+.sub b{color:#fff}
+.foot{position:absolute;left:76px;bottom:34px;font-size:19px;font-weight:600;color:#a9bbd6}
+.big{position:absolute;left:620px;top:56px;width:920px;height:570px}
+.big .rc-tw-stage{height:100%;padding:28px;border:1px solid rgba(255,255,255,.18);box-shadow:0 40px 90px -30px #000}
+.big .rc-tw-top h2{font-size:30px}
+.big .rc-tw-top p{font-size:19px}
+.big .rc-tw-badge{font-size:18px;padding:7px 18px}
+.big .rc-tw-twin{padding:22px 30px;gap:12px}
+.big .rc-tw-word{font-size:92px}
+.big .rc-tw-qa{font-size:23px}
+.big .rc-tw-qa dt{font-size:16px}
+.big .rc-tw-mem{font-size:19px}
+.big .rc-tw-bar{height:9px;margin-top:10px}
+.big .rc-tw-links{display:none}
+.big .rc-tw-go{font-size:18px;margin-top:20px}
+.big .rc-tw-go .rc-tw-btn{font-size:21px;padding:10px 34px}
+.list{position:absolute;left:620px;top:652px;width:920px;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.list .rc-tw-tile{min-height:92px}
+.list strong{font-size:19px !important}
+.list small{font-size:14px !important}
+</style></head><body><div class="rc-tw">
+<h1>Twins you mix up. Told apart.</h1>
+<p class="sub"><b>Twin Cards:</b> Recall finds the flashcards that look almost the same, lights up the letters that differ and lets you duel them.</p>
+<div class="foot">Demo data. Computed on your own Nextcloud.</div>
+<div class="big"><section class="rc-tw-stage is-tripping"></section></div>
+<ul class="rc-tw-list list"></ul>
+</div>
+<script>window.RC={core:{},icon:function(){return ''},i18n:{lang:function(){return 'en'}},esc:function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}};</script>
+<script src="../../../js/rc-twins.js"></script>
+<script>
+function c(id,word,q,a,recall,lapses){return {id:id,word:word,q:q,a:a,recall:recall,lapses:lapses}}
+function g(title,status,side,cards){return {deck:1,title:title,edit:false,side:side,status:status,cards:cards}}
+var groups=[
+ g('English pitfalls','tripping','q',[c(1,'desert','desert','dry land with little rain',.93,0),c(2,'dessert','dessert','sweet course after a meal',.68,3)]),
+ g('Spanish basics','tripping','a',[c(4,'hombre','the man','el hombre',.98,0),c(5,'hambre','hunger','el hambre',.87,2),c(6,'hombro','the shoulder','el hombro',.93,0)]),
+ g('History dates','studied','a',[c(7,'1789','Storming of the Bastille','1789',.96,0),c(8,'1689','English Bill of Rights','1689',.81,0)]),
+ g('English pitfalls','ahead','q',[c(9,'affect','affect','to influence',null,0),c(10,'effect','effect','a result',null,0)])
+];
+var P=RC.twins._pure;
+document.querySelector('.rc-tw-stage').innerHTML=P.stageHtml(groups[0]);
+document.querySelector('.list').innerHTML=[1,2,3].map(function(i){return P.tileHtml(groups[i],i,false)}).join('');
+</script></body></html>

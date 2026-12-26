@@ -103,6 +103,36 @@ const tests = {
 			assert.ok(marks[0] === marks[1] && marks[1] === marks[2], k + ': ' + marks.join(' / '));
 		});
 	},
+	'twin cards: lit letters, duel order, escaped stage, three languages'() {
+		const w = { RC: { core: {}, icon: () => '', esc: (x) => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;') } };
+		vm.runInContext(js('rc-twins.js'), vm.createContext({ window: w, Math }));
+		const P = w.RC.twins._pure;
+		assert.strictEqual(P.lit('australia', ['austria']).replace(/<[^>]+>/g, ''), 'australia');
+		assert.strictEqual(Array.from(P.lit('australia', ['austria']).match(/<b>(.*?)<\/b>/g).join('').replace(/<\/?b>/g, '')).length, 2);
+		assert.ok(P.lit('affect', ['effect']).startsWith('<b>a</b>ff'));
+		assert.ok(P.lit('pero', ['perro']).includes('<i aria-hidden="true"></i>'));
+		assert.strictEqual(P.lit('same', ['same']), 'same');
+		assert.strictEqual(P.lit('', ['']), '');
+		assert.ok(!P.lit('<img>', ['<b>']).includes('<img'));
+		for (const n of [2, 3, 4]) {
+			let seed = n;
+			const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+			for (let k = 0; k < 50; k++) {
+				const q = P.deal(n, rand);
+				assert.strictEqual(q.length, n === 2 ? 6 : n * 2);
+				assert.ok(q.every((x, i) => i === 0 || x !== q[i - 1]), q.join());
+				assert.ok(Array.from({ length: n }, (x, i) => q.filter((v) => v === i).length).every((c) => c >= 2));
+			}
+		}
+		const card = (id, word) => ({ id, word, q: '<q>', a: '<a>', recall: null, lapses: 0 });
+		const g = { deck: 1, title: '<t>', edit: true, side: 'a', status: 'ahead', cards: [card(1, 'pero'), card(2, 'perro')] };
+		assert.ok(!/<(q|a|t)>/.test(P.stageHtml(g) + P.tileHtml(g, 0, true)));
+		Object.entries(w.RC.twins.TT).forEach(([k, row]) => {
+			assert.strictEqual(row.length, 3, k);
+			const marks = row.map((s) => { assert.ok(s, k); return (s.match(/\{\w+\}/g) || []).sort().join(); });
+			assert.ok(marks[0] === marks[1] && marks[1] === marks[2], k + ': ' + marks.join(' / '));
+		});
+	},
 	'three languages with the same placeholders'() {
 		const w = { RC: { core: {}, gardenArt: A } };
 		vm.runInContext(js('rc-garden.js'), vm.createContext({ window: w }));

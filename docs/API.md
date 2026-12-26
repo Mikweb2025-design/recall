@@ -260,3 +260,12 @@ cards of one readable deck or all readable decks (at most 20 000 cards) with the
 is stored. Returns `status` (`ok`, `nomatch`, `nocards`), `now`, `curve`, `parts` (the text as strings and marked words
 `{t, i}` for a term or `{t, u}` for a word without a card), `terms`, `unknown`, `decks`, `words`, `textCut`, `cardsCut`.
 `403` for a deck you cannot read, `400` for an empty text.
+
+## Twin Cards
+
+### `GET /api/twins?deck=`
+
+Look-alike cards of one readable deck or, without `deck`, of all readable decks (at most 8 000 cards), with the
+signed-in learner's own states; read only. Returns `status` (`ok`, `none`, `nocards`), `searched`, `found`, `tripping`,
+at most 40 `groups` (`deck`, `title`, `edit`, `side` = `a` or `q`, `status` = `tripping`, `studied` or `ahead`,
+2 to 4 `cards` with `id`, `q`, `a`, `word`, `recall`, `lapses`), `cardsCut`, `pairsCut`. `403` for a deck you cannot read.
