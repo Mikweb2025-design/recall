@@ -48,6 +48,7 @@
 			var last = window.localStorage.getItem('rc.user');
 			if (last !== null && last !== config.user) {
 				window.localStorage.removeItem('rc.fun.v1');
+				window.localStorage.removeItem('rc.blank.v1');
 				if (window.indexedDB) { window.indexedDB.deleteDatabase('recall'); }
 				if (window.caches) {
 					window.caches.keys().then(function (keys) {
@@ -160,6 +161,7 @@
 	/* ----------------------------------------------------------------- icon */
 
 	var ICONS = {
+		blank: '<path d="M6 3h8l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v5h5"/><path d="M9 17c2-3 3 1 6-3"/>',
 		twins: '<circle cx="8.5" cy="12" r="6"/><circle cx="15.5" cy="12" r="6"/>',
 		lens: '<path d="M3 5h11"/><path d="M3 10h5"/><path d="M3 15h4"/><path d="M3 20h9"/><circle cx="15" cy="13" r="5"/><path d="m19 17 3 3"/>',
 		dial: '<circle cx="12" cy="12" r="3"/><path d="M12 2v4"/><path d="M19 5l-3 3"/><path d="M22 12h-3"/><path d="M17 17l-1.5-1.5"/><path d="M12 22v-5"/><path d="M5 19l3-3"/><path d="M2 12h5"/><path d="M6.5 6.5 8.5 8.5"/>',

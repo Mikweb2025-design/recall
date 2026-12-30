@@ -133,6 +133,55 @@ const tests = {
 			assert.ok(marks[0] === marks[1] && marks[1] === marks[2], k + ': ' + marks.join(' / '));
 		});
 	},
+	'blank page: matching, outcome, rescue order, layout, three languages'() {
+		const w = { RC: { core: {}, icon: () => '', esc: (x) => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;') } };
+		vm.runInContext(js('rc-blank.js'), vm.createContext({ window: w, Math }));
+		const P = w.RC.blank._pure;
+		const card = (id, terms, recall = null) => ({ id, q: '<q>', a: '<a>', terms, recall, lapses: 0 });
+		const find = P.matcher([card(1, [['müller']]), card(2, [['new', 'york']]), card(3, [['affect']]), card(4, [['effect']]), card(5, [['1789']]), card(6, [['photosynthese']]), card(7, [['gatto']])]);
+		const ids = (t) => plain([...find(t).keys()].sort((a, b) => a - b));
+		assert.deepStrictEqual(ids(''), []);
+		assert.deepStrictEqual(ids('Mueller, MÜLLER'), [1]);
+		assert.deepStrictEqual(ids('New York'), [2]);
+		assert.deepStrictEqual(ids('new-york'), [2]);
+		assert.deepStrictEqual(ids('new. York'), []);
+		assert.deepStrictEqual(ids('effect'), [4]);
+		assert.deepStrictEqual(ids('1788 17890'), []);
+		assert.deepStrictEqual(ids('Fotosynthese Photosynthse'), [6]);
+		assert.deepStrictEqual(ids('gatti'), [7]);
+		assert.strictEqual(find('photosyntese').get(6).near, true);
+		assert.strictEqual(find('photosyntese photosynthese').get(6).near, false);
+		assert.strictEqual(P.matcher([])('x').size, 0);
+		assert.ok(P.oneEdit('abcdefg', 'abcdfeg') && !P.oneEdit('abcdefg', 'abcde'));
+
+		const cards = [card(1, [['a']], 0.95), card(2, [['b']], 0.5), card(3, [['c']]), card(4, [['d']], 0.97), card(5, [], 0.6), card(6, [['e']], 0.99)];
+		const found = new Map([[1, {}], [2, {}], [6, {}]]);
+		const o = P.outcome(cards, found, { 5: true }, { 6: true });
+		assert.deepStrictEqual(plain(o.cat), { 1: 'got', 2: 'surprise', 3: 'missed', 4: 'blind', 5: 'surprise', 6: 'hint' });
+		assert.strictEqual(o.got, 3);
+		assert.strictEqual(o.self, 1);
+		assert.strictEqual(o.expected, 4);
+		assert.strictEqual(o.reviewed, 5);
+		assert.deepStrictEqual(plain(P.rescueQueue(cards, o.cat).map((c) => c.id)), [4, 3]);
+		assert.strictEqual(P.rescueQueue(Array.from({ length: 30 }, (x, i) => card(i, [])), Object.fromEntries(Array.from({ length: 30 }, (x, i) => [i, 'missed']))).length, 10);
+		assert.strictEqual(P.sparkCard(cards, found, {}).id, 4);
+		assert.strictEqual(P.sparkCard([card(1, [])], new Map(), {}), null);
+		assert.strictEqual(P.mask(['paris']), 'P · · · ·');
+		for (const n of [1, 8, 16, 17, 200, 1200]) {
+			const l = P.layout(n);
+			assert.strictEqual(l.p.length, n);
+			assert.ok(l.p.every(([x, y]) => x - l.r >= 0 && x + l.r <= 100 && y - l.r >= 0 && y + l.r <= 100), 'inside ' + n);
+			let min = 999;
+			for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) min = Math.min(min, Math.hypot(l.p[i][0] - l.p[j][0], l.p[i][1] - l.p[j][1]));
+			assert.ok(n < 2 || min >= 2 * l.r, 'no overlap ' + n + ' ' + min + ' ' + l.r);
+		}
+		assert.ok(!/<(q|a)>/.test(P.itemHtml(cards[0], 'blind', { deck: 1, edit: true }, {})));
+		Object.entries(w.RC.blank.TT).forEach(([k, row]) => {
+			assert.strictEqual(row.length, 3, k);
+			const marks = row.map((s) => { assert.ok(s, k); return (s.match(/\{\w+\}/g) || []).sort().join(); });
+			assert.ok(marks[0] === marks[1] && marks[1] === marks[2], k + ': ' + marks.join(' / '));
+		});
+	},
 	'three languages with the same placeholders'() {
 		const w = { RC: { core: {}, gardenArt: A } };
 		vm.runInContext(js('rc-garden.js'), vm.createContext({ window: w }));

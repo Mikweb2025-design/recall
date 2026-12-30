@@ -269,3 +269,10 @@ Look-alike cards of one readable deck or, without `deck`, of all readable decks 
 signed-in learner's own states; read only. Returns `status` (`ok`, `none`, `nocards`), `searched`, `found`, `tripping`,
 at most 40 `groups` (`deck`, `title`, `edit`, `side` = `a` or `q`, `status` = `tripping`, `studied` or `ahead`,
 2 to 4 `cards` with `id`, `q`, `a`, `word`, `recall`, `lapses`), `cardsCut`, `pairsCut`. `403` for a deck you cannot read.
+
+## Blank Page
+
+### `GET /api/blank?deck=`
+
+Cards of one readable deck (at most 1 200, suspended ones left out) with their short terms and your own chance of
+remembering each today. The written text is matched in the browser and is never sent to the server.

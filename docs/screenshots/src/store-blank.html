@@ -1,0 +1,60 @@
+<!doctype html>
+<!-- Store picture "Blank Page", 1600x900. Synthetic demo data, matched and drawn by the app's own js/rc-blank.js
+     and css/blank.css. Open and take a 1600x900 screenshot. -->
+<html lang="en"><head><meta charset="utf-8"><title>Recall store blank page</title>
+<link rel="stylesheet" href="../../../css/blank.css">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{width:1600px;height:900px;overflow:hidden;background:#070d1c;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif;color:#eef6ff}
+.rc-bp{display:block;max-width:none;position:relative;width:1600px;height:900px;background:radial-gradient(760px 700px at 54% 50%,#12404f 0%,transparent 66%),radial-gradient(820px 520px at 0% 0%,#26206b 0%,transparent 62%),#070d1c}
+h1{position:absolute;left:72px;top:84px;width:420px;font-size:76px;line-height:1.05;font-weight:850;letter-spacing:-.025em;background:linear-gradient(95deg,#fff 8%,#99f6e4 55%,#c4b5fd);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{position:absolute;left:76px;top:350px;width:380px;font-size:26px;line-height:1.45;color:#a9bbd6}
+.sub b{color:#fff}
+.foot{position:absolute;left:76px;bottom:40px;font-size:19px;font-weight:600;color:#a9bbd6}
+.sky{position:absolute;left:492px;top:90px;width:660px;height:660px}
+.sky .rc-bp-field{max-width:none}
+.sky .rc-bp-count strong{font-size:118px}
+.sky .rc-bp-count span{font-size:26px}
+.legend{position:absolute;left:492px;top:792px;width:660px;display:flex;justify-content:center;gap:30px;font-size:19px;font-weight:650;color:#cbd9ee}
+.legend i{display:inline-block;width:15px;height:15px;border-radius:50%;margin-right:9px;background:#2dd4bf}
+.card{position:absolute;left:1188px;width:352px;border-radius:24px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.17);padding:26px;box-shadow:0 40px 90px -30px #000}
+.page{top:70px;height:336px}
+.page h2{font-size:21px;margin-bottom:14px}
+.page p{font-size:22px;line-height:44px;height:220px;overflow:hidden;background:repeating-linear-gradient(transparent 0 43px,rgba(255,255,255,.14) 43px 44px)}
+.page span{display:block;margin-top:14px;font-size:16px;color:#a9bbd6}
+.blind{top:428px;border:2px solid #fb7185}
+.blind h2{font-size:30px;color:#fda4af;margin-bottom:6px}
+.blind>p{font-size:18px;line-height:1.45;color:#a9bbd6;margin-bottom:14px}
+.blind li{list-style:none;padding:10px 0;border-top:1px solid rgba(255,255,255,.14);font-size:17px;line-height:1.35;color:#a9bbd6}
+.blind li b{display:block;font-size:23px;color:#fff}
+.blind ul{padding:0}
+</style></head><body><div class="rc-bp">
+<h1>A blank page. Your memory.</h1>
+<p class="sub"><b>Blank Page:</b> write everything you remember about a deck and watch your cards light up, one by one.</p>
+<div class="foot">Demo data. What you write stays on your device.</div>
+<div class="sky"><div class="rc-bp-field"></div></div>
+<div class="legend"></div>
+<section class="card page"><h2>Everything you remember</h2><p></p><span></span></section>
+<section class="card blind"><h2>Blind spots</h2><p>You would know these when asked, but they did not come to you on their own.</p><ul></ul></section>
+</div>
+<script>window.RC={core:{},icon:function(){return ''},i18n:{lang:function(){return 'en'}},esc:function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}};</script>
+<script src="../../../js/rc-blank.js"></script>
+<script>
+var P=RC.blank._pure;
+var words=['Jupiter','Saturn','Mars','Mercury','Venus','Earth','Uranus','Neptune','the Sun','the Moon','Titan','Ganymede','Io','Europa','Pluto','asteroid belt','Kuiper belt','Oort cloud','Halley','meteor','Milky Way','Andromeda','orbit','gravity','solar eclipse','rotation','light year','Neil Armstrong','Yuri Gagarin','Sputnik','Olympus Mons','Proxima Centauri','black hole','supernova','nebula','Great Red Spot','astronomical unit','Ceres','Phobos','Deimos'];
+var fresh={6:.55,12:.6,25:.5,31:.4,36:.62};
+var cards=words.map(function(w,i){var t=P.fold(w).split(' ');if(t[0]==='the')t.shift();return {id:i+1,q:w,a:w,terms:[t],recall:fresh[i]!==undefined?fresh[i]:(i>=33&&i!==34?.6:.95)}});
+var text='Jupiter, Saturn, Mars, Mercury, Venus, Earth, Uranus, Neptune, the sun, the moon, Titan, Ganymede, Io, Europa, Pluto, asteroid belt, Kuiper belt, Halley, Milky Way, Andromeda, gravity, rotation, Neil Armstrong, Gagarin Yuri Gagarin, Sputnik, Olympus Mons, black hole, supernova, nebula, Great Red Spot';
+var found=P.matcher(cards)(text), o=P.outcome(cards,found,{}, {});
+var field=document.querySelector('.rc-bp-field');
+field.innerHTML=P.skyHtml(cards)+'<div class="rc-bp-count"><strong>'+o.got+'</strong><span>of '+cards.length+' from memory</span></div>';
+var pos={};
+field.querySelectorAll('.rc-bp-dot').forEach(function(d){var id=+d.getAttribute('data-id');pos[id]=d.getAttribute('cx')+','+d.getAttribute('cy');d.setAttribute('class','rc-bp-dot is-'+o.cat[id])});
+field.querySelector('.rc-bp-thread').setAttribute('points',Array.from(found.keys()).sort(function(a,b){return found.get(a).at-found.get(b).at}).map(function(id){return pos[id]}).join(' '));
+var n=function(k){return cards.filter(function(c){return o.cat[c.id]===k}).length};
+document.querySelector('.legend').innerHTML=[['got','#2dd4bf','On your page'],['surprise','#a78bfa','Surprise'],['blind','#fb7185','Blind spot'],['missed','#56688d','Not written']].map(function(x){return '<span><i style="background:'+x[1]+'"></i>'+x[2]+' '+n(x[0])+'</span>'}).join('');
+document.querySelector('.page p').textContent=text;
+document.querySelector('.page span').textContent='FSRS expected about '+o.expected+' if asked card by card.';
+var qa={18:['Where long-period comets come from','Oort cloud'],20:['A streak of light in the sky','meteor'],23:['The path of one body around another','orbit']};
+document.querySelector('.blind ul').innerHTML=cards.filter(function(c){return o.cat[c.id]==='blind'}).slice(0,3).map(function(c){var x=qa[c.id]||[c.q,c.a];return '<li><b>'+RC.esc(x[1])+'</b>'+RC.esc(x[0])+'</li>'}).join('');
+</script></body></html>

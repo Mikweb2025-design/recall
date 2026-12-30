@@ -14,6 +14,7 @@ review today and when to show it again — 15 focused minutes a day instead of t
 
 ## Features
 
+- **Blank Page** *(new in 1.7)* — free recall: write everything you remember about a deck, your cards light up as you type; afterwards see your blind spots and rescue them.
 - **Twin Cards** *(new in 1.6)* — finds the cards that look almost the same, shows them side by side with the differing letters lit, and lets you duel them until you can tell them apart.
 - **Reading Lens** *(new in 1.5)* — paste any text: every term of your cards lights up by your chance of remembering it, fades as you move time ahead, and can be refreshed on the spot; unknown words become cards.
 - **Memory Clock** *(new in 1.4)* — when does your memory work best? A 24-hour dial of your own answers, each compared with what FSRS expected, plus how many cards in a row you can learn before recall drops.

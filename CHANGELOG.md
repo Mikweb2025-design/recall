@@ -4,6 +4,22 @@ All notable changes to this project will be documented in this file.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.7.0] - 2026-12-30
+
+### Added
+- **Blank Page** (Leeres Blatt / Foglio bianco): free recall, the "blurting" method. Write everything you remember about
+  a deck with nothing in front of you: every card is a dot, and it lights up the moment its term or short answer is on
+  the page, with a thread joining them in the order you remembered them. "Give me a spark" shows a first letter. When
+  you are done: how many came from memory, how many FSRS expected you to answer if asked, your blind spots (90 % or
+  more when asked, but not written), the difference to your last page, and a rescue round for up to 10 forgotten cards
+  (saved as normal reviews). Reachable from the navigation and from every deck.
+- Honest by design: matching is by spelling (umlauts and accents are forgiven, common endings and one typo in a long
+  word too), cards with only long sentences cannot be found and are ticked by hand, and what you tick yourself is said.
+  Cards written after a spark do not count as from memory.
+- `GET /api/blank?deck=ID`: a readable deck and your own review states only, at most 1,200 cards. The matching runs in
+  the browser, so what you write never reaches the server; only the list of remembered card ids is kept in this
+  browser for the comparison. No database change.
+
 ## [1.6.0] - 2026-12-26
 
 ### Added
